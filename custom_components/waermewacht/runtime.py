@@ -3289,9 +3289,11 @@ class HeatPumpRuntime:
             if self._sampling:
                 self.outdoor_heating.add(value, 60)
         for area, sources in self.room_map.rooms.items():
-            delta, valve = sample_room(self.hass.states.get, sources, self.room_target)
+            delta, valve, share = sample_room(
+                self.hass.states.get, sources, self.room_target
+            )
             if delta is not None or valve is not None:
-                self.room_log.add(area, delta, valve, 60)
+                self.room_log.add(area, delta, valve, 60, share=share)
         if (
             self._sampling
             and (entity_id := self.entities.get(Signal.SOURCE_TEMP))

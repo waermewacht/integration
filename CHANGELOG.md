@@ -4,6 +4,8 @@
 
 ### Geändert
 
+- **Heizkurve prüfen: „Heizanteil“ statt „Ventil“:** Meldet ein Thermostat keine Ventilöffnung, nimmt Wärmewacht den Anteil der Zeit, in der es heizt. Die Karte schreibt dann „höchster Heizanteil“ statt „weitestes Ventil“; neues Attribut `lead_share` je Band. (danke an ottokar, simon42-Forum)
+- **Hinweis am Feld „Vorlauftemperatur“:** gemeint ist der Vorlauf am Austritt der Wärmepumpe, vor Pufferspeicher oder Mischer, nicht der eines Heizkreises. (danke an the_MiCrO, simon42-Forum)
 - **README:** Fragen, Ideen und Erfahrungen gern in den neuen GitHub-Discussions; Fehler weiter als Issue.
 
 ## 0.23.3 – 2026-11-18

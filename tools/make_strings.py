@@ -526,6 +526,10 @@ FIELD_HELP = {
         "Preferably the heat pump's own outdoor sensor; if it is in the sun, a nearby weather station.",
         "Am besten der Außenfühler der Wärmepumpe; liegt er in der Sonne, eine nahe Wetterstation.",
     ),
+    "flow_temp": (
+        "Flow at the heat pump's outlet, before a buffer tank or mixing valve – not the flow of a heating circuit; matching the return temperature. Carnot efficiency, spread and heating curve use it; with a buffer the heating curve thus also shows its overshoot.",
+        "Vorlauf am Austritt der Wärmepumpe, vor Pufferspeicher oder Mischer – nicht der Vorlauf eines Heizkreises; passend zur Rücklauftemperatur. Gütegrad, Spreizung und Heizkurve rechnen damit; mit Puffer zeigt die Heizkurve so auch dessen Überhöhung.",
+    ),
     "flow_rate": (
         "Flow in the heating circuit (l/h, L/min, m³/h, ...).",
         "Durchfluss im Heizkreis (l/h, L/min, m³/h …).",

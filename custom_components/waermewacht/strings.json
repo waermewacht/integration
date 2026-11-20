@@ -113,6 +113,7 @@
             },
             "data_description": {
               "outdoor_temp": "Preferably the heat pump's own outdoor sensor; if it is in the sun, a nearby weather station.",
+              "flow_temp": "Flow at the heat pump's outlet, before a buffer tank or mixing valve – not the flow of a heating circuit; matching the return temperature. Carnot efficiency, spread and heating curve use it; with a buffer the heating curve thus also shows its overshoot.",
               "flow_rate": "Flow in the heating circuit (l/h, L/min, m³/h, ...).",
               "system_pressure": "Pressure of the heating water in bar, e.g. EMS-ESP \"syspress\". Only for the check \"System pressure dropped\"; needs long-term statistics (state class measurement).",
               "source_temp": "Only for brine/water and water/water heat pumps: temperature of the source entering the heat pump (e.g. brine supply, primary circuit supply). The Carnot efficiency, \"Heating curve 2 K lower\" and \"Hot water 2 K colder\" then use it instead of the outdoor temperature; for the look-back with long-term statistics (state class measurement). Air/water: leave empty."
@@ -187,6 +188,7 @@
               "runtime_heating": "The heat pump's own counter of compressor hours (or minutes) in heating, e.g. EMS-ESP \"uptimecompheating\", P1P2MQTT \"Hours_Compressor_Heating\". Only for the look-back of run time per outdoor temperature; without it the table starts with the setup.",
               "starts_heating": "The heat pump's own counter of compressor starts in heating, e.g. EMS-ESP \"heatingstarts\". Only for the look-back of short runs, together with the run time; not a counter of all starts.",
               "outdoor_temp": "Preferably the heat pump's own outdoor sensor; if it is in the sun, a nearby weather station.",
+              "flow_temp": "Flow at the heat pump's outlet, before a buffer tank or mixing valve – not the flow of a heating circuit; matching the return temperature. Carnot efficiency, spread and heating curve use it; with a buffer the heating curve thus also shows its overshoot.",
               "flow_rate": "Flow in the heating circuit (l/h, L/min, m³/h, ...).",
               "system_pressure": "Pressure of the heating water in bar, e.g. EMS-ESP \"syspress\". Only for the check \"System pressure dropped\"; needs long-term statistics (state class measurement).",
               "source_temp": "Only for brine/water and water/water heat pumps: temperature of the source entering the heat pump (e.g. brine supply, primary circuit supply). The Carnot efficiency, \"Heating curve 2 K lower\" and \"Hot water 2 K colder\" then use it instead of the outdoor temperature; for the look-back with long-term statistics (state class measurement). Air/water: leave empty."
@@ -306,6 +308,7 @@
             },
             "data_description": {
               "outdoor_temp": "Preferably the heat pump's own outdoor sensor; if it is in the sun, a nearby weather station.",
+              "flow_temp": "Flow at the heat pump's outlet, before a buffer tank or mixing valve – not the flow of a heating circuit; matching the return temperature. Carnot efficiency, spread and heating curve use it; with a buffer the heating curve thus also shows its overshoot.",
               "flow_rate": "Flow in the heating circuit (l/h, L/min, m³/h, ...).",
               "system_pressure": "Pressure of the heating water in bar, e.g. EMS-ESP \"syspress\". Only for the check \"System pressure dropped\"; needs long-term statistics (state class measurement).",
               "source_temp": "Only for brine/water and water/water heat pumps: temperature of the source entering the heat pump (e.g. brine supply, primary circuit supply). The Carnot efficiency, \"Heating curve 2 K lower\" and \"Hot water 2 K colder\" then use it instead of the outdoor temperature; for the look-back with long-term statistics (state class measurement). Air/water: leave empty."
@@ -380,6 +383,7 @@
               "runtime_heating": "The heat pump's own counter of compressor hours (or minutes) in heating, e.g. EMS-ESP \"uptimecompheating\", P1P2MQTT \"Hours_Compressor_Heating\". Only for the look-back of run time per outdoor temperature; without it the table starts with the setup.",
               "starts_heating": "The heat pump's own counter of compressor starts in heating, e.g. EMS-ESP \"heatingstarts\". Only for the look-back of short runs, together with the run time; not a counter of all starts.",
               "outdoor_temp": "Preferably the heat pump's own outdoor sensor; if it is in the sun, a nearby weather station.",
+              "flow_temp": "Flow at the heat pump's outlet, before a buffer tank or mixing valve – not the flow of a heating circuit; matching the return temperature. Carnot efficiency, spread and heating curve use it; with a buffer the heating curve thus also shows its overshoot.",
               "flow_rate": "Flow in the heating circuit (l/h, L/min, m³/h, ...).",
               "system_pressure": "Pressure of the heating water in bar, e.g. EMS-ESP \"syspress\". Only for the check \"System pressure dropped\"; needs long-term statistics (state class measurement).",
               "source_temp": "Only for brine/water and water/water heat pumps: temperature of the source entering the heat pump (e.g. brine supply, primary circuit supply). The Carnot efficiency, \"Heating curve 2 K lower\" and \"Hot water 2 K colder\" then use it instead of the outdoor temperature; for the look-back with long-term statistics (state class measurement). Air/water: leave empty."

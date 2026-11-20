@@ -118,6 +118,27 @@ def test_room_log_diary_entry() -> None:
     assert RoomLog.from_dict(log.as_dict()).diary_entry() == entry
 
 
+def test_heating_share_is_named_as_such() -> None:
+    """simon42 95035 #324: thermostats without a valve opening (KE100) give
+    their heating share; the band says so, the card writes "Heizanteil"."""
+    log = RoomLog()
+    log.add("living", 0.3, 0.0, 1800, share=True)
+    log.add("living", 0.3, 100.0, 60, share=True)
+    entry = log.diary_entry()
+    assert entry is not None and entry["living"]["share"] is True
+    assert RoomLog.from_dict(log.as_dict()).diary_entry() == entry
+    shared = {**room(0.2, 3, 100), "share": True}
+    diary = [day(8.0, {"living": shared, "bath": room(0.6)}) for _ in range(3)]
+    result = check(diary, ["living", "bath"])
+    assert result.verdict == LOWER_POSSIBLE
+    assert result.bands[0].lead_room == "living"
+    assert result.bands[0].lead_share is True
+    assert result.as_attributes()["bands"][0]["lead_share"] is True
+    # A real valve: no share.
+    diary = [day(8.0, {"living": room(0.2, 15, 49)}) for _ in range(3)]
+    assert check(diary, ["living"]).bands[0].lead_share is False
+
+
 def test_attributes_use_room_names() -> None:
     diary = [day(6.0, {"a1": room(0.0, 15, 49)}) for _ in range(3)]
     attributes = check(diary, ["a1"]).as_attributes({"a1": "Treppe"})

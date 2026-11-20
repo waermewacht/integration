@@ -224,7 +224,9 @@ const TEXT = {
         const where = `bei ${n(b.outdoor, 0)} °C`;
         if (b.verdict === "too_low") return `${where} bleibt ein Raum unter Soll – Kurve eher zu tief${fixed}`;
         if (b.estimate_kelvin != null) return `${where} ca. ${n(b.estimate_kelvin, 1)} K tiefer möglich${fixed}`;
-        return `${where} weitestes Ventil ${b.lead_room} Ø ${n(b.lead_valve, 0)} % – tiefer möglich${fixed}`;
+        // Without a valve opening the value is the heating share (hvac_action).
+        const lead = b.lead_share ? "höchster Heizanteil" : "weitestes Ventil";
+        return `${where} ${lead} ${b.lead_room} Ø ${n(b.lead_valve, 0)} % – tiefer möglich${fixed}`;
       },
     },
     fine: "In Ordnung",
@@ -448,7 +450,8 @@ const TEXT = {
         const where = `at ${n(b.outdoor, 0)} °C`;
         if (b.verdict === "too_low") return `${where} a room stays below setpoint – curve rather too low${fixed}`;
         if (b.estimate_kelvin != null) return `${where} about ${n(b.estimate_kelvin, 1)} K lower possible${fixed}`;
-        return `${where} widest valve ${b.lead_room} avg ${n(b.lead_valve, 0)} % – lower possible${fixed}`;
+        const lead = b.lead_share ? "highest heating share" : "widest valve";
+        return `${where} ${lead} ${b.lead_room} avg ${n(b.lead_valve, 0)} % – lower possible${fixed}`;
       },
       cycling_problem: (a, n) => `max. ${n(a.max_starts_per_hour, 0)} starts/h · ${n(a.short_runs_24h, 0)} short runs`
         + (a.starts_per_day_limit ? ` · ${n(a.starts_24h, 0)} starts in 24 h (limit ${n(a.starts_per_day_limit, 0)})` : ""),

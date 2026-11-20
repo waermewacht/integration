@@ -474,12 +474,13 @@ def sample_room(
     get: Callable[[str], State | None],
     sources: RoomSources,
     wish: float | None,
-) -> tuple[float | None, float | None]:
+) -> tuple[float | None, float | None, bool]:
     """Temperature minus target (K) and valve opening (%) of a room now;
-    None where unknown. A thermostat switched off takes its room out."""
+    None where unknown. A thermostat switched off takes its room out. The
+    flag: the valve value is the heating share (no valve opening known)."""
     reading = read_room(get, sources, wish)
     if reading.off:
-        return None, None
+        return None, None, False
     if reading.temp is None or reading.target is None:
-        return None, reading.valve
-    return reading.temp - reading.target, reading.valve
+        return None, reading.valve, reading.share
+    return reading.temp - reading.target, reading.valve, reading.share

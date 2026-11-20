@@ -491,7 +491,7 @@ Nicht verwechseln: heatpumpmonitor.org rechnet „% of Carnot“ mit Aufschläge
 
 **Geprüft** an der Anlage des Inhabers (8 Räume Homematic IP mit `valve_position`, 5.–15.11.2026, Daten nicht im Repo): „höher als nötig“ in den Bändern 0–5 und 5–10 °C, weitestes Ventil Treppe Ø 15–17 % (nie über 49 %), alle Räume auf oder über Soll. Danach senkte der Inhaber die gewählte Raumtemperatur am Bosch-Regler (Raumeinfluss 0) von 22,5 auf 21,5 °C: berechneter Vorlauf 26 → 24 °C bei 6,8 °C außen.
 
-**Anzeige.** Binärsensor „Heizkurve höher als nötig“ (`heating_curve_high`) und „Befund Heizkurve“; Attribute `verdict`, `bands` (je Band `verdict`, `days`, `outdoor`, `lead_room`, `lead_valve`, `estimate_kelvin`, `rooms` mit `delta`, `valve`, `valve_max`), `rooms_set`, `without_area`, `valves_without_room`. Karte „Gesundheit“: eine Zeile mit dem entscheidenden Band; Blueprint „Befund melden“ mit eigenem Text.
+**Anzeige.** Binärsensor „Heizkurve höher als nötig“ (`heating_curve_high`) und „Befund Heizkurve“; Attribute `verdict`, `bands` (je Band `verdict`, `days`, `outdoor`, `lead_room`, `lead_valve`, `lead_share` (Heizanteil statt Ventilöffnung), `estimate_kelvin`, `rooms` mit `delta`, `valve`, `valve_max`), `rooms_set`, `without_area`, `valves_without_room`. Karte „Gesundheit“: eine Zeile mit dem entscheidenden Band; Blueprint „Befund melden“ mit eigenem Text.
 
 ## 5. Rangfolge
 

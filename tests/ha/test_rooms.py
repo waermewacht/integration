@@ -366,6 +366,8 @@ async def test_heating_share_without_valve(
     await tick(hass, freezer, 1)
     share = log.rooms[living].valve.value
     assert 0 < share < 100
+    # Marked as a share: the card writes "Heizanteil", not "Ventil".
+    assert log.rooms[living].share is True
 
 
 @pytest.mark.freeze_time(START)

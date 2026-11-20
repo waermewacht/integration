@@ -80,12 +80,16 @@ class RoomDay:
     delta: Mean = field(default_factory=Mean)  # temperature - target (K)
     valve: Mean = field(default_factory=Mean)  # opening (%)
     valve_max: float | None = None
+    # The valve value is the heating share (a thermostat without any
+    # valve opening, room_sources.read_room).
+    share: bool = False
 
     def as_dict(self) -> dict[str, Any]:
         return {
             "delta": self.delta.as_dict(),
             "valve": self.valve.as_dict(),
             "valve_max": self.valve_max,
+            "share": self.share,
         }
 
     @classmethod
@@ -94,6 +98,7 @@ class RoomDay:
             Mean.from_dict(data.get("delta")),
             Mean.from_dict(data.get("valve")),
             data.get("valve_max"),
+            bool(data.get("share")),
         )
 
 
@@ -104,7 +109,12 @@ class RoomLog:
     rooms: dict[str, RoomDay] = field(default_factory=dict)
 
     def add(
-        self, room: str, delta: float | None, valve: float | None, seconds: float
+        self,
+        room: str,
+        delta: float | None,
+        valve: float | None,
+        seconds: float,
+        share: bool = False,
     ) -> None:
         day = self.rooms.setdefault(room, RoomDay())
         if delta is not None:
@@ -114,6 +124,7 @@ class RoomLog:
             day.valve_max = (
                 valve if day.valve_max is None else max(day.valve_max, valve)
             )
+            day.share = day.share or share
 
     def as_dict(self) -> dict[str, Any]:
         return {room: day.as_dict() for room, day in self.rooms.items()}
@@ -135,6 +146,8 @@ class RoomLog:
                 "valve_max": None if day.valve_max is None else round(day.valve_max, 1),
                 "hours": round(day.delta.seconds / 3600, 1),
             }
+            if day.share:
+                result[room]["share"] = True
         return result or None
 
 
@@ -147,6 +160,7 @@ class RoomBand:
     delta: float  # mean over the days (K)
     valve: float | None  # mean opening (%)
     valve_ref: float | None  # highest daily opening seen for the room (%)
+    share: bool = False  # the valve value is the heating share
 
 
 @dataclass(frozen=True)
@@ -161,6 +175,8 @@ class BandVerdict:
     lead_room: str | None = None
     lead_valve: float | None = None
     estimate_k: float | None = None
+    # The lead room's value is its heating share, not a valve opening.
+    lead_share: bool = False
 
 
 @dataclass(frozen=True)
@@ -194,6 +210,7 @@ class CurveCheck:
                     "lead_valve": None
                     if b.lead_valve is None
                     else round(b.lead_valve, 1),
+                    "lead_share": b.lead_share,
                     "estimate_kelvin": b.estimate_k,
                     "rooms": [
                         {
@@ -327,6 +344,7 @@ def _judge_band(
                 delta,
                 valve,
                 None if room_ref is None else round(room_ref, 1),
+                bool(valves) and any(e.get("share") for e in entries),
             )
         )
     with_valve = [r for r in room_bands if r.valve is not None]
@@ -360,6 +378,7 @@ def _judge_band(
         None if lead is None else lead.room,
         None if lead is None else lead.valve,
         estimate,
+        lead is not None and lead.share,
     )
 
 
