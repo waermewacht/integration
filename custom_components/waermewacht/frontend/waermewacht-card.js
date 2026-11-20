@@ -85,9 +85,9 @@ const TEXT = {
       electric_power: "Strom",
       starts_today: "Starts heute",
       runtime_today: "Laufzeit heute",
-      run_minutes_today: "Laufzeit je Start",
-      shortest_pause_today: "Kürzeste Pause",
-      short_runs_today: "Kurzläufe",
+      run_minutes_today: "Laufzeit je Start heute",
+      shortest_pause_today: "Kürzeste Pause heute",
+      short_runs_today: "Kurzläufe heute",
       defrosts_today: "Abtauungen heute",
       spread_7d: "Spreizung 7 Tage",
       starts_season: "Starts Saison",
@@ -100,8 +100,8 @@ const TEXT = {
       ratio_dhw_charges_30d: "Ladungen 30 Tage",
       cost_month: "Strom Monat",
       cost_season: "Strom Saison",
-      heat_cost_season: "Je kWh Wärme",
-      gas_savings_season: "Ersparnis Gas",
+      heat_cost_season: "Wärme je kWh Saison",
+      gas_savings_season: "Ersparnis Gas Saison",
       heat_pump_share_month: "Anteil WP Monat",
       heat_pump_share_season: "Anteil WP Saison",
       boiler_heat_heating: "Kessel Heizen",
@@ -143,7 +143,13 @@ const TEXT = {
     fieldClasses: { low_third: "unteres Drittel", typical: "üblich", top_10_percent: "obere 10 %" },
     since: (v) => `seit ${v}`,
     perDay: (v) => `${v} je Tag`,
-    times: (n, m) => `${n}-mal · Ø ${m} min`,
+    times: (n, m) => `7 Tage: ${n}-mal · Ø ${m} min`,
+    // Run time per start of the last 7 days, under today's.
+    runWeek: (v) => `7 Tage: Ø ${v} min`,
+    // Spread 7 days (health_extra.spread_figure): heating on cold days.
+    spreadCold: (v) => `Ø Heizbetrieb an Tagen unter ${v} °C`,
+    spreadAll: (v) => `zu wenig kalte Tage · alle Tage ${v} K`,
+    centsPerKwh: (v) => `${v} ct/kWh`,
     charges: (n, m) => `${n}× · Ø ${m} min`,
     withDhw: (v) => `mit Warmwasser ${v} %`,
     // Own electricity (PV, battery) per mode, attribute own_share_by_mode.
@@ -319,9 +325,9 @@ const TEXT = {
       electric_power: "Electricity",
       starts_today: "Starts today",
       runtime_today: "Run time today",
-      run_minutes_today: "Run time per start",
-      shortest_pause_today: "Shortest pause",
-      short_runs_today: "Short runs",
+      run_minutes_today: "Run time per start today",
+      shortest_pause_today: "Shortest pause today",
+      short_runs_today: "Short runs today",
       defrosts_today: "Defrosts today",
       spread_7d: "Spread 7 days",
       starts_season: "Starts season",
@@ -334,8 +340,8 @@ const TEXT = {
       ratio_dhw_charges_30d: "Charges 30 days",
       cost_month: "Electricity month",
       cost_season: "Electricity season",
-      heat_cost_season: "Per kWh of heat",
-      gas_savings_season: "Savings vs. gas",
+      heat_cost_season: "Heat cost/kWh season",
+      gas_savings_season: "Savings vs. gas season",
       heat_pump_share_month: "Heat pump share month",
       heat_pump_share_season: "Heat pump share season",
       boiler_heat_heating: "Boiler heating",
@@ -375,7 +381,11 @@ const TEXT = {
     fieldClasses: { low_third: "lowest third", typical: "typical", top_10_percent: "top 10 %" },
     since: (v) => `since ${v}`,
     perDay: (v) => `${v} per day`,
-    times: (n, m) => `${n} times · mean ${m} min`,
+    times: (n, m) => `7 days: ${n} times · mean ${m} min`,
+    runWeek: (v) => `7 days: mean ${v} min`,
+    spreadCold: (v) => `mean while heating on days below ${v} °C`,
+    spreadAll: (v) => `too few cold days · all days ${v} K`,
+    centsPerKwh: (v) => `${v} ct/kWh`,
     charges: (n, m) => `${n}× · mean ${m} min`,
     withDhw: (v) => `with hot water ${v} %`,
     ownShare: (parts) => `own: ${parts}`,
@@ -584,6 +594,8 @@ const STYLE = `
   .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--secondary-text-color); margin-top: 4px; }
   .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%;
     margin-right: 4px; vertical-align: -1px; background: var(--c); }
+  .legend span.ring::before { background: none; box-sizing: border-box; border: 2px solid var(--c); }
+  svg text.tag { font-weight: 500; }
   .empty { color: var(--secondary-text-color); font-size: 14px; }
 `;
 
@@ -808,7 +820,9 @@ class WaermewachtCard extends HTMLElement {
 
   _num(value, digits) {
     if (value === null || value === undefined || value === "" || Number.isNaN(Number(value))) return "–";
-    return new Intl.NumberFormat(this._numberLocale(), { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(Number(value));
+    // Rounded to zero shows "0", not "-0" (e.g. "expected below -0 °C").
+    const number = Math.abs(Number(value)) < 0.5 * 10 ** -digits ? 0 : Number(value);
+    return new Intl.NumberFormat(this._numberLocale(), { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(number);
   }
 
   /** "14:05", or with the day when it was not today. */
@@ -1026,13 +1040,12 @@ class WaermewachtCard extends HTMLElement {
     return this._grid([
       this._own("starts_today", t.tiles.starts_today),
       this._own("runtime_today", t.tiles.runtime_today),
-      this._own("run_minutes_today", t.tiles.run_minutes_today),
+      this._own("run_minutes_today", t.tiles.run_minutes_today, this._runWeek(t)),
       this._own("shortest_pause_today", t.tiles.shortest_pause_today),
       this._own("short_runs_today", t.tiles.short_runs_today),
       this._own("defrosts_today", t.tiles.defrosts_today,
         d.defrosts_7d !== undefined ? t.times(d.defrosts_7d, this._num(d.mean_minutes_7d, 1)) : ""),
-      this._own("run_minutes_week", t.tiles.run_minutes_week),
-      this._own("spread_7d", t.tiles.spread_7d),
+      this._spread(t),
       this._startsPerYear(t),
       this._own("starts_season", t.tiles.starts_season,
         season.per_day !== undefined ? t.perDay(this._num(season.per_day, 1)) : ""),
@@ -1040,6 +1053,26 @@ class WaermewachtCard extends HTMLElement {
       this._duty(t, "continuous_below"),
       this._duty(t, "short_runs_from"),
     ]) + this._dutyChart(t);
+  }
+
+  /** "7 days: mean 248 min" under today's run time per start. */
+  _runWeek(t) {
+    const state = this._state("run_minutes_week");
+    if (!state || Number.isNaN(Number(state.state)) || state.state === "") return "";
+    return t.runWeek(this._num(state.state, 0));
+  }
+
+  /** Spread 7 days: what it is a mean of (cold days, heating only), or the
+   * mean of all days while there are too few cold ones. */
+  _spread(t) {
+    const state = this._state("spread_7d");
+    if (!state) return "";
+    const a = state.attributes;
+    const known = !Number.isNaN(Number(state.state)) && state.state !== "";
+    let extra = "";
+    if (known && a.cold_below !== undefined) extra = t.spreadCold(this._num(a.cold_below, 0));
+    else if (!known && a.all_days !== null && a.all_days !== undefined) extra = t.spreadAll(this._num(a.all_days, 1));
+    return this._own("spread_7d", t.tiles.spread_7d, extra);
   }
 
   /** "Runs continuously below" / "Short runs from" (duty.py): the previous
@@ -1080,21 +1113,24 @@ class WaermewachtCard extends HTMLElement {
       line: true,
       points: rows.map((c) => [c.lower + 1, c.share_percent]),
     }];
+    const shownName = this._shownSeasonName(t, state.attributes.season);
     // The other season beside it (duty.py "other_classes"): in autumn the
     // current one, as far as it has enough hours, up to the warmest class the
     // shown season reaches.
     const top = rows[rows.length - 1].lower;
     const others = (state.attributes.other_classes || []).filter((c) => c.lower <= top);
     const otherName = this._otherSeasonName(t, state.attributes.season);
-    if (others.length >= 2 && otherName) {
+    const both = others.length >= 2 && otherName;
+    if (both) {
+      if (shownName) series[0].label = `${t.dutySeries} · ${shownName}`;
       series.push({
-        color: COLORS.elecDhw,
+        color: COLORS.heatDhw,
         label: `${t.dutySeries} · ${otherName}`,
         line: true,
         points: others.map((c) => [c.lower + 1, c.share_percent]),
       });
     }
-    const title = (name) => this._seasonTitle(t, name, state.attributes.season);
+    const title = (name) => (both ? name : this._seasonTitle(t, name, state.attributes.season));
     return `<div class="charts">${this._xyChart(title(t.dutyChart), "%", series, this._entities.continuous_below, 0, 0)}`
       + `${this._powerChart(t, state.attributes, rows, others, otherName)}</div>`;
   }
@@ -1110,17 +1146,35 @@ class WaermewachtCard extends HTMLElement {
       line: true,
       points: from.filter((c) => has(c[key])).map((c) => [c.lower + 1, c[key]]),
     });
+    // The other season's smallest power: does the unit cycle as before?
+    const other = otherName ? line("min_kw", COLORS.heatDhw, `${t.powerMin} · ${otherName}`, others) : null;
+    const both = other !== null && other.points.length >= 2;
+    const shownName = both ? this._shownSeasonName(t, a.season) : "";
+    const suffix = shownName ? ` · ${shownName}` : "";
     const series = [
-      line("demand_kw", COLORS.previous, t.powerDemand),
-      line("min_kw", COLORS.current, t.powerMin),
-      // The other season's smallest power: does the unit cycle as before?
-      ...(otherName ? [line("min_kw", COLORS.heatDhw, `${t.powerMin} · ${otherName}`, others)] : []),
+      line("demand_kw", COLORS.previous, `${t.powerDemand}${suffix}`),
+      line("min_kw", COLORS.current, `${t.powerMin}${suffix}`),
+      ...(both ? [other] : []),
     ].filter((s) => s.points.length >= 2);
     if (!series.length) return "";
     if (has(a.measured_max_kw) && has(a.measured_max_class)) {
-      series.push({ color: COLORS.outdoor, label: t.powerMax, points: [[a.measured_max_class + 1, a.measured_max_kw]] });
+      // A ring in its own colour with its value: not to be mistaken for the
+      // smallest power.
+      series.push({
+        color: COLORS.lower_possible,
+        label: t.powerMax,
+        ring: true,
+        tag: true,
+        points: [[a.measured_max_class + 1, a.measured_max_kw]],
+      });
     }
-    return this._xyChart(this._seasonTitle(t, t.powerChart, a.season), "kW", series, this._entities.continuous_below, 0, 1);
+    const title = both ? t.powerChart : this._seasonTitle(t, t.powerChart, a.season);
+    return this._xyChart(title, "kW", series, this._entities.continuous_below, 0, 1);
+  }
+
+  /** Name of the season the charts show (attribute "season"). */
+  _shownSeasonName(t, season) {
+    return { current: t.current, previous: t.previousSeason }[season] || "";
   }
 
   /** Name of the season the charts show beside the chosen one. */
@@ -1195,7 +1249,20 @@ class WaermewachtCard extends HTMLElement {
 
   _costs(t) {
     return this._grid(["cost_month", "cost_season", "heat_cost_season", "gas_savings_season"]
-      .map((key) => this._own(key, t.tiles[key], key.startsWith("cost_") ? this._ownShare(t, key) : "")));
+      .map((key) => (key === "heat_cost_season" ? this._heatCost(t)
+        : this._own(key, t.tiles[key], key.startsWith("cost_") ? this._ownShare(t, key) : ""))));
+  }
+
+  /** "5,5 ct/kWh" instead of "0,055 EUR/kWh". */
+  _heatCost(t) {
+    const id = this._entities.heat_cost_season;
+    const state = this._stateOf(id);
+    if (!state) return "";
+    const unit = state.attributes.unit_of_measurement || "";
+    const euro = /^(EUR|€)\s*\/\s*kWh$/.test(unit.trim());
+    const value = euro && state.state !== "" && !Number.isNaN(Number(state.state))
+      ? t.centsPerKwh(this._num(Number(state.state) * 100, 1)) : undefined;
+    return this._tile(id, t.tiles.heat_cost_season, "", value);
   }
 
   /** "own 102 kWh (heating 31 %, DHW 58 %) · grid 287 kWh": own electricity
@@ -1564,11 +1631,14 @@ class WaermewachtCard extends HTMLElement {
     const marks = series.map((s) => {
       const pts = s.points.map((p) => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`);
       const line = s.line && pts.length > 1 ? `<polyline points="${pts.join(" ")}" fill="none" stroke="${s.color}" stroke-width="2"/>` : "";
-      const dots = s.points.map((p) => `<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="${s.line ? 2.5 : 3.5}" fill="${s.color}">`
-        + `<title>${escapeHtml(s.label)}: ${this._num(p[0], 1)} °C · ${this._num(p[1], digits)}${unit ? ` ${unit}` : ""}</title></circle>`).join("");
+      const shape = s.ring ? 'r="4.5" fill="none" stroke-width="2" stroke' : `r="${s.line ? 2.5 : 3.5}" fill`;
+      const dots = s.points.map((p) => `<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" ${shape}="${s.color}">`
+        + `<title>${escapeHtml(s.label)}: ${this._num(p[0], 1)} °C · ${this._num(p[1], digits)}${unit ? ` ${unit}` : ""}</title></circle>`
+        + (s.tag ? `<text class="tag" x="${(x(p[0]) + 8).toFixed(1)}" y="${(y(p[1]) + 3).toFixed(1)}" style="fill:${s.color}">`
+          + `${this._num(p[1], digits)}${unit ? ` ${unit}` : ""}</text>` : "")).join("");
       return line + dots;
     }).join("");
-    const legend = series.map((s) => `<span style="--c:${s.color}">${escapeHtml(s.label)}</span>`).join("");
+    const legend = series.map((s) => `<span${s.ring ? ' class="ring"' : ""} style="--c:${s.color}">${escapeHtml(s.label)}</span>`).join("");
     return `<div class="chart" data-entity="${escapeHtml(entityId)}"><div class="caption">${escapeHtml(caption)}${unit ? ` (${escapeHtml(unit)})` : ""}</div>`
       + `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(caption)}">${grid}${marks}</svg>`
       + `<div class="legend">${legend}</div></div>`;

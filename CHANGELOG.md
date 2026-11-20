@@ -6,6 +6,9 @@
 
 - **Heizkurve prüfen: „Heizanteil“ statt „Ventil“:** Meldet ein Thermostat keine Ventilöffnung, nimmt Wärmewacht den Anteil der Zeit, in der es heizt. Die Karte schreibt dann „höchster Heizanteil“ statt „weitestes Ventil“; neues Attribut `lead_share` je Band. (danke an ottokar, simon42-Forum)
 - **Hinweis am Feld „Vorlauftemperatur“:** gemeint ist der Vorlauf am Austritt der Wärmepumpe, vor Pufferspeicher oder Mischer, nicht der eines Heizkreises. (danke an the_MiCrO, simon42-Forum)
+- **Karten klarer beschriftet:** „Kurzläufe heute“, „Laufzeit je Start heute“, „Kürzeste Pause heute“, „Ersparnis Gas Saison“ und „Wärme je kWh Saison“ (jetzt in ct/kWh) sagen, welchen Zeitraum sie zeigen. Die Laufzeit je Start der letzten 7 Tage steht als Zeile unter der von heute statt in einer eigenen Kachel. Unter „Spreizung 7 Tage“ steht, dass es der Heizbetrieb an kalten Tagen ist, unter „Abtauungen heute“, dass die Zusatzzeile die letzten 7 Tage meint.
+- **Diagramme Laufzeit und Heizleistung:** Zeigen sie beide Saisons, nennt die Legende sie, nicht der Titel; die laufende Saison ist in beiden Diagrammen die helle Farbe. Die größte Leistung ist ein grüner Ring mit ihrem Wert, nicht mehr leicht mit der kleinsten Leistung zu verwechseln.
+- **Kleinigkeit:** Auf 0 gerundete Werte stehen als „0“, nicht als „-0“ (z. B. „erwartet unter 0 °C“).
 - **README:** Fragen, Ideen und Erfahrungen gern in den neuen GitHub-Discussions; Fehler weiter als Issue.
 
 ## 0.23.3 – 2026-11-18
