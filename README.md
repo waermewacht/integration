@@ -783,6 +783,8 @@ Wärmewacht bringt eigene Karten mit, ganz ohne Zusatzkarten aus dem Marketplace
 | Wärmewacht Wärme und Strom je Monat (`…-months-card`) | Säulen der letzten zwölf Monate aus der Langzeitstatistik, mit Arbeitszahl; Monate der laufenden Saison in voller Farbe, die davor blasser, eine Linie markiert den Saisonbeginn; dazu die Außentemperatur je Monat (Mittel als Linie, Min bis Max als Band, eigene Achse in °C), wenn der Außenfühler eine Langzeitstatistik hat (`state_class: measurement`) |
 | Wärmewacht Gas- und Ölheizung (`…-boiler-card`) | Energiesignatur als Diagramm (auch die vorläufige Gerade), Heizlast, Heizgrenze, Wärme je Gradtag, Vorlauf, Warmwasseranteil, Verbrauch und Kosten der letzten 365 Tage; fehlt ein Wert, steht der Grund dabei, bei der Heizlast auch, was den Daten noch fehlt (etwa „2 von 8 Wochen“) |
 
+Fährst du mit der Maus über eine Kachel oder einen Kopf der Arbeitszahl-Tabelle, erklärt ein kurzer Satz, was sie zeigt; ein Klick öffnet wie gewohnt den Verlauf. Auf Handy und Tablet gibt es kein Drüberfahren, deshalb sagt schon der Titel, welchen Zeitraum eine Kachel zeigt.
+
 ```yaml
 type: custom:waermewacht-health-card
 # device_id: …   # nur bei mehreren Wärmepumpen

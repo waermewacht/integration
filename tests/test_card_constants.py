@@ -80,3 +80,30 @@ def test_month_chart_reads_season_sensors_that_exist() -> None:
     assert keys
     for key in keys:
         assert key in strings["entity"]["sensor"], key
+
+
+def _hints(lang: str) -> dict[str, str]:
+    """The tooltips of one language (TEXT.<lang>.hints)."""
+    start = CARD.index(f"\n  {lang}: {{")
+    block = CARD[CARD.index("    hints: {\n", start) :]
+    block = block[: block.index("\n    },\n")]
+    return dict(re.findall(r'^      ([a-z_0-9]+): "(.*)",$', block, re.M))
+
+
+def test_every_tile_has_a_tooltip_in_both_languages() -> None:
+    """Each tile (and each row and column of the ratio table) explains
+    itself on hover, in German and English alike."""
+    de, en = _hints("de"), _hints("en")
+    assert de.keys() == en.keys()
+    used = set(re.findall(r'_own\("([a-z_0-9]+)"', CARD))
+    used |= set(re.findall(r'_boilerTile\(t, "([a-z_0-9]+)"', CARD))
+    used |= set(re.findall(r'_duty\(t, "([a-z_0-9]+)"', CARD))
+    used |= set(re.findall(r"t\.hints\.([a-z_0-9]+)", CARD))
+    # Built from a variable (gas or oil, the ratio table).
+    used |= {"gas_consumption_year", "oil_consumption_year"}
+    used |= {"gas_cost_year", "oil_cost_year", "cost_month", "cost_season"}
+    used |= {"gas_savings_season", "heat_pump_share_month", "heat_pump_share_season"}
+    used |= {f"scope_{s}" for s in ("heating", "dhw", "combined", "cooling")}
+    used |= {f"period_{p}" for p in ("today", "month", "season", "total")}
+    assert used <= de.keys(), used - de.keys()
+    assert all(de.values()) and all(en.values())

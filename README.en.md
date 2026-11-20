@@ -783,6 +783,8 @@ Wärmewacht ships its own cards, without any extra card from the Marketplace. It
 | Wärmewacht Heat and electricity per month (`…-months-card`) | bars of the last twelve months from the long-term statistics, with the performance factor; months of the current season in full colour, those before paler, a line marks the season start; also the outdoor temperature per month (mean as a line, min to max as a band, own axis in °C) if the outdoor sensor has long-term statistics (`state_class: measurement`) |
 | Wärmewacht Gas and oil boiler (`…-boiler-card`) | energy signature as a chart (also the preliminary line), heat load, heating limit, heat per degree day, flow, hot water share, consumption and cost of the last 365 days; a missing value says why, the heat load also what the data still lack (e.g. "2 of 8 weeks") |
 
+Hover over a tile or a head of the ratio table and a short sentence explains what it shows; a click opens the history as usual. Phones and tablets have no hover, so the label itself already says which period a tile shows.
+
 ```yaml
 type: custom:waermewacht-health-card
 # device_id: …   # only with several heat pumps

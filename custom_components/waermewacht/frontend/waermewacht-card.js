@@ -125,6 +125,67 @@ const TEXT = {
       gas_cost_year: "Gaskosten",
       oil_cost_year: "Ölkosten",
     },
+    // Tooltips (title) of the tiles and the ratio table, one sentence each.
+    hints: {
+      activity: "Was die Wärmepumpe gerade macht, und seit wann.",
+      compressor: "Ob der Kompressor gerade läuft.",
+      heat_power: "Wärmeleistung, die die Wärmepumpe gerade abgibt.",
+      electric_power: "Elektrische Leistung, die die Wärmepumpe gerade aufnimmt.",
+      outdoor_temp: "Außentemperatur, mit der Wärmewacht rechnet.",
+      flow_temp: "Temperatur am Austritt der Wärmepumpe.",
+      return_temp: "Temperatur am Eintritt der Wärmepumpe.",
+      dhw_temp: "Temperatur im Warmwasserspeicher.",
+      cost_month: "Aller Strom der Wärmepumpe mal Strompreis, mit Stillstand und Heizstab. „eigen“: Strom aus PV oder Akku, die Prozente sind der eigene Anteil je Betriebsart.",
+      cost_season: "Aller Strom der Wärmepumpe mal Strompreis, mit Stillstand und Heizstab. „eigen“: Strom aus PV oder Akku, die Prozente sind der eigene Anteil je Betriebsart.",
+      heat_cost_season: "Was eine kWh Wärme für Heizen und Warmwasser in dieser Saison gekostet hat.",
+      gas_savings_season: "Was dieselbe Wärme mit einem Gaskessel mehr gekostet hätte.",
+      starts_today: "Wie oft der Kompressor heute angelaufen ist.",
+      runtime_today: "Wie lange der Kompressor heute lief.",
+      run_minutes_today: "Mittlere Dauer der Läufe, die heute endeten. Lange Läufe sind gut.",
+      shortest_pause_today: "Kürzeste Zeit heute zwischen dem Ende eines Laufs und dem nächsten Start.",
+      short_runs_today: "Läufe heute unter der Kurzlauf-Grenze (Einstellung, Vorgabe 10 min). Viele davon belasten den Kompressor.",
+      defrosts_today: "Wie oft die Außeneinheit heute das Eis abgetaut hat. Bei Frost und hoher Luftfeuchte normal.",
+      spread_7d: "Vorlauf minus Rücklauf im Heizbetrieb an kalten Tagen. Im Feldtest meist 3–10 K; Hydraulik und Fühlerort prägen den Wert.",
+      starts_per_year: "Starts der letzten 12 Monate, sonst hochgerechnet, eingeordnet im Fraunhofer-Feldtest.",
+      starts_season: "Starts seit Saisonbeginn, laut Zähler der Wärmepumpe.",
+      standby_power_7d: "Mittlere Leistung bei stehendem Kompressor (Regelung, Pumpen, Kurbelwannenheizung).",
+      continuous_below: "Unter dieser Außentemperatur läuft der Kompressor im Heizbetrieb fast ohne Pause.",
+      short_runs_from: "Ab dieser Außentemperatur sind die Läufe im Mittel kürzer als die Kurzlauf-Grenze.",
+      ratio_dhw_last_charge: "Arbeitszahl der zuletzt beendeten Warmwasserladung: Wärme durch Strom, mit Heizstab.",
+      ratio_dhw_charges_30d: "Arbeitszahl aller normalen Ladungen der letzten 30 Tage, ohne Desinfektion.",
+      dhw_colder_saving: "Strom im Jahr, den ein um 2 K kühlerer Speicher sparen würde.",
+      heat_load_per_kelvin: "Wie viel Wärme das Haus je Grad Unterschied zwischen innen und außen braucht.",
+      heat_load_design: "Heizleistung, die das Haus bei Normaußentemperatur braucht.",
+      heating_limit: "Ab dieser Außentemperatur muss das Haus nicht mehr heizen.",
+      heat_per_degree_day_season: "Heizwärme je Gradtag. Damit lassen sich Saisons trotz verschiedenem Wetter vergleichen.",
+      flow_at_zero: "Die gemessene Heizkurve als eine Zahl: der Vorlauf an einem Tag mit 0 °C. Niedriger ist effizienter.",
+      oversize_factor: "Heizleistung laut Datenblatt geteilt durch die Heizlast. Im Feldtest im Mittel 1,5; viel mehr heißt eher Takten.",
+      efficiency_factor: "Wie nah die Wärmepumpe an der physikalisch bestmöglichen Arbeitszahl liegt. Wetter und Heizkurve fallen dabei heraus.",
+      lower_flow_saving: "Strom, den ein um 2 K niedrigerer Vorlauf in der Saison gespart hätte. Ob die Räume dann warm genug wären, zeigt „Heizkurve prüfen“.",
+      heat_pump_share_month: "Anteil der Heizwärme, den die Wärmepumpe statt des Kessels geliefert hat.",
+      heat_pump_share_season: "Anteil der Heizwärme, den die Wärmepumpe statt des Kessels geliefert hat.",
+      boiler_heat_heating: "Wärme, die der Kessel laut eigenem Zähler abgegeben hat.",
+      boiler_heat_dhw: "Wärme, die der Kessel laut eigenem Zähler abgegeben hat.",
+      gas_heat_load_per_kelvin: "Wie viel Wärme das Haus je Grad Unterschied zwischen innen und außen braucht, aus dem Verbrauch gerechnet.",
+      gas_heat_load_design: "Heizleistung, die das Haus bei Normaußentemperatur braucht, aus dem Verbrauch gerechnet.",
+      gas_heating_limit: "Ab dieser Außentemperatur muss das Haus nicht mehr heizen.",
+      gas_heat_per_degree_day: "Heizwärme je Gradtag. Damit lassen sich Jahre trotz verschiedenem Wetter vergleichen.",
+      gas_flow_at_zero: "Der Vorlauf, den der Kessel an einem Tag mit 0 °C fährt. Eine Wärmepumpe müsste höchstens das liefern.",
+      gas_flow_at_design: "Derselbe Vorlauf, verlängert bis zur Normaußentemperatur.",
+      gas_dhw_share: "Anteil des Gases bzw. Öls, der ins Warmwasser geht.",
+      gas_consumption_year: "Verbrauch der letzten 365 Tage.",
+      oil_consumption_year: "Verbrauch der letzten 365 Tage.",
+      gas_cost_year: "Kosten der letzten 365 Tage, mit Grundpreis.",
+      oil_cost_year: "Kosten der letzten 365 Tage, mit Grundpreis.",
+      scope_heating: "Wärme fürs Heizen durch den Strom dafür, ohne Stillstand.",
+      scope_dhw: "Wärme fürs Warmwasser durch den Strom dafür, ohne Stillstand.",
+      scope_combined: "Heizen und Warmwasser zusammen, mit dem Strom im Stillstand – deshalb unter beiden Einzelwerten.",
+      scope_cooling: "Leistungszahl Kühlen: entzogene Wärme durch Strom. Zählt nie in die Arbeitszahl.",
+      period_today: "Seit Mitternacht; schwankt stark.",
+      period_month: "Seit Monatsbeginn.",
+      period_season: "Seit Saisonbeginn (Einstellung, Vorgabe 1. Juli).",
+      period_total: "Seit es Daten gibt.",
+    },
     progress: {
       weeks: (have, need) => `${have} von ${need} Wochen`,
       spread: (have, need) => `Spanne ${have} von ${need} K`,
@@ -364,6 +425,67 @@ const TEXT = {
       oil_consumption_year: "Heating oil 365 days",
       gas_cost_year: "Gas cost",
       oil_cost_year: "Oil cost",
+    },
+    // Tooltips (title) of the tiles and the ratio table, one sentence each.
+    hints: {
+      activity: "What the heat pump is doing now, and since when.",
+      compressor: "Whether the compressor is running now.",
+      heat_power: "Heat output of the heat pump right now.",
+      electric_power: "Electrical power the heat pump draws right now.",
+      outdoor_temp: "Outdoor temperature Wärmewacht calculates with.",
+      flow_temp: "Temperature at the heat pump's outlet.",
+      return_temp: "Temperature at the heat pump's inlet.",
+      dhw_temp: "Temperature in the hot water tank.",
+      cost_month: "All electricity of the heat pump times the price, with standby and backup heater. \"own\": electricity from PV or battery, the percentages are the own share per mode.",
+      cost_season: "All electricity of the heat pump times the price, with standby and backup heater. \"own\": electricity from PV or battery, the percentages are the own share per mode.",
+      heat_cost_season: "What one kWh of heat for heating and hot water cost this season.",
+      gas_savings_season: "How much more the same heat would have cost with a gas boiler.",
+      starts_today: "How often the compressor started today.",
+      runtime_today: "How long the compressor ran today.",
+      run_minutes_today: "Mean length of the runs that ended today. Long runs are good.",
+      shortest_pause_today: "Shortest time today between the end of a run and the next start.",
+      short_runs_today: "Runs today below the short run limit (setting, default 10 min). Many of them wear the compressor.",
+      defrosts_today: "How often the outdoor unit defrosted today. Normal in frost and humid air.",
+      spread_7d: "Flow minus return while heating on cold days. In the field test mostly 3–10 K; hydraulics and sensor position shape the value.",
+      starts_per_year: "Starts of the last 12 months, otherwise projected, placed in the Fraunhofer field test.",
+      starts_season: "Starts since the season began, from the heat pump's counter.",
+      standby_power_7d: "Mean power while the compressor stands still (controller, pumps, crankcase heater).",
+      continuous_below: "Below this outdoor temperature the compressor runs almost without a pause while heating.",
+      short_runs_from: "From this outdoor temperature on the runs are shorter than the short run limit on average.",
+      ratio_dhw_last_charge: "COP of the last finished hot water charge: heat over electricity, with backup heater.",
+      ratio_dhw_charges_30d: "COP of all normal charges of the last 30 days, without disinfection.",
+      dhw_colder_saving: "Electricity a year a tank 2 K cooler would save.",
+      heat_load_per_kelvin: "How much heat the house needs per degree of difference between inside and outside.",
+      heat_load_design: "Heating power the house needs at the design outdoor temperature.",
+      heating_limit: "Above this outdoor temperature the house no longer needs heating.",
+      heat_per_degree_day_season: "Heating heat per degree day, to compare seasons despite different weather.",
+      flow_at_zero: "The measured heating curve as one figure: the flow temperature on a day at 0 °C. Lower is more efficient.",
+      oversize_factor: "Heating power from the data sheet over the heat load. Field test mean 1.5; much more means rather cycling.",
+      efficiency_factor: "How close the heat pump gets to the physically best possible COP. Weather and heating curve drop out.",
+      lower_flow_saving: "Electricity a flow temperature 2 K lower would have saved this season. Whether the rooms would stay warm enough shows \"Check the heating curve\".",
+      heat_pump_share_month: "Share of the heating heat the heat pump delivered instead of the boiler.",
+      heat_pump_share_season: "Share of the heating heat the heat pump delivered instead of the boiler.",
+      boiler_heat_heating: "Heat the boiler delivered according to its own meter.",
+      boiler_heat_dhw: "Heat the boiler delivered according to its own meter.",
+      gas_heat_load_per_kelvin: "How much heat the house needs per degree of difference between inside and outside, from the consumption.",
+      gas_heat_load_design: "Heating power the house needs at the design outdoor temperature, from the consumption.",
+      gas_heating_limit: "Above this outdoor temperature the house no longer needs heating.",
+      gas_heat_per_degree_day: "Heating heat per degree day, to compare years despite different weather.",
+      gas_flow_at_zero: "The flow temperature the boiler runs on a day at 0 °C. A heat pump would have to deliver at most that.",
+      gas_flow_at_design: "The same flow temperature, extended to the design outdoor temperature.",
+      gas_dhw_share: "Share of the gas or oil that goes into hot water.",
+      gas_consumption_year: "Consumption of the last 365 days.",
+      oil_consumption_year: "Consumption of the last 365 days.",
+      gas_cost_year: "Cost of the last 365 days, with the standing charge.",
+      oil_cost_year: "Cost of the last 365 days, with the standing charge.",
+      scope_heating: "Heat for heating over the electricity for it, without standby.",
+      scope_dhw: "Heat for hot water over the electricity for it, without standby.",
+      scope_combined: "Heating and hot water together, with the standby electricity – hence below both single values.",
+      scope_cooling: "EER cooling: heat removed over electricity. Never counts towards the COP.",
+      period_today: "Since midnight; swings a lot.",
+      period_month: "Since the month began.",
+      period_season: "Since the season began (setting, default 1 July).",
+      period_total: "Since there is data.",
     },
     progress: {
       weeks: (have, need) => `${have} of ${need} weeks`,
@@ -924,16 +1046,23 @@ class WaermewachtCard extends HTMLElement {
     return Number.isFinite(value) && value > 0;
   }
 
-  _tile(entityId, label, extra = "", value = undefined, on = false) {
+  _tile(entityId, label, extra = "", value = undefined, on = false, hint = "") {
     const state = this._stateOf(entityId);
     if (!state) return "";
-    return `<div class="tile${on ? " on" : ""}" data-entity="${escapeHtml(entityId)}"><div class="label">${escapeHtml(label)}</div>`
+    // The tooltip: only on hover, so the label alone must already be clear.
+    const title = hint ? ` title="${escapeHtml(hint)}"` : "";
+    return `<div class="tile${on ? " on" : ""}" data-entity="${escapeHtml(entityId)}"${title}><div class="label">${escapeHtml(label)}</div>`
       + `<div class="value">${escapeHtml(value ?? this._format(state))}</div>`
       + `${extra ? `<div class="extra">${escapeHtml(extra)}</div>` : ""}</div>`;
   }
 
   _own(key, label, extra = "") {
-    return this._tile(this._entities[key], label, extra);
+    return this._tile(this._entities[key], label, extra, undefined, false, this._hint(key));
+  }
+
+  /** Tooltip of a tile or table head (TEXT.*.hints), "" without one. */
+  _hint(key) {
+    return this._t().hints?.[key] || "";
   }
 
   /** "last year to date 2.31 (−7 %)": the previous season up to the same
@@ -962,14 +1091,14 @@ class WaermewachtCard extends HTMLElement {
     const since = activity?.last_changed ? t.since(this._when(activity.last_changed)) : "";
     const running = this._running(src);
     return this._grid([
-      this._tile(src.activity, t.tiles.activity, since, undefined, running),
-      this._tile(src.compressor, t.tiles.compressor, "", undefined, running),
-      this._tile(this._config.heat_power, t.tiles.heat_power),
-      this._tile(this._config.electric_power, t.tiles.electric_power),
-      this._tile(src.outdoor_temp, t.tiles.outdoor_temp),
-      this._tile(src.flow_temp, t.tiles.flow_temp),
-      this._tile(src.return_temp, t.tiles.return_temp),
-      this._tile(src.dhw_temp, t.tiles.dhw_temp),
+      this._tile(src.activity, t.tiles.activity, since, undefined, running, t.hints.activity),
+      this._tile(src.compressor, t.tiles.compressor, "", undefined, running, t.hints.compressor),
+      this._tile(this._config.heat_power, t.tiles.heat_power, "", undefined, false, t.hints.heat_power),
+      this._tile(this._config.electric_power, t.tiles.electric_power, "", undefined, false, t.hints.electric_power),
+      this._tile(src.outdoor_temp, t.tiles.outdoor_temp, "", undefined, false, t.hints.outdoor_temp),
+      this._tile(src.flow_temp, t.tiles.flow_temp, "", undefined, false, t.hints.flow_temp),
+      this._tile(src.return_temp, t.tiles.return_temp, "", undefined, false, t.hints.return_temp),
+      this._tile(src.dhw_temp, t.tiles.dhw_temp, "", undefined, false, t.hints.dhw_temp),
     ]);
   }
 
@@ -988,10 +1117,10 @@ class WaermewachtCard extends HTMLElement {
           return `<td class="link" data-entity="${escapeHtml(id)}">${escapeHtml(this._format(state))}</td>`;
         }).join("");
         const label = scope === "combined" ? `<b>${escapeHtml(t.scopes[scope])}</b>` : escapeHtml(t.scopes[scope]);
-        return `<tr><td>${label}</td>${cells}</tr>`;
+        return `<tr><td title="${escapeHtml(this._hint(`scope_${scope}`))}">${label}</td>${cells}</tr>`;
       });
     if (!rows.length) return "";
-    const head = `<tr><th></th>${periods.map((p) => `<th>${escapeHtml(t.periods[p])}</th>`).join("")}</tr>`;
+    const head = `<tr><th></th>${periods.map((p) => `<th title="${escapeHtml(this._hint(`period_${p}`))}">${escapeHtml(t.periods[p])}</th>`).join("")}</tr>`;
     return `<div class="wrap"><table>${head}${rows.join("")}</table></div>`;
   }
 
@@ -1203,10 +1332,10 @@ class WaermewachtCard extends HTMLElement {
       const why = a.starts_7d_reason === "too_few_days"
         ? t.projectionDays(a.starts_7d_days ?? 0, PROJECTION_DAYS)
         : (t.reasons[a.starts_7d_reason] || t.unknown);
-      return this._tile(id, t.tiles.starts_per_year, why, "–");
+      return this._tile(id, t.tiles.starts_per_year, why, "–", false, t.hints.starts_per_year);
     }
     if (a.method === "last_12_months") {
-      return this._tile(id, t.tiles.starts_per_year, t.lastTwelveMonths(cls), this._num(perYear, 0));
+      return this._tile(id, t.tiles.starts_per_year, t.lastTwelveMonths(cls), this._num(perYear, 0), false, t.hints.starts_per_year);
     }
     if (a.method === "heating_days") {
       return this._tile(id, t.tiles.starts_per_year,
@@ -1218,7 +1347,7 @@ class WaermewachtCard extends HTMLElement {
     const full = PROJECTION_DAYS * 24;
     const days = hours === null || hours === undefined || Math.abs(hours - full) <= 1
       ? this._num(PROJECTION_DAYS, 0) : this._num(hours / 24, 1);
-    return this._tile(id, t.tiles.starts_per_year, t.projected(days, cls), `≈ ${this._num(perYear, 0)}`);
+    return this._tile(id, t.tiles.starts_per_year, t.projected(days, cls), `≈ ${this._num(perYear, 0)}`, false, t.hints.starts_per_year);
   }
 
   _dhw(t) {
@@ -1244,7 +1373,7 @@ class WaermewachtCard extends HTMLElement {
     const parts = [];
     if (a.eur_per_year !== null && a.eur_per_year !== undefined) parts.push(t.lowerFlowEuro(this._num(a.eur_per_year, 0)));
     parts.push(t.perYearFrom(this._num(a.days, 0)));
-    return this._tile(this._entities.dhw_colder_saving, t.dhwColder, parts.join(" · "), t.lowerFlowValue(this._num(kwh, 0)));
+    return this._tile(this._entities.dhw_colder_saving, t.dhwColder, parts.join(" · "), t.lowerFlowValue(this._num(kwh, 0)), false, t.hints.dhw_colder_saving);
   }
 
   _costs(t) {
@@ -1262,7 +1391,7 @@ class WaermewachtCard extends HTMLElement {
     const euro = /^(EUR|€)\s*\/\s*kWh$/.test(unit.trim());
     const value = euro && state.state !== "" && !Number.isNaN(Number(state.state))
       ? t.centsPerKwh(this._num(Number(state.state) * 100, 1)) : undefined;
-    return this._tile(id, t.tiles.heat_cost_season, "", value);
+    return this._tile(id, t.tiles.heat_cost_season, "", value, false, t.hints.heat_cost_season);
   }
 
   /** "own 102 kWh (heating 31 %, DHW 58 %) · grid 287 kWh": own electricity
@@ -1378,7 +1507,7 @@ class WaermewachtCard extends HTMLElement {
     const parts = [];
     if (a.eur !== null && a.eur !== undefined) parts.push(t.lowerFlowEuro(this._num(a.eur, 0)));
     parts.push(a.period === "previous_season" ? t.previousSeason : t.seasonSoFar);
-    return this._tile(this._entities.lower_flow_saving, t.lowerFlow, parts.join(" · "), t.lowerFlowValue(this._num(kwh, 0)));
+    return this._tile(this._entities.lower_flow_saving, t.lowerFlow, parts.join(" · "), t.lowerFlowValue(this._num(kwh, 0)), false, t.hints.lower_flow_saving);
   }
 
   /** The measured heating curve (attributes of "flow at 0 °C",
