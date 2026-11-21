@@ -1108,7 +1108,13 @@ class WaermewachtCard extends HTMLElement {
     const periods = RATIO_PERIODS.filter(
       (p) => p !== "today" || RATIO_SCOPES.some((scope) => this._state(`ratio_${scope}_${p}`)),
     );
-    const rows = RATIO_SCOPES.filter((scope) => periods.some((p) => this._state(`ratio_${scope}_${p}`)))
+    // Many heat pumps report cooling counters with cooling switched off: the
+    // cooling row only shows once one of its figures has a value.
+    const shown = (scope) => periods.some((p) => {
+      const state = this._state(`ratio_${scope}_${p}`);
+      return state && (scope !== "cooling" || !["unknown", "unavailable"].includes(state.state));
+    });
+    const rows = RATIO_SCOPES.filter(shown)
       .map((scope) => {
         const cells = periods.map((p) => {
           const id = this._entities[`ratio_${scope}_${p}`];
