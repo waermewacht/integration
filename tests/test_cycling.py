@@ -476,3 +476,39 @@ def test_diary_starts_over_a_year() -> None:
     assert diary_starts(diary[:300] + diary[335:], first, last) == 3 * 365
     # Fewer than MIN_YEAR_DAYS: unknown.
     assert diary_starts(diary[:300], first, last) is None
+
+
+def test_defrost_stops_are_no_cycling() -> None:
+    """simon42 95035 #354 (Daikin Altherma 3): the compressor stops when the
+    defrost begins and again when it ends. The run during the defrost and the
+    restart after it stay starts, but are neither short runs nor pauses nor
+    starts for the finding. Made-up times."""
+    runs = [
+        run(490, 540),  # heating
+        Run(start=at(541), end=at(545), activity_seconds={"defrost": 240.0}),
+        run(547, 600),  # restart 1 minute after the defrost ended
+        run(700, 704),  # a real short run later on
+    ]
+    defrost = Defrost(start=at(540), end=at(546))
+    result = cycle_stats(
+        runs,
+        None,
+        [defrost],
+        None,
+        DAY,
+        DAY + timedelta(days=1),
+        at(24 * 60),
+        short_seconds=SHORT,
+        critical_seconds=CRITICAL,
+    )
+    assert result.starts == 4
+    assert result.cycling_starts == 2
+    assert result.short_runs == 1  # only the one at 700
+    assert result.critical_runs == 1
+    assert result.shortest_pause_seconds == pytest.approx(100 * 60)
+    # The run mostly defrosting tells by its activity alone; the restart
+    # after it needs the defrost.
+    assert max_starts_per_hour(runs, None, DAY, at(24 * 60)) == 2
+    assert max_starts_per_hour(runs, None, DAY, at(24 * 60), [defrost], at(1440)) == 1
+    assert stats(runs).short_runs == 1
+    assert stats(runs).cycling_starts == 3

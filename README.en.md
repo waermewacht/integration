@@ -448,6 +448,8 @@ Binary sensor (problem), only with "Compressor running". It is on if within the 
 - at least 3 runs were shorter than the critical run (default: 6 minutes) **or**
 - there were more starts than "Conspicuous above starts per day", if set (default: off).
 
+**Defrosting is no cycling.** Some heat pumps stop the compressor when they switch into a defrost and again after it (e.g. Daikin Altherma 3). A run that mostly defrosts and a restart up to 3 minutes after the defrost stay starts, but count neither as short runs, nor for the shortest pause, nor for this finding. That needs the activity.
+
 Attributes: `triggers` (what set it off: `starts_per_hour`, `critical_runs`, `starts_per_day`), `max_starts_per_hour`, `starts_24h`, `critical_runs_24h`, `short_runs_24h`, `starts_per_hour_limit`, `starts_per_day_limit`. The projection "starts per year" does not count here.
 
 ### Hot water charges

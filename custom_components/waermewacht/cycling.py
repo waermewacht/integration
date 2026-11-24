@@ -4,6 +4,11 @@ Definitions (docs/ENTWICKLUNG.md, section 3):
 - A start is a counted run (its start was observed) beginning in the window.
 - Short and critical runs, run time per start and pauses only use finished
   runs without observation gaps; a run counts for the window it ended in.
+- Defrosts are no cycling (`defrost_bound`): some units stop the compressor
+  when they switch into a defrost and again when they leave it (Daikin
+  Altherma 3, simon42 95035 #354). The run during the defrost and a restart
+  right after it stay starts, but count neither as short or critical runs,
+  nor for the shortest pause, nor for the finding "conspicuous cycling".
 - Starts per year (`starts_per_year`): counted over the last 12 months
   where the start counter's statistics or the diary reach back that far;
   else projected from the last 7 complete local days, over the hours the
@@ -25,8 +30,24 @@ from itertools import pairwise
 
 from .degree_days import MIN_DAY_HOURS, valid_outdoor
 from .duty import heating_start
+from .model import Activity
 from .periods import local_midnight
 from .runs import Defrost, Run
+
+# A restart this soon after a defrost ended belongs to the defrost (own
+# assumption: the units seen restart within a minute or two).
+DEFROST_RESTART = timedelta(minutes=3)
+
+
+def defrost_bound(run: Run, defrosts: Sequence[Defrost], now: datetime) -> bool:
+    """Whether a run is part of a defrost: it ran mostly while defrosting, or
+    it started during a defrost or within DEFROST_RESTART after one."""
+    total = sum(run.activity_seconds.values())
+    if total > 0 and run.activity_seconds.get(Activity.DEFROST.value, 0.0) * 2 >= total:
+        return True
+    return any(
+        d.start <= run.start <= (d.end or now) + DEFROST_RESTART for d in defrosts
+    )
 
 
 @dataclass(frozen=True)
@@ -34,6 +55,8 @@ class CycleStats:
     """Cycling figures for one time window."""
 
     starts: int
+    # Starts without those a defrost brought about (for the finding).
+    cycling_starts: int
     runtime_seconds: float
     finished_runs: int  # counted, certain runs that ended in the window
     finished_seconds: float  # their total duration
@@ -71,12 +94,24 @@ def cycle_stats(
     """Figures for the window [start, end), counted up to `now`."""
     hi = min(end, now)
     every = [*runs, *([open_run] if open_run else [])]
+    every_defrost = [*defrosts, *([open_defrost] if open_defrost else [])]
     starts = sum(1 for r in every if r.counted and start <= r.start < end)
+    cycling_starts = sum(
+        1
+        for r in every
+        if r.counted
+        and start <= r.start < end
+        and not defrost_bound(r, every_defrost, now)
+    )
     runtime = sum(_overlap(r.start, r.end or now, start, hi) for r in every)
 
     certain = [r for r in runs if r.end and r.counted and not r.uncertain]
     ended = [r for r in certain if r.end and start <= r.end < end]
     durations = [r.seconds(now) for r in ended]
+    # Short and critical runs without the ones a defrost brought about.
+    cycling = [
+        r.seconds(now) for r in ended if not defrost_bound(r, every_defrost, now)
+    ]
 
     pauses: list[float] = []
     for before, after in pairwise(sorted(every, key=lambda r: r.start)):
@@ -84,16 +119,18 @@ def cycle_stats(
             continue
         if not after.counted or not start <= after.start < end:
             continue
+        if defrost_bound(after, every_defrost, now):
+            continue
         pauses.append((after.start - before.end).total_seconds())
 
-    every_defrost = [*defrosts, *([open_defrost] if open_defrost else [])]
     return CycleStats(
         starts=starts,
+        cycling_starts=cycling_starts,
         runtime_seconds=runtime,
         finished_runs=len(ended),
         finished_seconds=sum(durations),
-        short_runs=sum(1 for d in durations if d < short_seconds),
-        critical_runs=sum(1 for d in durations if d < critical_seconds),
+        short_runs=sum(1 for d in cycling if d < short_seconds),
+        critical_runs=sum(1 for d in cycling if d < critical_seconds),
         shortest_pause_seconds=min(pauses) if pauses else None,
         defrosts=sum(1 for d in every_defrost if start <= d.start < end),
         defrost_seconds=sum(
@@ -128,13 +165,21 @@ def activity_seconds(
 
 
 def max_starts_per_hour(
-    runs: Sequence[Run], open_run: Run | None, start: datetime, end: datetime
+    runs: Sequence[Run],
+    open_run: Run | None,
+    start: datetime,
+    end: datetime,
+    defrosts: Sequence[Defrost] = (),
+    now: datetime | None = None,
 ) -> int:
-    """Most counted starts within any 60 minutes beginning in [start, end)."""
+    """Most counted starts within any 60 minutes beginning in [start, end),
+    without the starts a defrost brought about (`defrost_bound`)."""
     times = sorted(
         r.start
         for r in [*runs, *([open_run] if open_run else [])]
-        if r.counted and start <= r.start < end
+        if r.counted
+        and start <= r.start < end
+        and not defrost_bound(r, defrosts, now or end)
     )
     best, first = 0, 0
     for last, at in enumerate(times):

@@ -448,6 +448,8 @@ Binärsensor (Problem), nur mit „Kompressor läuft“. Er ist an, wenn in den 
 - mindestens 3 Läufe kürzer waren als der kritische Lauf (Vorgabe: 6 Minuten) **oder**
 - mehr Starts lagen als „Auffällig ab Starts pro Tag über“, wenn eingestellt (Vorgabe: aus).
 
+**Abtauen ist kein Takten.** Manche Wärmepumpen stoppen den Verdichter, wenn sie ins Abtauen wechseln, und noch einmal danach (etwa Daikin Altherma 3). Ein Lauf, der überwiegend abtaut, und ein Neustart bis 3 Minuten nach dem Abtauen bleiben Starts, zählen aber nicht als Kurzlauf, nicht für die kürzeste Pause und nicht für diesen Befund. Dafür braucht es die Betriebsart.
+
 Attribute: `triggers` (was ausgelöst hat: `starts_per_hour`, `critical_runs`, `starts_per_day`), `max_starts_per_hour`, `starts_24h`, `critical_runs_24h`, `short_runs_24h`, `starts_per_hour_limit`, `starts_per_day_limit`. Die Hochrechnung „Starts pro Jahr“ zählt hier nicht.
 
 ### Warmwasser-Ladungen

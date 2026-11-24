@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### Behoben
+
+- **Abtauen löst kein „Auffälliges Takten“ mehr aus:** Manche Wärmepumpen (etwa Daikin Altherma 3) stoppen den Verdichter beim Wechsel ins Abtauen und zurück. Jede Abtauung ergab so einen Kurzlauf, und der Befund schlug an. Ein Lauf, der überwiegend abtaut, und ein Neustart bis 3 Minuten danach zählen jetzt nicht mehr als Kurzlauf, nicht für die kürzeste Pause und nicht für den Befund; Starts zählen weiter. (danke an octek0815, simon42-Forum)
+
 ### Geändert
 
 - **Heizkurve prüfen: „Heizanteil“ statt „Ventil“:** Meldet ein Thermostat keine Ventilöffnung, nimmt Wärmewacht den Anteil der Zeit, in der es heizt. Die Karte schreibt dann „höchster Heizanteil“ statt „weitestes Ventil“; neues Attribut `lead_share` je Band. (danke an ottokar, simon42-Forum)

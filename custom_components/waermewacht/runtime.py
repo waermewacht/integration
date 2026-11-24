@@ -3611,22 +3611,29 @@ class HeatPumpRuntime:
         """Conspicuous cycling within the last 24 hours."""
         now = now or dt_util.utcnow()
         start = now - timedelta(days=1)
+        # With the defrosts: runs a defrost brought about are no cycling.
         stats = cycle_stats(
             self.runs,
             self.tracker.open_run,
-            [],
-            None,
+            self.defrosts,
+            self.tracker.open_defrost,
             start,
             now + timedelta(seconds=1),
             now,
             short_seconds=self.short_seconds,
             critical_seconds=self.critical_seconds,
         )
-        per_hour = max_starts_per_hour(self.runs, self.tracker.open_run, start, now)
+        defrosts = [
+            *self.defrosts,
+            *([self.tracker.open_defrost] if self.tracker.open_defrost else []),
+        ]
+        per_hour = max_starts_per_hour(
+            self.runs, self.tracker.open_run, start, now, defrosts, now
+        )
         triggers = cycling_triggers(
             per_hour,
             stats.critical_runs,
-            stats.starts,
+            stats.cycling_starts,
             starts_per_hour=self.starts_per_hour,
             critical_per_day=CRITICAL_RUNS_PER_DAY,
             starts_per_day=self.starts_per_day,
