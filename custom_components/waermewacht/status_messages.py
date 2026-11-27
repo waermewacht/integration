@@ -24,11 +24,20 @@ messages that come back again and again (seen 2026-11: "Durchfluss-
   again before, the first one counts (the status ended without a defrost).
   Waiting entries live in memory only; one still open at a restart is
   dropped. Waits and unclassified texts count at once, as before.
+- With the compressor running throughout: a protection entry entered while
+  the compressor runs, and left again before it stopped, is not counted
+  (simon42 95035 #362: the manufacturer calls "Durchflussüberwachung"
+  normal as long as the compressor stays on; a protection function that
+  matters stops the compressor). Unknown compressor states change nothing.
+- Faults (FAULT words: "Störung", "Fehler", "Alarm", ...) count at once and
+  always, whatever the compressor and a defrost do; the finding counts them
+  with the protection entries.
 - Kind by words (lower case, umlauts as ae/oe/ue, "-" and "_" as spaces):
   a WAITING word first (utility lock, minimum standstill, flushing: normal
-  waits that say "EVU-Abschaltung" must not count as a fault), then a
-  PROTECTION word, then a PAUSE word (a plain "Sperre"; "Hochdrucksperre" is
-  protection). Anything else is unclassified and shown, never counted.
+  waits that say "EVU-Abschaltung" must not count as a fault), then a FAULT
+  word, then a PROTECTION word, then a PAUSE word (a plain "Sperre";
+  "Hochdrucksperre" is protection). Anything else is unclassified and shown,
+  never counted.
 - On with at least MIN_ENTRIES entries of protection messages in the window
   (own assumption: one is chance, a daily return is a pattern; a pump that
   reports a flow monitor once per cycle gets there within a day). Unknown
@@ -55,6 +64,7 @@ BEFORE_DEFROST = timedelta(minutes=10)
 OVERFLOW = "…"
 
 PROTECTION = "protection"
+FAULT = "fault"
 WAITING = "waiting"
 UNCLASSIFIED = "unclassified"
 
@@ -96,12 +106,22 @@ WAITING_WORDS = (
     "flush",
     "ready",
 )
-# Protection functions and faults.
-PROTECTION_WORDS = (
+# Faults: always counted (checked before the protection words).
+FAULT_WORDS = (
     # German
     "störung",
     "alarm",
     "fehler",
+    "notbetrieb",
+    # English
+    "error",
+    "fault",
+    "failure",
+    "emergency",
+)
+# Protection functions: not counted while the compressor runs through them.
+PROTECTION_WORDS = (
+    # German
     "durchfluss",
     "niederdruck",
     "hochdruck",
@@ -111,11 +131,7 @@ PROTECTION_WORDS = (
     "einsatzgrenze",
     "sicherung",
     "abschaltung",
-    "notbetrieb",
     # English
-    "error",
-    "fault",
-    "failure",
     "pressure",
     "flow switch",
     "flow monitor",
@@ -127,7 +143,6 @@ PROTECTION_WORDS = (
     "operating limit",
     "safety",
     "lockout",
-    "emergency",
 )
 # Checked last: a plain lock or pause.
 PAUSE_WORDS = (
@@ -155,15 +170,18 @@ def _normals(words: Iterable[str]) -> tuple[str, ...]:
 
 
 _WAITING = _normals(WAITING_WORDS)
+_FAULT = _normals(FAULT_WORDS)
 _PROTECTION = _normals(PROTECTION_WORDS)
 _PAUSE = _normals(PAUSE_WORDS)
 
 
 def kind(text: str) -> str:
-    """PROTECTION, WAITING or UNCLASSIFIED."""
+    """FAULT, PROTECTION, WAITING or UNCLASSIFIED."""
     value = _normal(text)
     if any(w in value for w in _WAITING):
         return WAITING
+    if any(w in value for w in _FAULT):
+        return FAULT
     if any(w in value for w in _PROTECTION):
         return PROTECTION
     if any(w in value for w in _PAUSE):
@@ -178,11 +196,14 @@ class StatusCounter:
     days: dict[str, dict[str, int]] = field(default_factory=dict)
     since: date | None = None  # counting since (first day observed)
     last: str | None = None  # last known text of the activity entity
-    # Protection entries waiting for a defrost (text -> entered, day);
-    # memory only, not saved.
-    pending: dict[str, tuple[datetime, date]] = field(
+    # Protection entries waiting for a defrost or their end (text ->
+    # entered, day, compressor running since they were entered); memory
+    # only, not saved.
+    pending: dict[str, tuple[datetime, date, bool]] = field(
         default_factory=dict, compare=False
     )
+    # The compressor now (None: unknown or not mapped); memory only.
+    compressor: bool | None = field(default=None, compare=False)
 
     def observe(self, state: str | None, at: datetime, day: date, other: bool) -> bool:
         """A state of the activity entity at `at` (local `day`); `other`: it
@@ -197,16 +218,35 @@ class StatusCounter:
         if text == self.last:
             return counted
         previous, self.last = self.last, text
+        # A protection entry left while the compressor ran all along: normal.
+        if (
+            previous is not None
+            and (waiting := self.pending.get(previous))
+            and waiting[2]
+        ):
+            del self.pending[previous]
         if previous is None or not other:
             return counted
         if kind(text) == PROTECTION:
             if (earlier := self.pending.pop(text, None)) is not None:
                 self._count(text, earlier[1])
                 counted = True
-            self.pending[text] = (at, day)
+            self.pending[text] = (at, day, self.compressor is True)
             return counted
         self._count(text, day)
         return True
+
+    def compressor_state(self, on: bool | None) -> None:
+        """The compressor's state now; a stop ends "running throughout" for
+        every waiting protection entry. Unknown changes nothing."""
+        if on is None:
+            return
+        self.compressor = on
+        if not on:
+            self.pending = {
+                text: (entered, day, False)
+                for text, (entered, day, _) in self.pending.items()
+            }
 
     def defrost(self, at: datetime) -> tuple[bool, int]:
         """A defrost starts at `at`: the waiting protection entries entered
@@ -222,10 +262,11 @@ class StatusCounter:
         True if any was counted."""
         if not self.pending:
             return False
+        # Still running throughout: wait for the end of the status.
         due = [
             t
-            for t, (entered, _) in self.pending.items()
-            if now - entered > BEFORE_DEFROST
+            for t, (entered, _, running) in self.pending.items()
+            if now - entered > BEFORE_DEFROST and not running
         ]
         for text in due:
             self._count(text, self.pending.pop(text)[1])
@@ -293,7 +334,9 @@ def status_messages(
                 total[text] = total.get(text, 0) + count
     by_kind: dict[str, dict[str, int]] = {PROTECTION: {}, WAITING: {}, UNCLASSIFIED: {}}
     for text, count in total.items():
-        by_kind[UNCLASSIFIED if text == OVERFLOW else kind(text)][text] = count
+        found = UNCLASSIFIED if text == OVERFLOW else kind(text)
+        # Faults count for the finding like protection entries.
+        by_kind[PROTECTION if found == FAULT else found][text] = count
     protection = _sorted(by_kind[PROTECTION])
     entries = sum(protection.values())
     top = next(iter(protection.items()), (None, 0))

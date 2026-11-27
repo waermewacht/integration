@@ -2908,6 +2908,8 @@ class HeatPumpRuntime:
                 else None
             )
             had_open = self.tracker.open_run is not None
+            # Status texts while it runs through are no finding (4.13).
+            self.status.compressor_state(on)
             run = self.tracker.set_compressor(on, at)
             if gaps := self.tracker.take_gaps():
                 self.gaps.extend(gaps)

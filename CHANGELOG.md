@@ -4,6 +4,7 @@
 
 ### Behoben
 
+- **Schutzmeldungen bei laufendem Verdichter kein Befund mehr:** Meldet die Betriebsart etwa „Durchflussüberwachung“, während der Verdichter einfach weiterläuft, zählt das nicht mehr für „Auffällige Statusmeldungen“; eine Schutzfunktion, die wirklich greift, stoppt ihn. Störungen, Fehler und Alarme zählen weiter immer. (danke an MelleD, simon42-Forum)
 - **Abtauen löst kein „Auffälliges Takten“ mehr aus:** Manche Wärmepumpen (etwa Daikin Altherma 3) stoppen den Verdichter beim Wechsel ins Abtauen und zurück. Jede Abtauung ergab so einen Kurzlauf, und der Befund schlug an. Ein Lauf, der überwiegend abtaut, und ein Neustart bis 3 Minuten danach zählen jetzt nicht mehr als Kurzlauf, nicht für die kürzeste Pause und nicht für den Befund; Starts zählen weiter. (danke an octek0815, simon42-Forum)
 
 ### Geändert

@@ -9,6 +9,7 @@ import pytest
 from custom_components.waermewacht.health import TOO_FEW_DAYS
 from custom_components.waermewacht.status_messages import (
     BEFORE_DEFROST,
+    FAULT,
     MAX_TEXTS,
     MIN_ENTRIES,
     OVERFLOW,
@@ -51,11 +52,11 @@ def test_kinds_of_a_real_status_list(text: str, expected: str) -> None:
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
-        ("Stoerung", PROTECTION),  # umlaut written out
-        ("STÖRUNG 12", PROTECTION),
+        ("Stoerung", FAULT),  # umlaut written out
+        ("STÖRUNG 12", FAULT),
         ("Frostschutz", PROTECTION),
-        ("alarm", PROTECTION),  # Bosch PointT
-        ("Low pressure fault", PROTECTION),
+        ("alarm", FAULT),  # Bosch PointT
+        ("Low pressure fault", FAULT),
         ("Flow switch open", PROTECTION),
         ("Hochdrucksperre", PROTECTION),  # protection beats a plain lock
         ("EVU-Abschaltung", WAITING),  # a utility lock is no fault
@@ -294,3 +295,31 @@ def test_unknown_until_a_week_is_observed() -> None:
     result = status_messages({TODAY.isoformat(): {"Störung": 3}}, TODAY, since)
     assert result.problem is True
     assert status_messages({}, TODAY, None).reason == TOO_FEW_DAYS
+
+
+def test_a_flow_monitor_while_the_compressor_runs_through_is_no_entry() -> None:
+    """simon42 95035 #362: the manufacturer calls "Durchflussüberwachung"
+    normal while the compressor stays on. Entered and left with the
+    compressor running all along: not counted, however long it lasts. A stop
+    during it counts it as before; faults always count."""
+    counter = StatusCounter(since=WEEK_AGO, last="Heizen")
+    counter.compressor_state(True)
+    for cycle in range(5):
+        counter.observe("Durchflussüberwachung", at(60 * cycle), TODAY, True)
+        counter.settle(at(60 * cycle + 30))  # long past BEFORE_DEFROST
+        counter.observe("Heizen", at(60 * cycle + 40), TODAY, False)
+    assert counter.days == {}
+    assert not counter.pending
+    # The compressor stops during the status: an entry again.
+    counter.observe("Durchflussüberwachung", at(400), TODAY, True)
+    counter.compressor_state(False)
+    counter.compressor_state(True)
+    counter.observe("Heizen", at(405), TODAY, False)
+    assert counter.settle(at(420))
+    assert counter.days == {TODAY.isoformat(): {"Durchflussüberwachung": 1}}
+    # Unknown changes nothing; a fault counts at once while it runs.
+    counter.compressor_state(None)
+    assert counter.compressor is True
+    counter.observe("Störung 12", at(500), TODAY, True)
+    assert counter.days[TODAY.isoformat()]["Störung 12"] == 1
+    assert kind("Störung 12") == FAULT
