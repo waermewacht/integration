@@ -286,6 +286,9 @@ def _adopt_new_signals(
             usable=e.disabled_by is None
             and (state := hass.states.get(e.entity_id)) is not None
             and state.state != STATE_UNAVAILABLE,
+            unavailable=e.disabled_by is None
+            and (shown := hass.states.get(e.entity_id)) is not None
+            and shown.state == STATE_UNAVAILABLE,
         )
         for e in registry.entities.values()
         if e.platform == template.platform

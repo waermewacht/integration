@@ -531,8 +531,8 @@ FIELD_HELP = {
         "Vorlauf am Austritt der Wärmepumpe, vor Pufferspeicher oder Mischer – nicht der Vorlauf eines Heizkreises; passend zur Rücklauftemperatur. Gütegrad, Spreizung und Heizkurve rechnen damit; mit Puffer zeigt die Heizkurve so auch dessen Überhöhung.",
     ),
     "flow_rate": (
-        "Flow in the heating circuit (l/h, L/min, m³/h, ...).",
-        "Durchfluss im Heizkreis (l/h, L/min, m³/h …).",
+        'Flow through the heat pump (l/h, L/min, m³/h, ...), where flow and return temperature are measured – not the flow of a heating circuit; with Bosch/Buderus via EMS-ESP PC0, not PC1. Only for the notes "flow rate 0 while heating" and "flow rate implausible".',
+        "Durchfluss durch die Wärmepumpe (l/h, L/min, m³/h …), dort, wo Vor- und Rücklauf gemessen werden – nicht der Durchfluss eines Heizkreises; bei Bosch/Buderus über EMS-ESP PC0, nicht PC1. Nur für die Hinweise „Durchfluss 0 beim Heizen“ und „Durchfluss unplausibel“.",
     ),
     "system_pressure": (
         'Pressure of the heating water in bar, e.g. EMS-ESP "syspress". Only for the check "System pressure dropped"; needs long-term statistics (state class measurement).',

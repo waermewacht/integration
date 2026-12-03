@@ -246,7 +246,14 @@ from .power import (
     shares,
 )
 from .price_feed import PriceFeed
-from .profiles import EMS_ESP, RegistryEntry, Template, find, parse_compressor
+from .profiles import (
+    EMS_ESP,
+    NO_VALUE_UNAVAILABLE,
+    RegistryEntry,
+    Template,
+    find,
+    parse_compressor,
+)
 from .report import (
     OWN_KEYS,
     by_month,
@@ -343,12 +350,6 @@ RISE_GAPS_KEPT = 5
 UNAVAILABLE_LIMIT = timedelta(minutes=60)
 # Daily diary kept in the history file (about 150 bytes a day).
 DIARY_DAYS = 1100
-# "unavailable" here means no measurement, not a source that is down:
-# EMS-ESP 3.9 marks the flow of Bosch/Buderus heat pumps unavailable below
-# their measuring range (about 900 l/h; 3.8 showed -1). No repair issue.
-# The local activity only stands in for the cloud one (ACTIVITY_LOCAL): its
-# outage is no reason for a repair note either.
-NO_VALUE_UNAVAILABLE = frozenset({Signal.FLOW_RATE, Signal.ACTIVITY_LOCAL})
 # Last rejected counter jumps with their readings, for the diagnostics.
 JUMPS_KEPT = 5
 # Performance curve and heat load: shortly after the start, then daily.

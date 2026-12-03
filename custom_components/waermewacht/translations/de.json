@@ -114,7 +114,7 @@
             "data_description": {
               "outdoor_temp": "Am besten der Außenfühler der Wärmepumpe; liegt er in der Sonne, eine nahe Wetterstation.",
               "flow_temp": "Vorlauf am Austritt der Wärmepumpe, vor Pufferspeicher oder Mischer – nicht der Vorlauf eines Heizkreises; passend zur Rücklauftemperatur. Gütegrad, Spreizung und Heizkurve rechnen damit; mit Puffer zeigt die Heizkurve so auch dessen Überhöhung.",
-              "flow_rate": "Durchfluss im Heizkreis (l/h, L/min, m³/h …).",
+              "flow_rate": "Durchfluss durch die Wärmepumpe (l/h, L/min, m³/h …), dort, wo Vor- und Rücklauf gemessen werden – nicht der Durchfluss eines Heizkreises; bei Bosch/Buderus über EMS-ESP PC0, nicht PC1. Nur für die Hinweise „Durchfluss 0 beim Heizen“ und „Durchfluss unplausibel“.",
               "system_pressure": "Druck des Heizungswassers in bar, z. B. EMS-ESP „syspress“. Nur für den Befund „Anlagendruck gesunken“; braucht Langzeitstatistik (Zustandsklasse „measurement“).",
               "source_temp": "Nur für Sole/Wasser- und Wasser/Wasser-Wärmepumpen: Temperatur der Quelle am Eintritt in die Wärmepumpe (z. B. Sole-Vorlauf, Primärkreis-Vorlauf). Gütegrad, „Heizkurve 2 K tiefer“ und „Warmwasser 2 K kälter“ rechnen dann damit statt mit der Außentemperatur; für den Rückblick mit Langzeitstatistik (Zustandsklasse „measurement“). Luft/Wasser: leer lassen."
             }
@@ -189,7 +189,7 @@
               "starts_heating": "Zähler der Wärmepumpe für die Kompressorstarts im Heizbetrieb, z. B. EMS-ESP „heatingstarts“. Nur für den Rückblick der Kurzläufe, zusammen mit der Laufzeit; kein Zähler aller Starts.",
               "outdoor_temp": "Am besten der Außenfühler der Wärmepumpe; liegt er in der Sonne, eine nahe Wetterstation.",
               "flow_temp": "Vorlauf am Austritt der Wärmepumpe, vor Pufferspeicher oder Mischer – nicht der Vorlauf eines Heizkreises; passend zur Rücklauftemperatur. Gütegrad, Spreizung und Heizkurve rechnen damit; mit Puffer zeigt die Heizkurve so auch dessen Überhöhung.",
-              "flow_rate": "Durchfluss im Heizkreis (l/h, L/min, m³/h …).",
+              "flow_rate": "Durchfluss durch die Wärmepumpe (l/h, L/min, m³/h …), dort, wo Vor- und Rücklauf gemessen werden – nicht der Durchfluss eines Heizkreises; bei Bosch/Buderus über EMS-ESP PC0, nicht PC1. Nur für die Hinweise „Durchfluss 0 beim Heizen“ und „Durchfluss unplausibel“.",
               "system_pressure": "Druck des Heizungswassers in bar, z. B. EMS-ESP „syspress“. Nur für den Befund „Anlagendruck gesunken“; braucht Langzeitstatistik (Zustandsklasse „measurement“).",
               "source_temp": "Nur für Sole/Wasser- und Wasser/Wasser-Wärmepumpen: Temperatur der Quelle am Eintritt in die Wärmepumpe (z. B. Sole-Vorlauf, Primärkreis-Vorlauf). Gütegrad, „Heizkurve 2 K tiefer“ und „Warmwasser 2 K kälter“ rechnen dann damit statt mit der Außentemperatur; für den Rückblick mit Langzeitstatistik (Zustandsklasse „measurement“). Luft/Wasser: leer lassen."
             }
@@ -309,7 +309,7 @@
             "data_description": {
               "outdoor_temp": "Am besten der Außenfühler der Wärmepumpe; liegt er in der Sonne, eine nahe Wetterstation.",
               "flow_temp": "Vorlauf am Austritt der Wärmepumpe, vor Pufferspeicher oder Mischer – nicht der Vorlauf eines Heizkreises; passend zur Rücklauftemperatur. Gütegrad, Spreizung und Heizkurve rechnen damit; mit Puffer zeigt die Heizkurve so auch dessen Überhöhung.",
-              "flow_rate": "Durchfluss im Heizkreis (l/h, L/min, m³/h …).",
+              "flow_rate": "Durchfluss durch die Wärmepumpe (l/h, L/min, m³/h …), dort, wo Vor- und Rücklauf gemessen werden – nicht der Durchfluss eines Heizkreises; bei Bosch/Buderus über EMS-ESP PC0, nicht PC1. Nur für die Hinweise „Durchfluss 0 beim Heizen“ und „Durchfluss unplausibel“.",
               "system_pressure": "Druck des Heizungswassers in bar, z. B. EMS-ESP „syspress“. Nur für den Befund „Anlagendruck gesunken“; braucht Langzeitstatistik (Zustandsklasse „measurement“).",
               "source_temp": "Nur für Sole/Wasser- und Wasser/Wasser-Wärmepumpen: Temperatur der Quelle am Eintritt in die Wärmepumpe (z. B. Sole-Vorlauf, Primärkreis-Vorlauf). Gütegrad, „Heizkurve 2 K tiefer“ und „Warmwasser 2 K kälter“ rechnen dann damit statt mit der Außentemperatur; für den Rückblick mit Langzeitstatistik (Zustandsklasse „measurement“). Luft/Wasser: leer lassen."
             }
@@ -384,7 +384,7 @@
               "starts_heating": "Zähler der Wärmepumpe für die Kompressorstarts im Heizbetrieb, z. B. EMS-ESP „heatingstarts“. Nur für den Rückblick der Kurzläufe, zusammen mit der Laufzeit; kein Zähler aller Starts.",
               "outdoor_temp": "Am besten der Außenfühler der Wärmepumpe; liegt er in der Sonne, eine nahe Wetterstation.",
               "flow_temp": "Vorlauf am Austritt der Wärmepumpe, vor Pufferspeicher oder Mischer – nicht der Vorlauf eines Heizkreises; passend zur Rücklauftemperatur. Gütegrad, Spreizung und Heizkurve rechnen damit; mit Puffer zeigt die Heizkurve so auch dessen Überhöhung.",
-              "flow_rate": "Durchfluss im Heizkreis (l/h, L/min, m³/h …).",
+              "flow_rate": "Durchfluss durch die Wärmepumpe (l/h, L/min, m³/h …), dort, wo Vor- und Rücklauf gemessen werden – nicht der Durchfluss eines Heizkreises; bei Bosch/Buderus über EMS-ESP PC0, nicht PC1. Nur für die Hinweise „Durchfluss 0 beim Heizen“ und „Durchfluss unplausibel“.",
               "system_pressure": "Druck des Heizungswassers in bar, z. B. EMS-ESP „syspress“. Nur für den Befund „Anlagendruck gesunken“; braucht Langzeitstatistik (Zustandsklasse „measurement“).",
               "source_temp": "Nur für Sole/Wasser- und Wasser/Wasser-Wärmepumpen: Temperatur der Quelle am Eintritt in die Wärmepumpe (z. B. Sole-Vorlauf, Primärkreis-Vorlauf). Gütegrad, „Heizkurve 2 K tiefer“ und „Warmwasser 2 K kälter“ rechnen dann damit statt mit der Außentemperatur; für den Rückblick mit Langzeitstatistik (Zustandsklasse „measurement“). Luft/Wasser: leer lassen."
             }

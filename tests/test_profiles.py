@@ -59,6 +59,30 @@ def test_single_instance_short_names() -> None:
     assert Signal.FLOW_TEMP in match.missing
 
 
+def test_flow_rate_found_while_unavailable() -> None:
+    """EMS-ESP 3.9 marks PC0 unavailable below about 900 l/h: the setup still
+    takes it, never the heating circuit's PC1 (simon42 95035 #391, #400).
+    Other signals still need a state."""
+    found = entries("", {**CURRENT, "pc1flow": "sensor"})
+    pc0 = RegistryEntry(
+        "sensor.boiler_pc0flow",
+        "mqtt",
+        "boiler_pc0flow",
+        usable=False,
+        unavailable=True,
+    )
+    tc1 = RegistryEntry(
+        "sensor.boiler_hptc1", "mqtt", "boiler_hptc1", usable=False, unavailable=True
+    )
+    (match,) = find(EMS_ESP, [*found, pc0, tc1])
+    assert match.entities[Signal.FLOW_RATE] == "sensor.boiler_pc0flow"
+    assert Signal.FLOW_TEMP in match.missing
+    # Disabled: not taken.
+    disabled = pc0._replace(unavailable=False)
+    (match,) = find(EMS_ESP, [*found, disabled])
+    assert Signal.FLOW_RATE in match.missing
+
+
 def test_compatibility_names_of_3_6() -> None:
     names = {
         "nrgheat": "sensor",

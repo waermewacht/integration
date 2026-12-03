@@ -16,6 +16,14 @@ from typing import NamedTuple
 
 from .model import ACTIVITY_PARTS, Activity, Signal
 
+# Signals whose "unavailable" means no measurement, not a source that is
+# down: EMS-ESP 3.9 marks the flow of Bosch/Buderus heat pumps unavailable
+# below their measuring range (about 900 l/h; 3.8 showed -1). No repair
+# issue, and the setup still finds them (otherwise it left the flow empty,
+# and users took the heating circuit's PC1; simon42 95035 #391, #400). The
+# local activity only stands in for the cloud one (ACTIVITY_LOCAL).
+NO_VALUE_UNAVAILABLE = frozenset({Signal.FLOW_RATE, Signal.ACTIVITY_LOCAL})
+
 # "<gateway>-<key>" (Bosch HomeCom, HeishaMon "<entry id>-<TOPxx>"): split
 # at the first "-", keys may contain one ("dhw1-delta_t").
 DASH_ID = r"(?P<prefix>[^-]+)-(?P<key>.+)"
@@ -33,6 +41,9 @@ class RegistryEntry(NamedTuple):
     # Enabled and reporting a state. Unusable entries only help to classify
     # devices (a disabled sensor still tells what its device is).
     usable: bool = True
+    # Enabled, but its state is "unavailable" right now (then not usable):
+    # still found for the signals of NO_VALUE_UNAVAILABLE.
+    unavailable: bool = False
 
 
 @dataclass(frozen=True)
@@ -609,17 +620,26 @@ BOSCH_HOMECOM = Template(
 
 def find(template: Template, entries: Iterable[RegistryEntry]) -> list[Match]:
     """Heat pumps of `template` among the registry entries, one per prefix."""
+    entries = list(entries)
     by_prefix = template.group(entries)
+    # Unavailable entries, only for the signals where that means no value.
+    spare = template.group(
+        [e._replace(usable=True) for e in entries if e.unavailable and not e.usable]
+    )
 
     matches = []
     for prefix, found in sorted(by_prefix.items()):
         entities: dict[Signal, str] = {}
         history: dict[Signal, list[str]] = {}
         for signal, candidates in template.signals.items():
+            pool = found
             chosen = next((c for c in candidates if c in found), None)
+            if chosen is None and signal in NO_VALUE_UNAVAILABLE:
+                pool = spare.get(prefix, {})
+                chosen = next((c for c in candidates if c in pool), None)
             if chosen is None:
                 continue
-            entities[signal] = found[chosen]
+            entities[signal] = pool[chosen]
             domain, key = chosen
             if others := [
                 found[(domain, alias)]
