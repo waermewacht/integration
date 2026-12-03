@@ -3212,9 +3212,13 @@ class HeatPumpRuntime:
         return kwh > counter.last_value + 1e-6
 
     def _note_mode(self, at: datetime) -> None:
-        """Remember until when each mode was active with the compressor on."""
+        """Remember until when each mode was active with the compressor on.
+
+        Never back in time: at the start a counter comes with the time of its
+        last change, which can be days old."""
         if self.tracker.compressor and (mode := self.tracker.mode) is not None:
-            self._mode_seen[mode] = at
+            seen = self._mode_seen.get(mode)
+            self._mode_seen[mode] = at if seen is None else max(seen, at)
 
     def _sample_condition(self) -> bool:
         """Compressor heating; without an activity hot water runs would mix in."""
@@ -3223,8 +3227,15 @@ class HeatPumpRuntime:
         return self.tracker.activity is Activity.HEATING
 
     def _sample(self, at: datetime) -> None:
-        """Add the time since the last sample to today's means."""
-        if self._sample_at is not None and self._sampling and at > self._sample_at:
+        """Add the time since the last sample to today's means.
+
+        The sample clock only moves forward. At the start a counter comes with
+        the time of its last change (days old after a reload); going back to it
+        counted the whole time since then a second time as heating, and the
+        spread had 188 hours on one day (simon42 95035 #393, 03.12.2026)."""
+        if self._sample_at is not None and at <= self._sample_at:
+            return
+        if self._sample_at is not None and self._sampling:
             seconds = (at - self._sample_at).total_seconds()
             if self._flow_temp is not None:
                 self.flow.add(self._flow_temp, seconds)

@@ -3,7 +3,7 @@ the problem sensors with their reason, the restart button and the diary."""
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from freezegun.api import FrozenDateTimeFactory
@@ -392,6 +392,39 @@ async def test_flow_rate_zero_while_heating(
     await tick(hass, freezer, 1)
     await tick(hass, freezer, 1)
     assert issue(hass, entry, "flow_zero") is None
+
+
+@pytest.mark.freeze_time(START)
+async def test_old_counter_at_the_start_adds_no_heating_time(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """At the start a counter comes with the time of its last change. Sorted
+    by entity id, the old electricity counter (meterheat) comes after the
+    temperatures and before the fresh heat counter (nrgheat): the sample clock
+    must not go back to it, or the five hours since then count as heating
+    (simon42 95035 #393: 188 heating hours on one day)."""
+    await hass.config.async_set_time_zone("Europe/Berlin")
+    set_counters(hass, 1000.5, 300.5)
+    hass.states.async_set(HEAT_DHW, "500.5", ENERGY)
+    hass.states.async_set(ELEC_DHW, "200.5", ENERGY)
+    hass.states.async_set(COMPRESSOR, "on")
+    hass.states.async_set(ACTIVITY, "Heizen")
+    hass.states.async_set(FLOW, "30.0", TEMPERATURE)
+    hass.states.async_set(RETURN, "25.0", TEMPERATURE)
+    freezer.tick(timedelta(hours=5))
+    hass.states.async_set(HEAT_HEATING, "1012.5", ENERGY)
+    hass.states.async_set(FLOW, "31.0", TEMPERATURE)
+    hass.states.async_set(RETURN, "26.0", TEMPERATURE)
+    entry = MockConfigEntry(domain=DOMAIN, title="WP", data=entry_data())
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    runtime = entry.runtime_data
+    assert runtime.spread.seconds == 0
+    assert runtime.flow.seconds == 0
+    await tick(hass, freezer, 10)
+    assert runtime.spread.seconds == pytest.approx(600, abs=1)
+    assert runtime.spread.value == pytest.approx(5.0)
 
 
 @pytest.mark.freeze_time(START)
