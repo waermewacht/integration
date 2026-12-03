@@ -134,6 +134,8 @@ If you exclude entities in the `recorder` configuration (`exclude`) or record on
   - all other Wärmewacht sensors (performance factors, cycling, costs, health, diagnostics) and the binary sensors. Wärmewacht stores its state itself. Their history in your own charts is missing then, though;
   - compressor state and activity. Wärmewacht reads their history only once at the setup, to add the cycles of the last 10 days.
 
+Wärmewacht itself writes sparingly: a new value is written at once. Attributes that only follow the meters (`heat_kwh`, `electricity_kwh`, `kwh_own`, `kwh_from_grid` and similar) are written at most every 15 minutes. They can therefore be up to 15 minutes old.
+
 Example for `include` (check the entity IDs on the device page; the trailing `*` also covers suffixes like `_2`):
 
 ```yaml

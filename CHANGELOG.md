@@ -5,6 +5,7 @@
 ### Behoben
 
 - **Schutzmeldungen bei laufendem Verdichter kein Befund mehr:** Meldet die Betriebsart etwa „Durchflussüberwachung“, während der Verdichter einfach weiterläuft, zählt das nicht mehr für „Auffällige Statusmeldungen“; eine Schutzfunktion, die wirklich greift, stoppt ihn. Störungen, Fehler und Alarme zählen weiter immer. (danke an MelleD, simon42-Forum)
+- **Viel weniger Schreibzugriffe auf die Datenbank:** Arbeitszahlen, Kosten und Ersparnis schrieben bei laufender Wärmepumpe fast jede Minute eine Zeile in den Recorder, weil sich ihre Attribute (`heat_kwh`, `electricity_kwh`, `kwh_own`, `kwh_from_grid` usw.) mit jedem Zählerwert ändern, auch wenn der angezeigte Wert gleich bleibt. Gemessen waren das rund 14.000 Zeilen am Tag. Ändern sich nur diese Attribute, schreibt Wärmewacht sie jetzt höchstens alle 15 Minuten; ein neuer Wert wird weiter sofort geschrieben. Das schont vor allem SD-Karten. Die Attribute und die Zeile „eigener Strom“ in der Karte sind dadurch bis zu 15 Minuten alt.
 - **Abtauen löst kein „Auffälliges Takten“ mehr aus:** Manche Wärmepumpen (etwa Daikin Altherma 3) stoppen den Verdichter beim Wechsel ins Abtauen und zurück. Jede Abtauung ergab so einen Kurzlauf, und der Befund schlug an. Ein Lauf, der überwiegend abtaut, und ein Neustart bis 3 Minuten danach zählen jetzt nicht mehr als Kurzlauf, nicht für die kürzeste Pause und nicht für den Befund; Starts zählen weiter. (danke an octek0815, simon42-Forum)
 
 ### Geändert

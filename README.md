@@ -134,6 +134,8 @@ Wer in der `recorder`-Konfiguration Entitäten ausschließt (`exclude`) oder nur
   - alle übrigen Sensoren von Wärmewacht (Arbeitszahlen, Takte, Kosten, Gesundheit, Diagnose) sowie die Binärsensoren. Wärmewacht speichert seinen Stand selbst. Deren Verlauf in eigenen Diagrammen fehlt dann allerdings;
   - Kompressorstatus und Betriebsart. Ihren Verlauf liest Wärmewacht nur einmal bei der Einrichtung, um die Takte der letzten 10 Tage nachzutragen.
 
+Wärmewacht selbst schreibt sparsam: Ein neuer Wert wird sofort geschrieben. Attribute, die nur mit den Zählern mitlaufen (`heat_kwh`, `electricity_kwh`, `kwh_own`, `kwh_from_grid` und ähnliche), schreibt es höchstens alle 15 Minuten. Sie können deshalb bis zu 15 Minuten alt sein.
+
 Beispiel für `include` (Entity-IDs auf der Geräteseite prüfen; das `*` am Ende erfasst auch Endungen wie `_2`):
 
 ```yaml
