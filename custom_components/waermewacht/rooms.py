@@ -19,10 +19,13 @@ the diary. Per outdoor band (the day's mean outdoor temperature) over the
 heating days of the last CHECK_DAYS days:
 
 - "too_low": a room at least TOO_LOW_K below its target while its valve is
-  near the highest opening seen for it (a valve may be limited below 100 %
-  in its settings), or no valve is known;
+  at least OPEN_PERCENT open on average, or near the highest opening seen
+  for it (a valve limited below OPEN_PERCENT in its settings; for a heating
+  share without a valve, near the highest share), or no valve is known;
 - "lower_possible": every room at most HOLD_K below its target and either
-  the widest valve stays at most THROTTLED_PERCENT open on average, or every
+  the widest valve stays at most THROTTLED_PERCENT open on average (where a
+  motorised valve still throttles; from ~50 % on, pipe and flow limiter
+  dominate and little flow is left), or every
   room at least WARM_K above its target (too warm with its valve open: also
   lead rooms without a known valve, or whose thermostat keeps it open);
 - "fits" otherwise.
@@ -62,8 +65,15 @@ WARM_K = 0.5  # clearly above the target (rooms without valve data)
 # A valve value moving less than this, never closed or fully open: fixed.
 CONSTANT_K = 0.1
 CONSTANT_EDGE = 0.5
-THROTTLED_PERCENT = 50.0  # widest valve at most half open on average
-OPEN_SHARE = 0.9  # valve near the highest opening seen for the room
+# Widest valve clearly in its throttling range: motorised actuators pass
+# nearly full flow from ~50 % on (low valve authority on floor loops and
+# pre-set radiator valves).
+THROTTLED_PERCENT = 35.0
+# Real valve already near full flow: proportional controllers stay around
+# 60-75 % on average at 0.5-0.8 K below target, while weekly decalcification
+# drives push valve_max to 100 %.
+OPEN_PERCENT = 60.0
+OPEN_SHARE = 0.9  # heating share (0/100 %), or a valve capped below OPEN_PERCENT
 
 LOWER_POSSIBLE = "lower_possible"
 FITS = "fits"
@@ -177,6 +187,8 @@ class BandVerdict:
     estimate_k: float | None = None
     # The lead room's value is its heating share, not a valve opening.
     lead_share: bool = False
+    # The coldest room that triggered "too_low", if any.
+    cold_room: str | None = None
 
 
 @dataclass(frozen=True)
@@ -211,6 +223,9 @@ class CurveCheck:
                     if b.lead_valve is None
                     else round(b.lead_valve, 1),
                     "lead_share": b.lead_share,
+                    "cold_room": names.get(b.cold_room, b.cold_room)
+                    if b.cold_room
+                    else None,
                     "estimate_kelvin": b.estimate_k,
                     "rooms": [
                         {
@@ -355,9 +370,15 @@ def _judge_band(
     def wide_open(r: RoomBand) -> bool:
         if r.valve is None:
             return True  # no valve known: the user names lead rooms
-        return bool(r.valve_ref) and r.valve >= OPEN_SHARE * r.valve_ref  # type: ignore[operator]
+        if not r.valve_ref:
+            return False
+        limit = OPEN_SHARE * r.valve_ref
+        if not r.share:
+            limit = min(OPEN_PERCENT, limit)
+        return r.valve >= limit
 
     too_low = [r for r in room_bands if r.delta <= -TOO_LOW_K and wide_open(r)]
+    cold = min(too_low, key=lambda r: r.delta) if too_low else None
     holds = bool(room_bands) and all(r.delta >= -HOLD_K for r in room_bands)
     if too_low:
         verdict = TOO_LOW
@@ -379,6 +400,7 @@ def _judge_band(
         None if lead is None else lead.valve,
         estimate,
         lead is not None and lead.share,
+        None if cold is None else cold.room,
     )
 
 

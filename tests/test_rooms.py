@@ -59,11 +59,15 @@ def test_throttled_valves_mean_lower_possible() -> None:
 
 def test_slightly_below_with_half_open_valve_fits() -> None:
     """Proportional control: 0.3 K below with the valve 60 % open is the
-    controller at work, neither too high nor too low."""
+    controller at work, neither too high nor too low; holding the setpoint at
+    48 % already uses nearly the full flow of a motorised valve, so it fits
+    too."""
     diary = [day(2.0, {"living": room(-0.3, 60, 70)}) for _ in range(3)]
     result = check(diary, ["living"])
     assert result.verdict == FITS
     assert result.problem is False
+    near_full = [day(2.0, {"living": room(-0.1, 48, 98)}) for _ in range(3)]
+    assert check(near_full, ["living"]).verdict == FITS
 
 
 def test_clearly_below_with_valve_at_its_top_is_too_low() -> None:
@@ -71,6 +75,27 @@ def test_clearly_below_with_valve_at_its_top_is_too_low() -> None:
     result = check(diary, ["living"])
     assert result.verdict == TOO_LOW
     assert result.problem is False
+    assert result.bands[0].cold_room == "living"
+
+
+def test_proportional_valve_after_100_percent_drive_is_still_too_low() -> None:
+    """A motorised valve (FALMOT, eTRV) hits 100 % on its weekly anti-seize
+    drive, yet stays around 60-75 % on average at -0.6 K while already passing
+    nearly full flow; a 0/100 % heating share with 8 h unconfigured night
+    setback (67 %) must not trigger."""
+    motorised = [
+        day(8.0, {"stairs": room(-0.6, 63, 100), "bath": room(0.4, 0, 100)})
+        for _ in range(4)
+    ]
+    result = check(motorised, ["stairs", "bath"])
+    assert result.verdict == TOO_LOW
+    assert result.as_attributes({"stairs": "Treppe"})["bands"][0]["cold_room"] == (
+        "Treppe"
+    )
+    setback_share = [
+        day(8.0, {"living": {**room(-0.6, 67, 100), "share": True}}) for _ in range(4)
+    ]
+    assert check(setback_share, ["living"]).verdict == FITS
 
 
 def test_clearly_below_with_throttled_valve_is_not_too_low() -> None:

@@ -289,7 +289,10 @@ const TEXT = {
         const fixed = (a.constant_valves || []).length ? ` · fester Ventilwert, zählt nicht: ${a.constant_valves.join(", ")}` : "";
         if (!b) return bands.length ? `Räume halten ihr Soll, Kurve passt${fixed}` : fixed.slice(3);
         const where = `bei ${n(b.outdoor, 0)} °C`;
-        if (b.verdict === "too_low") return `${where} bleibt ein Raum unter Soll – Kurve eher zu tief${fixed}`;
+        if (b.verdict === "too_low") {
+          const who = b.cold_room || "ein Raum";
+          return `${where} bleibt ${who} unter Soll – Durchfluss am Kreis oder Kurve prüfen${fixed}`;
+        }
         if (b.estimate_kelvin != null) return `${where} ca. ${n(b.estimate_kelvin, 1)} K tiefer möglich${fixed}`;
         // Without a valve opening the value is the heating share (hvac_action).
         const lead = b.lead_share ? "höchster Heizanteil" : "weitestes Ventil";
@@ -580,7 +583,10 @@ const TEXT = {
         const fixed = (a.constant_valves || []).length ? ` · fixed valve value, not counted: ${a.constant_valves.join(", ")}` : "";
         if (!b) return bands.length ? `Rooms hold their setpoint, curve fits${fixed}` : fixed.slice(3);
         const where = `at ${n(b.outdoor, 0)} °C`;
-        if (b.verdict === "too_low") return `${where} a room stays below setpoint – curve rather too low${fixed}`;
+        if (b.verdict === "too_low") {
+          const who = b.cold_room || "a room";
+          return `${where} ${who} stays below setpoint – check circuit flow or curve${fixed}`;
+        }
         if (b.estimate_kelvin != null) return `${where} about ${n(b.estimate_kelvin, 1)} K lower possible${fixed}`;
         const lead = b.lead_share ? "highest heating share" : "widest valve";
         return `${where} ${lead} ${b.lead_room} avg ${n(b.lead_valve, 0)} % – lower possible${fixed}`;
