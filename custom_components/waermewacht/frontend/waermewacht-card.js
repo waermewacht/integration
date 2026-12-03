@@ -291,7 +291,7 @@ const TEXT = {
         const where = `bei ${n(b.outdoor, 0)} °C`;
         if (b.verdict === "too_low") {
           const who = b.cold_room || "ein Raum";
-          return `${where} bleibt ${who} unter Soll – Durchfluss am Kreis oder Kurve prüfen${fixed}`;
+          return `${where} bleibt ${who} unter Soll – Durchfluss zum Raum (Abgleich) oder Kurve prüfen${fixed}`;
         }
         if (b.estimate_kelvin != null) return `${where} ca. ${n(b.estimate_kelvin, 1)} K tiefer möglich${fixed}`;
         // Without a valve opening the value is the heating share (hvac_action).
@@ -585,7 +585,7 @@ const TEXT = {
         const where = `at ${n(b.outdoor, 0)} °C`;
         if (b.verdict === "too_low") {
           const who = b.cold_room || "a room";
-          return `${where} ${who} stays below setpoint – check circuit flow or curve${fixed}`;
+          return `${where} ${who} stays below setpoint – check flow to the room (balancing) or curve${fixed}`;
         }
         if (b.estimate_kelvin != null) return `${where} about ${n(b.estimate_kelvin, 1)} K lower possible${fixed}`;
         const lead = b.lead_share ? "highest heating share" : "widest valve";
