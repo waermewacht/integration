@@ -48,6 +48,23 @@ def test_other_attributes_are_written_at_once() -> None:
     )
 
 
+def test_a_counter_attribute_that_comes_or_goes_is_written_at_once() -> None:
+    gate = WriteGate()
+    assert gate.due(shown(STATE, {"period_start": "x"}), 0.0)
+    assert gate.due(shown(STATE, ratio(10.0)), 60.0)
+    assert gate.due(shown(STATE, {"period_start": "x"}), 120.0)
+
+
+def test_own_counter_attributes() -> None:
+    """Another integration names its own counter attributes."""
+    gate = WriteGate()
+    counters = frozenset({"ranking"})
+    assert gate.due(shown(STATE, {"ranking": [1.0]}, counters), 0.0)
+    assert not gate.due(shown(STATE, {"ranking": [1.1]}, counters), 60.0)
+    # heat_kwh is not a counter attribute there: written at once.
+    assert gate.due(shown(STATE, {"ranking": [1.1], "heat_kwh": 1}, counters), 120.0)
+
+
 def test_availability_and_last_reset_are_written_at_once() -> None:
     gate = WriteGate()
     assert gate.due(shown(STATE, None), 0.0)

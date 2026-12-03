@@ -9,9 +9,12 @@ a ratio sensor whose value stays the same for hours wrote ~1,100 rows a day
 (measured 2026-12-03 in the owner's installation).
 
 So: a write is due at once when the entity shows something new (state,
-availability or any other attribute); when only such counter attributes
-changed, at most every `interval` seconds; when nothing changed, not at all
-(Home Assistant would find it unchanged anyway).
+availability, any other attribute, or a counter attribute that comes or
+goes); when only the values of such counter attributes changed, at most
+every `interval` seconds; when nothing changed, not at all (Home Assistant
+would find it unchanged anyway).
+
+Copies: tarifwacht/custom_components/tarifwacht/write_gate.py (derived).
 """
 
 from __future__ import annotations
@@ -49,18 +52,23 @@ ATTRIBUTE_INTERVAL_SECONDS = 15 * 60
 
 class Shown(NamedTuple):
     """What an entity would write: `urgent` makes a write due at once (state,
-    availability, ... and the attributes other than the counter ones),
-    `full` is all of it."""
+    availability, ..., the attributes other than the counter ones and which
+    counter attributes there are), `full` is all of it."""
 
     urgent: tuple[Any, ...]
     full: tuple[Any, ...]
 
 
-def shown(state: tuple[Any, ...], attributes: Mapping[str, Any] | None) -> Shown:
+def shown(
+    state: tuple[Any, ...],
+    attributes: Mapping[str, Any] | None,
+    counters: frozenset[str] = COUNTER_ATTRIBUTES,
+) -> Shown:
     """`state`: state, availability and what else Home Assistant writes."""
     attributes = dict(attributes or {})
-    rest = {k: v for k, v in attributes.items() if k not in COUNTER_ATTRIBUTES}
-    return Shown((*state, rest), (*state, attributes))
+    rest = {k: v for k, v in attributes.items() if k not in counters}
+    present = frozenset(k for k in attributes if k in counters)
+    return Shown((*state, rest, present), (*state, attributes))
 
 
 class WriteGate:
