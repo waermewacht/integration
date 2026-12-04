@@ -154,6 +154,30 @@ def test_priced_days_and_period_cost() -> None:
     assert only.cost_eur == pytest.approx(0.2 + 0.25)
 
 
+def test_a_closed_period_leaves_out_the_days_after_it() -> None:
+    """Yesterday ends where today starts: today's priced hours count neither
+    as its electricity nor as its heat, and a gap today keeps it known."""
+    hours = {
+        h(10): totals(elec_heating=1.0, heat_heating=3.0),  # yesterday
+        h(30): totals(elec_heating=2.0, heat_heating=7.0),  # today
+        h(31): totals(elec_heating=1.0),  # today, without a price
+    }
+    days = price_days(hours, {h(10): 0.2, h(30): 0.4}, None, BERLIN)
+    today = DAY + 24 * HOUR
+    yesterday = hours[h(10)] + totals(elec_heating=0.5)  # 23:00 not written yet
+    # The hour left over goes to the last one of yesterday, not to now.
+    assert priced_from(days, DAY, BERLIN, today - HOUR, end=today) is None
+    electricity, heat = period_cost(
+        days, DAY, yesterday, current=0.3, fixed=None, at=today - HOUR, end=today
+    )
+    assert electricity.cost_eur == pytest.approx(0.2 + 0.5 * 0.3)
+    assert electricity.missing_hours == 0
+    assert heat == pytest.approx(3.0)
+    # Open, the same days would take today's hours (and its gap) as well.
+    open_ended, _ = period_cost(days, DAY, yesterday, current=0.3, fixed=None, at=h(32))
+    assert open_ended.cost_eur is None
+
+
 def test_period_cost_without_any_price_is_unknown() -> None:
     hours = {h(0): totals(elec_heating=1.0)}
     days = price_days(hours, {}, None, BERLIN)

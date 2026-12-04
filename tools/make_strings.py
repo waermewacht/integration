@@ -45,6 +45,12 @@ SENSORS = {
         "mdi:lightning-bolt",
     ),
     "standby": ("Standby electricity", "Strom Stillstand", "mdi:power-sleep"),
+    "cost_today": ("Electricity cost today", "Stromkosten heute", "mdi:currency-eur"),
+    "cost_yesterday": (
+        "Electricity cost yesterday",
+        "Stromkosten gestern",
+        "mdi:currency-eur",
+    ),
     "cost_month": ("Electricity cost month", "Stromkosten Monat", "mdi:currency-eur"),
     "cost_season": (
         "Electricity cost season",

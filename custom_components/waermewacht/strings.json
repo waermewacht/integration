@@ -1235,6 +1235,12 @@
       "standby": {
         "name": "Standby electricity"
       },
+      "cost_today": {
+        "name": "Electricity cost today"
+      },
+      "cost_yesterday": {
+        "name": "Electricity cost yesterday"
+      },
       "cost_month": {
         "name": "Electricity cost month"
       },

@@ -524,6 +524,7 @@ Mit einem Strompreis oder Strompreis-Sensor in den [Einstellungen](#einstellunge
 | Entität | Einheit | Bedeutung | Braucht |
 | --- | --- | --- | --- |
 | Stromkosten Monat, Saison | € | aller Strom der Wärmepumpe (alle Betriebsarten, Stillstand, Heizstab) × Strompreis, plus anteiliger Strom-Grundpreis; in Schritten von 10 Cent | Strompreis und ein Stromzähler |
+| Stromkosten heute, gestern | € | wie oben, für den laufenden bzw. den vorigen Tag; standardmäßig deaktiviert. „Heute“ in Schritten von 10 Cent, „gestern“ auf den Cent genau, einmal am Tag. Der eigene Anteil (PV, Akku) zählt erst, wenn die Stunde in der Statistik steht | Strompreis und ein Stromzähler |
 | Wärmekosten je kWh Saison | €/kWh | Kosten für Heizen und Warmwasser (Strom mit Stillstand, anteiliger Strom-Grundpreis) je kWh Wärme; unter 0,5 kWh Wärme unbekannt | Strompreis, Heizen oder Warmwasser vollständig |
 | Ersparnis ggü. Gaskessel Saison | € | Gaskosten (Arbeitspreis plus anteiliger Gas-Grundpreis) für dieselbe Wärme minus die Kosten der Wärmepumpe für Heizen und Warmwasser (Strom mit Stillstand, anteiliger Strom-Grundpreis); in ganzen Euro | Strompreis, Gas-Arbeitspreis, Heizen oder Warmwasser vollständig |
 

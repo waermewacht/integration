@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### Neu
+
+- **Stromkosten heute und gestern:** zwei neue Sensoren wie „Stromkosten Monat“, mit denselben Attributen zum Strom aus dem Netz und aus PV oder Akku. Beide sind ab Werk deaktiviert; aktivieren kannst du sie beim Wärmewacht-Gerät. Deaktiviert rechnen und schreiben sie nichts. „Heute“ steigt wie der Monat in Schritten von 10 Cent, „gestern“ ändert sich einmal am Tag und ist auf den Cent genau. Den eigenen Anteil kennt Wärmewacht erst, wenn Home Assistant die Stunde in der Statistik geschrieben hat; bis dahin zählt die laufende Stunde als Netzstrom. (danke an MelleD, simon42-Forum)
+
 ### Behoben
 
 - **Falscher Hinweis „Durchfluss unplausibel“ nach dem Neuladen:** Beim Start oder nach *Neu konfigurieren* liest Wärmewacht die Zähler mit dem Zeitpunkt ihrer letzten Änderung ein. Lief die Wärmepumpe dabei im Heizbetrieb, zählte die ganze Zeit seit dem letzten Neustart von Home Assistant noch einmal als Heizzeit, im gemeldeten Fall 188 Stunden an einem Tag. Dadurch fiel die Heizleistung viel zu klein aus und mit ihr der erwartete Durchfluss. Verzerrt waren an solchen Tagen auch die Tagesmittel von Spreizung und Vorlauf. Jetzt zählt nur die Zeit ab dem Start. (danke an eazy, simon42-Forum)

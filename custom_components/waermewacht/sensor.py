@@ -44,6 +44,7 @@ from .duty import duty_attributes, duty_value
 from .energy import (
     SEASONAL_MODES,
     Kind,
+    Totals,
     aux_share,
     combined_ratio,
     heat_pump_share,
@@ -546,19 +547,41 @@ DIAGNOSIS = (
 )
 
 
+def _period_end(runtime: HeatPumpRuntime, period: Period) -> datetime | None:
+    """End of a closed period: yesterday ends where today starts. None for
+    the others, which run until now."""
+    if period is Period.YESTERDAY:
+        return runtime.marks.starts.get(Period.TODAY)
+    return None
+
+
+def _bounds(
+    runtime: HeatPumpRuntime, period: Period
+) -> tuple[Totals, datetime, datetime | None] | None:
+    """Energy, start and end (None: until now) of the period; None while
+    one of them is unknown."""
+    totals = runtime.energy(period)
+    start = runtime.marks.starts.get(period)
+    end = _period_end(runtime, period)
+    if totals is None or start is None or (period is Period.YESTERDAY and end is None):
+        return None
+    return totals, start, end
+
+
 def _comparison(runtime: HeatPumpRuntime, period: Period) -> CostComparison | None:
     """Costs of the period: with the fixed price of the options, or hour by
     hour with the prices of the price sensor (price_feed.py)."""
-    totals = runtime.energy(period)
-    start = runtime.marks.starts.get(period)
-    if totals is None or start is None:
+    if (bounds := _bounds(runtime, period)) is None:
         return None
+    totals, start, end = bounds
     now = dt_util.utcnow()
+    # The base prices count to the end of a closed period, else until now.
+    until = now if end is None else end
     if runtime.prices is None:
         return compare_with_gas(
             {start: totals},
             start,
-            now,
+            until,
             runtime.tz,
             electricity_price=runtime.electricity_price,
             gas_price=runtime.gas_price,
@@ -566,7 +589,7 @@ def _comparison(runtime: HeatPumpRuntime, period: Period) -> CostComparison | No
             electricity_base_price_per_year=runtime.electricity_base_prices,
             data_from=runtime.data_from,
         )
-    priced = runtime.prices.period(start, totals, now)
+    priced = runtime.prices.period(start, totals, now, end)
     if priced is None:  # prices not read yet (shortly after the start)
         return None
     # Prices only from a later day on: the base prices count from there too.
@@ -578,10 +601,10 @@ def _comparison(runtime: HeatPumpRuntime, period: Period) -> CostComparison | No
         priced.electricity,
         priced.heat_kwh,
         start,
-        now,
+        until,
         runtime.tz,
         # Dated prices: each day's heat at the gas price of its day.
-        gas_price=runtime.prices.gas_price(start, totals, runtime.gas_prices, now),
+        gas_price=runtime.prices.gas_price(start, totals, runtime.gas_prices, now, end),
         gas_base_price_per_year=runtime.gas_base_prices,
         electricity_base_price_per_year=runtime.electricity_base_prices,
         data_from=data_from,
@@ -591,11 +614,10 @@ def _comparison(runtime: HeatPumpRuntime, period: Period) -> CostComparison | No
 def _period_price(runtime: HeatPumpRuntime, period: Period) -> PeriodCost | None:
     """The priced period of the price sensor (None without one, or before
     the first reading of its prices)."""
-    totals = runtime.energy(period)
-    start = runtime.marks.starts.get(period)
-    if runtime.prices is None or totals is None or start is None:
+    if runtime.prices is None or (bounds := _bounds(runtime, period)) is None:
         return None
-    return runtime.prices.period(start, totals, dt_util.utcnow())
+    totals, start, end = bounds
+    return runtime.prices.period(start, totals, dt_util.utcnow(), end)
 
 
 def _price_attributes(
@@ -635,11 +657,11 @@ def _allocation_attributes(runtime: HeatPumpRuntime, period: Period) -> dict[str
     feed = runtime.prices
     if feed is None or feed.rule is None:
         return {"allocation": NONE}
-    totals = runtime.energy(period)
-    start = runtime.marks.starts.get(period)
-    found = None if totals is None or start is None else feed.allocation(start, totals)
-    if found is None:
+    bounds = _bounds(runtime, period)
+    found = None if bounds is None else feed.allocation(*bounds)
+    if bounds is None or found is None:
         return {"allocation": feed.rule}
+    _, start, end = bounds
     share = found.grid_share
     return {
         "allocation": feed.rule,
@@ -647,7 +669,7 @@ def _allocation_attributes(runtime: HeatPumpRuntime, period: Period) -> dict[str
         "kwh_from_grid": round(found.kwh_grid, 2),
         "kwh_own": round(found.kwh_own, 2),
         "hours_all_grid": found.hours_all_grid,
-        "hours_implausible": feed.hours_implausible(start),
+        "hours_implausible": feed.hours_implausible(start, end),
         "own_share_by_mode": {
             key: round(own / (grid + own), 3)
             if grid + own >= runtime.min_electricity
@@ -668,12 +690,17 @@ def _money(value: float | None, digits: int = 2) -> float | None:
 
 
 def _cost(period: Period) -> Value:
+    # Steps of 10 cents: each cent would be a state write (SD cards). Yesterday
+    # changes once a day, so to the cent.
+    digits = 2 if period is Period.YESTERDAY else 1
+
     def value(runtime: HeatPumpRuntime) -> float | None:
         result = _comparison(runtime, period)
         if result is None or result.electricity.cost_eur is None:
             return None
-        # Steps of 10 cents: each cent would be a state write (SD cards).
-        return _money(result.electricity.cost_eur + result.electricity_base_cost_eur, 1)
+        return _money(
+            result.electricity.cost_eur + result.electricity_base_cost_eur, digits
+        )
 
     return value
 
@@ -741,11 +768,14 @@ COSTS = [
             device_class=SensorDeviceClass.MONETARY,
             native_unit_of_measurement=EURO,
             suggested_display_precision=2,
+            # Today and yesterday: created, but disabled (a disabled entity
+            # is never added, so nothing is computed or written for it).
+            entity_registry_enabled_default=period not in QUIET_PERIODS,
             value=_cost(period),
             needs=HAS_ELEC_PRICE,
             attributes=_cost_attributes(period),
         )
-        for period in (Period.MONTH, Period.SEASON)
+        for period in (Period.TODAY, Period.YESTERDAY, Period.MONTH, Period.SEASON)
     ),
     HeatPumpSensorDescription(
         key="heat_cost_season",

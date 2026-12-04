@@ -127,6 +127,12 @@
       "standby": {
         "default": "mdi:power-sleep"
       },
+      "cost_today": {
+        "default": "mdi:currency-eur"
+      },
+      "cost_yesterday": {
+        "default": "mdi:currency-eur"
+      },
       "cost_month": {
         "default": "mdi:currency-eur"
       },

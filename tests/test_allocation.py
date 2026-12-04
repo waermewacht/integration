@@ -146,6 +146,21 @@ def test_period_cost_with_own_electricity() -> None:
     assert electricity.cost_eur == pytest.approx(3.5 * 0.30 - 1.0 * 0.22)
     assert electricity.heat_cost_eur == pytest.approx(3.5 * 0.30 - 0.22)
     assert heat == pytest.approx(8.0)
+    # A closed period takes only its own days.
+    later = {h(24): heating(1.0)}
+    both = price_days(
+        {**hours, **later},
+        {},
+        0.30,
+        BERLIN,
+        {**flows, h(24): HourFlows(purchase=0.0, pv=2.0)},
+        split(HEAT_PUMP_FIRST),
+    )
+    whole = period_allocation(both, DAY)
+    first = period_allocation(both, DAY, DAY + timedelta(days=1))
+    assert whole is not None and first is not None
+    assert whole.kwh_own == pytest.approx(2.0)
+    assert first.kwh_own == pytest.approx(1.0)
     # Without meters there is no allocation and the cost stays all grid.
     plain = price_days(hours, {}, 0.30, BERLIN)
     assert period_allocation(plain, DAY) is None

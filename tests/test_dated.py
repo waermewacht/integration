@@ -117,6 +117,11 @@ def test_gas_price_weighted_with_the_heat_of_each_day() -> None:
     period = totals(heat_heating=50.0)  # 10 kWh not in the days yet
     price = period_gas_price(days, NEW_YEAR - day, period, gas, NEW_YEAR + day)
     assert price == pytest.approx((30 * 0.10 + 10 * 0.20 + 10 * 0.20) / 50)
+    # A closed period (the day before New Year): the later day stays out.
+    before = period_gas_price(
+        days, NEW_YEAR - day, totals(heat_heating=30.0), gas, NEW_YEAR, NEW_YEAR
+    )
+    assert before == pytest.approx(0.10)
     # A plain price stays as it is.
     assert period_gas_price(days, NEW_YEAR, period, 0.12, NEW_YEAR) == 0.12
     # Without heat: the price of the moment.

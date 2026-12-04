@@ -1235,6 +1235,12 @@
       "standby": {
         "name": "Strom Stillstand"
       },
+      "cost_today": {
+        "name": "Stromkosten heute"
+      },
+      "cost_yesterday": {
+        "name": "Stromkosten gestern"
+      },
       "cost_month": {
         "name": "Stromkosten Monat"
       },

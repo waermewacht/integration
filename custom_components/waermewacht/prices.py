@@ -13,10 +13,11 @@ Rules (docs/ENTWICKLUNG.md, "Strompreis aus einem Sensor"):
   as missing (the cost is then unknown).
 - Sources with day values book a day's energy in one hour: it gets the mean
   price of its local day.
-- A period (month, season: both start at a local midnight) sums the priced
-  local days from its start, plus what the statistics do not hold yet (the
-  running hour, late counters) at the current price of the sensor, else the
-  fixed price.
+- A period (today, month, season: all start at a local midnight) sums the
+  priced local days from its start, plus what the statistics do not hold yet
+  (the running hour, late counters) at the current price of the sensor, else
+  the fixed price. A closed period (yesterday) ends at a local midnight
+  (`end`): the days from there on do not count.
 - A sensor whose prices start only within the period (no state class: Home
   Assistant keeps its states about 10 days) leaves the days before without a
   price. The period is then priced from the first local midnight after the
@@ -170,12 +171,17 @@ def price_days(
     }
 
 
+def _within(day: datetime, start: datetime, end: datetime | None) -> bool:
+    """A priced day (its local midnight) in [start, end); no end: open."""
+    return start <= day and (end is None or day < end)
+
+
 def period_allocation(
-    days: Mapping[datetime, PricedDay], start: datetime
+    days: Mapping[datetime, PricedDay], start: datetime, end: datetime | None = None
 ) -> Allocation | None:
-    """Grid and own electricity of the priced days from `start` on (None
+    """Grid and own electricity of the priced days in [start, end) (None
     without the meters)."""
-    found = [p.allocation for d, p in days.items() if d >= start]
+    found = [p.allocation for d, p in days.items() if _within(d, start, end)]
     if not found or any(a is None for a in found):
         return None
     total = Allocation()
@@ -186,14 +192,22 @@ def period_allocation(
 
 
 def priced_from(
-    days: Mapping[datetime, PricedDay], start: datetime, tz: tzinfo, at: datetime
+    days: Mapping[datetime, PricedDay],
+    start: datetime,
+    tz: tzinfo,
+    at: datetime,
+    end: datetime | None = None,
 ) -> datetime | None:
     """Start of the priced part of the period from `start`, when the prices
     begin only within it: the local midnight after the last day with an hour
     without a price, if no day before that one had any priced hour and it
     lies not after `at`. None: nothing to leave out (all priced), or a gap
     after priced days (the cost stays unknown)."""
-    gaps = [d for d, p in days.items() if d >= start and p.electricity.missing_hours]
+    gaps = [
+        d
+        for d, p in days.items()
+        if _within(d, start, end) and p.electricity.missing_hours
+    ]
     if not gaps:
         return None
     last = max(gaps)
@@ -227,6 +241,7 @@ def period_cost(
     fixed: Price,
     at: datetime,
     priced_from: datetime | None = None,
+    end: datetime | None = None,
 ) -> tuple[ElectricityCost, float]:
     """Electricity cost and heat (heating + hot water) of a period from
     `start` (a local midnight) whose energy so far is `totals`.
@@ -235,13 +250,14 @@ def period_cost(
     not hold (the hour running, hours the statistics have not written yet)
     priced at `current`, else at `fixed`; booked as one hour at `at`.
     With `priced_from` (a later local midnight, see priced_from) the days
-    before it count neither electricity nor heat.
+    before it count neither electricity nor heat. With `end` (a closed
+    period) the days from it on are not part of the period.
     """
     begin = start if priced_from is None else max(start, priced_from)
     electricity = counted = NO_ELECTRICITY
     heat_before = 0.0
     for day, priced in days.items():
-        if day < start:
+        if not _within(day, start, end):
             continue
         counted = counted + priced.electricity
         if day >= begin:
@@ -262,7 +278,7 @@ def period_cost(
         price=fixed,
         hourly_prices={} if current is None else {at: current},
     )
-    if (allocation := period_allocation(days, begin)) is not None:
+    if (allocation := period_allocation(days, begin, end)) is not None:
         # Own electricity at the feed-in tariff instead of the grid price.
         electricity = replace(
             electricity,
@@ -282,8 +298,9 @@ def period_gas_price(
     totals: Totals,
     gas: Price,
     at: datetime,
+    end: datetime | None = None,
 ) -> float | None:
-    """Gas price of a period from `start` weighted with the heat of its
+    """Gas price of a period in [start, end) weighted with the heat of its
     days (dated.Dated: each day at its price); the heat the days do not hold
     yet at the price of `at`. A plain price comes back as it is. None if a
     day with heat has no price."""
@@ -292,7 +309,7 @@ def period_gas_price(
     heat = totals.heat(*SEASONAL_MODES)
     weighted = counted = 0.0
     for day, priced in days.items():
-        if day < start or priced.heat_kwh <= 0:
+        if not _within(day, start, end) or priced.heat_kwh <= 0:
             continue
         if (price := value_at(gas, day)) is None:
             return None

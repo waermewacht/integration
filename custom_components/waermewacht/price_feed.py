@@ -35,6 +35,7 @@ from .model import Mode
 from .periods import local_midnight
 from .plausible import plausible_hours
 from .prices import (
+    HOUR,
     PricedDay,
     day_mean_prices,
     floor_hour,
@@ -253,17 +254,24 @@ class PriceFeed:
             for hour in common
         }
 
-    def hours_implausible(self, start: datetime) -> int:
-        """Hours from `start` left out of the house meters (plausible.py)."""
-        return sum(1 for hour in self.implausible if hour >= start)
+    def hours_implausible(self, start: datetime, end: datetime | None = None) -> int:
+        """Hours in [start, end) left out of the house meters (plausible.py)."""
+        return sum(
+            1
+            for hour in self.implausible
+            if hour >= start and (end is None or hour < end)
+        )
 
-    def allocation(self, start: datetime, totals: Totals) -> Allocation | None:
-        """Grid and own electricity of the period from `start` with the
-        energy `totals`: what the priced days hold as own, the rest from the
-        grid (the running hour included); so also per mode."""
+    def allocation(
+        self, start: datetime, totals: Totals, end: datetime | None = None
+    ) -> Allocation | None:
+        """Grid and own electricity of the period from `start` (to `end`,
+        a closed period) with the energy `totals`: what the priced days hold
+        as own, the rest from the grid (the running hour included); so also
+        per mode."""
         if self.days is None:
             return None
-        found = period_allocation(self.days, start)
+        found = period_allocation(self.days, start, end)
         if found is None:
             return None
         total = (
@@ -344,26 +352,43 @@ class PriceFeed:
                     self.hours_from_states += 1
         return prices
 
+    def _at(self, start: datetime, now: datetime, end: datetime | None) -> datetime:
+        """The hour that takes what the priced days do not hold yet: the
+        running one, or the last of a closed period."""
+        assert self.until is not None
+        at = max(self.until, start, floor_hour(now))
+        return at if end is None else max(start, min(at, end - HOUR))
+
     def gas_price(
-        self, start: datetime, totals: Totals, gas: Price, now: datetime
+        self,
+        start: datetime,
+        totals: Totals,
+        gas: Price,
+        now: datetime,
+        end: datetime | None = None,
     ) -> float | None:
-        """Gas price of the period from `start`, each day's heat at the price
-        of its day (prices.period_gas_price)."""
+        """Gas price of the period from `start` (to `end`), each day's heat
+        at the price of its day (prices.period_gas_price)."""
         if self.days is None or self.until is None:
-            return value_at(gas, now)
+            return value_at(gas, now if end is None else end - HOUR)
         return period_gas_price(
-            self.days, start, totals, gas, max(self.until, start, floor_hour(now))
+            self.days, start, totals, gas, self._at(start, now, end), end
         )
 
     def period(
-        self, start: datetime, totals: Totals, now: datetime
+        self,
+        start: datetime,
+        totals: Totals,
+        now: datetime,
+        end: datetime | None = None,
     ) -> PeriodCost | None:
-        """Electricity cost and heat of the period from `start` with the
-        energy `totals`; None until the first refresh."""
+        """Electricity cost and heat of the period from `start` (to `end`, a
+        closed period such as yesterday) with the energy `totals`; None until
+        the first refresh."""
         if self.days is None or self.until is None:
             return None
-        at = max(self.until, start, floor_hour(now))
-        begin = priced_from(self.days, start, self.tz, at)
+        at = self._at(start, now, end)
+        begin = priced_from(self.days, start, self.tz, at, end)
         electricity, heat = period_cost(
             self.days,
             start,
@@ -372,6 +397,7 @@ class PriceFeed:
             fixed=self.fixed,
             at=at,
             priced_from=begin,
+            end=end,
         )
         return PeriodCost(
             electricity, heat, begin, hours_before(self.days, start, begin)

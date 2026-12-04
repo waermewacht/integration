@@ -524,6 +524,7 @@ With an electricity price or an electricity price sensor in the [settings](#sett
 | Entity | Unit | Meaning | Needs |
 | --- | --- | --- | --- |
 | Electricity cost month, season | € | all electricity of the heat pump (all modes, standby, backup heater) × electricity price, plus the prorated electricity base price; in steps of 10 cents | electricity price and an electricity meter |
+| Electricity cost today, yesterday | € | as above, for the running or the previous day; disabled by default. "Today" in steps of 10 cents, "yesterday" to the cent, once a day. The own share (PV, battery) counts only once the hour is in the statistics | electricity price and an electricity meter |
 | Heat cost per kWh season | €/kWh | cost of heating and hot water (electricity with standby, prorated electricity base price) per kWh of heat; unknown below 0.5 kWh of heat | electricity price, heating or hot water complete |
 | Savings vs. gas boiler season | € | gas cost (working price plus prorated gas base price) for the same heat minus the heat pump's cost of heating and hot water (electricity with standby, prorated electricity base price); in whole euros | electricity price, gas working price, heating or hot water complete |
 
