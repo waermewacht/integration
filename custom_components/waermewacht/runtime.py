@@ -2860,7 +2860,11 @@ class HeatPumpRuntime:
         )
 
     def _apply_activity(
-        self, at: datetime, changed: tuple[Signal, str] | None = None
+        self,
+        at: datetime,
+        changed: tuple[Signal, str] | None = None,
+        *,
+        compressor: bool | None = None,
     ) -> None:
         """Work out the activity from the current states and hand it on."""
         current = {
@@ -2870,8 +2874,15 @@ class HeatPumpRuntime:
         }
         if changed is not None:
             current[changed[0]] = changed[1]
-        activity = self._activity_of(current, self.tracker.compressor)
-        if changed is None and activity == self.tracker.activity:
+        activity = self._activity_of(
+            current, self.tracker.compressor if compressor is None else compressor
+        )
+        if (
+            changed is None
+            and activity is not None
+            and activity == self.tracker.activity
+            and self.tracker.activity_unknown_since is None
+        ):
             return
         if (
             activity is Activity.DEFROST
@@ -2907,6 +2918,8 @@ class HeatPumpRuntime:
                 if on is None and state.state not in ("unavailable", "unknown")
                 else None
             )
+            if on is not None:
+                self._apply_activity(at, compressor=on)
             had_open = self.tracker.open_run is not None
             run = self.tracker.set_compressor(on, at)
             if gaps := self.tracker.take_gaps():
@@ -3612,19 +3625,28 @@ class HeatPumpRuntime:
         stats = cycle_stats(
             self.runs,
             self.tracker.open_run,
-            [],
-            None,
+            self.defrosts,
+            self.tracker.open_defrost,
             start,
             now + timedelta(seconds=1),
             now,
             short_seconds=self.short_seconds,
             critical_seconds=self.critical_seconds,
         )
-        per_hour = max_starts_per_hour(self.runs, self.tracker.open_run, start, now)
+        per_hour = max_starts_per_hour(
+            self.runs,
+            self.tracker.open_run,
+            start,
+            now,
+            defrosts=[
+                *self.defrosts,
+                *([self.tracker.open_defrost] if self.tracker.open_defrost else []),
+            ],
+        )
         triggers = cycling_triggers(
             per_hour,
             stats.critical_runs,
-            stats.starts,
+            stats.assessed_starts,
             starts_per_hour=self.starts_per_hour,
             critical_per_day=CRITICAL_RUNS_PER_DAY,
             starts_per_day=self.starts_per_day,
@@ -3634,6 +3656,8 @@ class HeatPumpRuntime:
             "triggers": triggers,
             "max_starts_per_hour": per_hour,
             "starts_24h": stats.starts,
+            "defrost_starts_24h": stats.defrost_starts,
+            "assessed_starts_24h": stats.assessed_starts,
             "critical_runs_24h": stats.critical_runs,
             "short_runs_24h": stats.short_runs,
         }

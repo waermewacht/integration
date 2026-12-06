@@ -234,6 +234,8 @@ Ergänzend, ohne Alarm: Attribut `field_mean_percent: 1.3` am bestehenden Sensor
 
 **Grenze je Tag (optional, seit 0.4.6).** Einstellung „Auffällig ab Starts pro Tag über“, Vorgabe aus: mehr Starts in den letzten 24 Stunden (dasselbe Fenster wie die übrigen Kriterien) schalten „Auffälliges Takten“ und „Befund Takten“ auf auffällig. Für Wärmepumpen, die nur ein- und ausschalten. **Keine Quelle**, der Nutzer wählt die Grenze; deshalb keine Vorgabe. Attribute `triggers`, `starts_24h`, `starts_per_day_limit`.
 
+**Abtaustarts (Issue #15).** Alle beobachteten Starts bleiben in den realen Startzählern und Laufzeitkennzahlen erhalten. Starts während gemeldeter Abtauung werden separat als „Abtaubedingte Starts heute“ ausgewiesen und samt dem zugehörigen Lauf aus Kurz-/Kritischbewertung sowie Stunden- und optionaler Tageswarnschwelle ausgeschlossen. Der Startzeitpunkt entscheidet; ein späterer Wechsel in den Heizbetrieb hebt den Ausschluss nicht auf. `starts_24h` bleibt die reale Gesamtzahl, `defrost_starts_24h` deren abtaubedingte Teilmenge und `assessed_starts_24h` die bewertete Restzahl. Die rückwirkende Zuordnung alter Läufe ohne Startmerker ist wegen fehlender historischer Signallücken nur eine Näherung; Details und Beispiel im README unter „Takte“.
+
 ### 4.7 Überdimensionierung (Leistung gegen Heizlast)
 
 **Was und warum.** Eine zu große Wärmepumpe taktet in der Übergangszeit und läuft selten im effizienten Bereich. Fraunhofer ISE (Pressemitteilung WP-QS 2025): Überdimensionierung ist häufig.

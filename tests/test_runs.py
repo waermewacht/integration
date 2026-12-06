@@ -268,3 +268,98 @@ def test_books_without_observation_start() -> None:
     restored = RunTracker()
     restored.restore(data, saved_at=at(5))
     assert restored.observed_since is None
+
+
+def test_defrost_start_marker_survives_heating_and_restore() -> None:
+    tracker = started(RunTracker())
+    tracker.set_activity(Activity.DEFROST, at(1))
+    tracker.set_compressor(True, at(2))
+    tracker.set_activity(Activity.HEATING, at(5))
+    restored = RunTracker()
+    restored.restore(tracker.as_dict(), at(6))
+    assert restored.open_run is not None
+    assert restored.open_run.defrost_start is True
+    completed = restored.set_compressor(False, at(7))
+    assert completed is not None and completed.defrost_start is True
+
+
+def test_later_defrost_does_not_change_heating_start() -> None:
+    tracker = started(RunTracker())
+    tracker.set_activity(Activity.HEATING, at(1))
+    tracker.set_compressor(True, at(1))
+    tracker.set_activity(Activity.DEFROST, at(2))
+    assert tracker.open_run is not None
+    assert tracker.open_run.defrost_start is False
+
+
+def test_equal_time_activity_corrects_start_in_both_directions() -> None:
+    for before, after in (
+        (Activity.HEATING, Activity.DEFROST),
+        (Activity.DEFROST, Activity.HEATING),
+    ):
+        tracker = started(RunTracker())
+        tracker.set_activity(before, at(1))
+        tracker.set_compressor(True, at(2))
+        tracker.set_activity(after, at(2))
+        assert tracker.open_run is not None
+        assert tracker.open_run.defrost_start is (after is Activity.DEFROST)
+
+
+def test_unknown_defrost_is_held_for_at_most_five_minutes() -> None:
+    for minutes, expected in ((7, True), (7.01, False)):
+        tracker = started(RunTracker())
+        tracker.set_activity(Activity.DEFROST, at(1))
+        tracker.set_activity(None, at(2))
+        tracker.set_activity(None, at(6))
+        tracker.set_compressor(True, at(minutes))
+        assert tracker.open_run is not None
+        assert tracker.open_run.defrost_start is expected
+
+
+def test_replay_equal_time_activity_before_compressor() -> None:
+    from custom_components.waermewacht.runs import ACTIVITY, COMPRESSOR, replay
+
+    for reverse in (False, True):
+        simultaneous = [(at(2), COMPRESSOR, True), (at(2), ACTIVITY, Activity.DEFROST)]
+        if reverse:
+            simultaneous.reverse()
+        _, runs, _ = replay(
+            [(at(0), COMPRESSOR, False), *simultaneous, (at(5), COMPRESSOR, False)]
+        )
+        assert len(runs) == 1
+        assert runs[0].counted and runs[0].defrost_start is True
+
+
+def test_replay_exit_at_start_is_not_a_defrost_start() -> None:
+    from custom_components.waermewacht.runs import ACTIVITY, COMPRESSOR, replay
+
+    _, runs, _ = replay(
+        [
+            (at(0), COMPRESSOR, False),
+            (at(1), ACTIVITY, Activity.DEFROST),
+            (at(2), COMPRESSOR, True),
+            (at(2), ACTIVITY, Activity.HEATING),
+            (at(4), COMPRESSOR, False),
+        ]
+    )
+    assert len(runs) == 1 and runs[0].defrost_start is False
+
+
+def test_first_seen_defrost_run_is_not_an_observed_start() -> None:
+    tracker = RunTracker()
+    tracker.set_activity(Activity.DEFROST, at(0))
+    tracker.set_compressor(True, at(0))
+    assert tracker.open_run is not None
+    assert tracker.open_run.counted is False
+    assert tracker.open_run.defrost_start is True
+
+
+def test_restore_keeps_beginning_of_unknown_activity() -> None:
+    tracker = started(RunTracker())
+    tracker.set_activity(Activity.DEFROST, at(1))
+    tracker.set_activity(None, at(2))
+    restored = RunTracker()
+    restored.restore(tracker.as_dict(), at(6))
+    restored.set_compressor(True, at(7.01))
+    assert restored.open_run is not None
+    assert restored.open_run.defrost_start is False

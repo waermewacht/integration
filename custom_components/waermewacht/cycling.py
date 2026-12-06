@@ -42,6 +42,13 @@ class CycleStats:
     shortest_pause_seconds: float | None
     defrosts: int
     defrost_seconds: float
+    defrost_starts: int = 0
+    assessed_runs: int = 0
+
+    @property
+    def assessed_starts(self) -> int:
+        """Observed starts considered for cycling warnings."""
+        return self.starts - self.defrost_starts
 
     @property
     def seconds_per_run(self) -> float | None:
@@ -54,6 +61,19 @@ class CycleStats:
 def _overlap(start: datetime, end: datetime, lo: datetime, hi: datetime) -> float:
     seconds = (min(end, hi) - max(start, lo)).total_seconds()
     return max(seconds, 0.0)
+
+
+def is_defrost_start(run: Run, defrosts: Sequence[Defrost]) -> bool:
+    """Classify old storage by exact defrost intervals, never activity shares.
+
+    An explicit recorded classification wins, including False. There is no
+    grace period after a known defrost end: that could hide a genuine start.
+    """
+    if run.defrost_start is not None:
+        return run.defrost_start
+    return any(
+        d.start <= run.start and (d.end is None or run.start < d.end) for d in defrosts
+    )
 
 
 def cycle_stats(
@@ -74,9 +94,14 @@ def cycle_stats(
     starts = sum(1 for r in every if r.counted and start <= r.start < end)
     runtime = sum(_overlap(r.start, r.end or now, start, hi) for r in every)
 
+    every_defrost = [*defrosts, *([open_defrost] if open_defrost else [])]
+    assessed = [r for r in every if not is_defrost_start(r, every_defrost)]
     certain = [r for r in runs if r.end and r.counted and not r.uncertain]
     ended = [r for r in certain if r.end and start <= r.end < end]
     durations = [r.seconds(now) for r in ended]
+    assessed_durations = [
+        r.seconds(now) for r in ended if not is_defrost_start(r, every_defrost)
+    ]
 
     pauses: list[float] = []
     for before, after in pairwise(sorted(every, key=lambda r: r.start)):
@@ -86,14 +111,16 @@ def cycle_stats(
             continue
         pauses.append((after.start - before.end).total_seconds())
 
-    every_defrost = [*defrosts, *([open_defrost] if open_defrost else [])]
     return CycleStats(
         starts=starts,
         runtime_seconds=runtime,
+        defrost_starts=starts
+        - sum(1 for r in assessed if r.counted and start <= r.start < end),
+        assessed_runs=len(assessed_durations),
         finished_runs=len(ended),
         finished_seconds=sum(durations),
-        short_runs=sum(1 for d in durations if d < short_seconds),
-        critical_runs=sum(1 for d in durations if d < critical_seconds),
+        short_runs=sum(1 for d in assessed_durations if d < short_seconds),
+        critical_runs=sum(1 for d in assessed_durations if d < critical_seconds),
         shortest_pause_seconds=min(pauses) if pauses else None,
         defrosts=sum(1 for d in every_defrost if start <= d.start < end),
         defrost_seconds=sum(
@@ -128,13 +155,18 @@ def activity_seconds(
 
 
 def max_starts_per_hour(
-    runs: Sequence[Run], open_run: Run | None, start: datetime, end: datetime
+    runs: Sequence[Run],
+    open_run: Run | None,
+    start: datetime,
+    end: datetime,
+    *,
+    defrosts: Sequence[Defrost] = (),
 ) -> int:
     """Most counted starts within any 60 minutes beginning in [start, end)."""
     times = sorted(
         r.start
         for r in [*runs, *([open_run] if open_run else [])]
-        if r.counted and start <= r.start < end
+        if r.counted and start <= r.start < end and not is_defrost_start(r, defrosts)
     )
     best, first = 0, 0
     for last, at in enumerate(times):

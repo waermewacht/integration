@@ -402,3 +402,34 @@ Darüber hinaus: `config-entry-unloading`, `diagnostics`, `entity-translations`,
 - ~~Heizstab je Modus mit 0,01 kWh (0x4AF Offsets 28/36)~~ **erledigt:** ab EMS-ESP 3.9 ausgewertet (#3325), in der Vorlage nach 0.2.5.
 - ~~Passende `categories` für das Manifest~~ **erledigt 2026-11-05** (siehe „Manifest `categories`“ oben).
 - DPMAregister für den Namen prüfen (Inhaber).
+
+
+### Abtaubedingte Verdichterstarts (Issue #15)
+
+Beobachtete Verdichterstarts während einer gemeldeten Abtauung bleiben reale
+Starts: Gesamtzähler, Jahreshochrechnung, Laufzeiten und mittlere Laufzeit pro
+Start enthalten sie weiterhin. „Abtaubedingte Starts heute“ weist sie separat
+aus; „Starts heute“ nennt zusätzlich `defrost_starts` und `assessed_starts`.
+Kurz-/Kritischläufe sowie die Stunden- und optionale Tageswarnschwelle bewerten
+nur die übrigen Starts. `assessed_runs` am Kurzlauf-Sensor zählt die dafür
+geeigneten abgeschlossenen, lückenfrei beobachteten Läufe.
+
+Die Zuordnung gehört zum Start, nicht zur späteren Aktivität des Laufes. Ein
+Heizlauf, der erst später abtaut, bleibt bewertbar. Ein während Abtauen gestarteter
+Lauf bleibt ausgeschlossen, auch wenn er anschließend heizt. Es werden keine
+zwei Starts je Abtauung pauschal angenommen: Maßgeblich sind beobachtete
+Aus-/Ein-Wechsel und das Abtausignal. Ein unbekanntes Aktivitätssignal hält den
+letzten Abtauzustand höchstens fünf Minuten; ein bekannter anderer Zustand
+beendet ihn sofort. Gleichzeitige Aktivitäts- und Verdichterereignisse werden
+beim Nachladen mit der Aktivität zuerst ausgewertet.
+
+Gespeicherte Läufe behalten ihren Startmerker auch nach einem Neustart. Bei
+Altbeständen ohne Merker erfolgt die Zuordnung anhand des Startzeitpunkts in
+einem gespeicherten Abtauintervall (Anfang inklusive, Ende exklusiv). Ohne ein
+solches Intervall wird kein Abtaustart unterstellt. Aktivitätsanteile allein
+reichen dafür nicht aus. Energiebilanz und Abtaudauer werden nicht verändert.
+
+Die rückwirkende Zuordnung ist bei Altbeständen eine Näherung: Alte gespeicherte
+Abtauintervalle enthalten keine Zeitpunkte unbekannter Aktivitätssignale.
+Eine darin liegende lange Signallücke lässt sich daraus nicht rekonstruieren.
+Neue Startmerker beachten dagegen die Fünf-Minuten-Grenze und haben Vorrang.

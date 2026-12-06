@@ -410,21 +410,30 @@ All with long-term statistics (`total_increasing`). Each sensor is only created 
 
 Most cycling sensors need "Compressor running". Defrosts only need the activity. "Starts total" also exists when only the heat pump's starts counter is mapped.
 
-**Count per day in the statistics graph:** "Starts today", "Short runs today" and "Defrosts today" start again at midnight (state class `total`, attribute `last_reset`). In the statistics graph card with period "Day" and stat type "Change", each bar shows the count of that day, also beyond the 10 days of history. "Max" does not work for this: Home Assistant includes the state at the start of the hour, so at midnight still the final count of the day before.
+**Count per day in the statistics graph:** "Starts today", "Defrost-related starts today", "Short runs today" and "Defrosts today" start again at midnight (state class `total`, attribute `last_reset`). In the statistics graph card with period "Day" and stat type "Change", each bar shows the count of that day, also beyond the 10 days of history. "Max" does not work for this: Home Assistant includes the state at the start of the hour, so at midnight still the final count of the day before.
 
 | Entity | Unit | Meaning |
 | --- | --- | --- |
-| Starts today, Starts yesterday | – | observed compressor starts |
+| Starts today, Starts yesterday | – | all observed compressor starts including defrost starts; "Starts today" also provides `defrost_starts` and `assessed_starts` |
+| Defrost-related starts today | – | observed starts during defrost; a subset of "Starts today", do not add them together |
 | Starts per year | – | starts of the last 12 months, else projected, with the Fraunhofer field test for comparison (below) |
 | Starts season | – | Starts since the start of the season from the heat pump's counter and its long-term statistics. If the statistics do not reach back that far, it counts from their first value. Attributes `since` and `per_day`. For comparison: 90 % of the air/water heat pumps in the Fraunhofer field test stay below 5,500 starts a year, about 15 a day. Needs the start counter and the outdoor temperature (set with the daily analysis). |
 | Starts total | – | the heat pump's counter if mapped (attribute `source: heat_pump`), otherwise starts observed since the setup (`since_setup`), counted on from a total entered in the settings (`since_setup_corrected`) |
 | Run time today | min | compressor run time, in steps of 5 minutes |
 | Run time per start today, 7 days, month | min | mean duration of the runs that ended in the period |
-| Short runs today | – | runs below the short-run limit; attributes `threshold_minutes`, `critical_runs`, `critical_threshold_minutes` |
+| Short runs today | – | assessed runs below the short-run limit, excluding defrost starts; attributes `threshold_minutes`, `critical_runs`, `critical_threshold_minutes`, `assessed_runs`, `defrost_starts` |
 | Runs continuously below | °C | Below this outdoor temperature the compressor practically runs without a break while heating: the upper bound of the warmest 2-K class (hourly outdoor mean) in which it heats at least 90 % of the time. Attribute `classes`: per class hours, heating run time share in %, starts per day and minutes per start; `expected_continuous_below`: where it should begin according to the heat load and "Smallest heating power" (setting) (heating limit − smallest power ÷ heat load per kelvin). Unknown with `never_continuous` if it never runs continuously, or `too_few_hours` (a class counts from 24 hours). Like the heat load from the last complete season, else the current one (`season`, `other_season`); the other season's classes with enough hours are in `other_classes` and in the charts of the card "Cycling" as a second line. For a modulating heat pump running continuously only means "not cycling", not "full power"; for that the **measured heating power** comes with it (see below): per class `min_kw`, `median_kw`, `max_kw` (10 %, median, 95 % of the heat per full heating hour) and `demand_kw`, plus `measured_min_kw`/`measured_min_class` (smallest measured power), `measured_max_kw`/`measured_max_class` with `demand_at_max_class_kw` (largest measured power in the coldest class), `expected_continuous_below_measured` and the period (`power_first_day`, `power_last_day`). |
 | Short runs from | °C | From this outdoor temperature on the heating runs last less than the short-run limit on average (setting, default 10 min): the lower bound of the coldest class from which this holds up to the warmest class with starts. Unknown with `no_short_runs` if no class runs that short (good). Same classes as "Runs continuously below". |
 | Shortest pause today | min | shortest time between the end of a run and the next start |
 | Defrosts today | – | Not for brine/water and water/water heat pumps (source temperature entered): they never defrost. Count; attributes `minutes` (duration today), `yesterday` (count yesterday). With the daily analysis (only with an outdoor temperature) for the last 7 days the count (`defrosts_7d`), warm defrosts (`warm_defrosts_7d`, hourly mean of 10 °C or more), mean and longest duration (`mean_minutes_7d`, `longest_minutes_7d`), plus `classes`: defrosts per run hour per 2 K class against the previous season (`factor` = current ÷ previous) |
+
+**Defrost starts and cycling assessment:** On some heat pumps, the compressor stops and restarts several times during a defrost ([Issue #15](https://github.com/waermewacht/integration/issues/15)). Wärmewacht counts every observed off/on transition as a real start. A start during reported defrost also appears under "Defrost-related starts today" and is excluded from short-run, critical-run, hourly and daily cycling warnings. It does not assume two starts per defrost.
+
+The classification applies to the whole run that started: a defrost start stays excluded when the run continues heating. A regular heating start remains assessed when the run enters defrost later. Total run time and average run time per start still include all eligible runs; this filter does not change energy or performance factors.
+
+**Example with made-up values:** 7 observed starts, including 6 during defrost, give 7 under "Starts today", 6 under "Defrost-related starts today" and 1 assessed start. Do not add the two start counters together. Whether the remaining run counts as short or critical depends on its duration and observation quality.
+
+An unknown activity signal holds a previously reported defrost state for at most 5 minutes. Older stored runs without a start marker are classified using available defrost intervals. These old intervals do not contain earlier signal gaps, so retrospective classification is an approximation; without a matching interval, no defrost start is assumed.
 
 **Starts per year:** the sensor "Starts per year" counts where it can and projects otherwise (attribute `method`):
 
@@ -442,13 +451,13 @@ If the compressor state was missing for more than 5 minutes (Home Assistant or t
 
 ### Conspicuous cycling
 
-Binary sensor (problem), only with "Compressor running". It is on if within the last 24 hours
+Defrost-related starts and their runs are excluded from all three criteria below. Binary sensor (problem), only with "Compressor running". It is on if within the last 24 hours
 
 - there were more starts within one hour than set (default: more than 3) **or**
 - at least 3 runs were shorter than the critical run (default: 6 minutes) **or**
 - there were more starts than "Conspicuous above starts per day", if set (default: off).
 
-Attributes: `triggers` (what set it off: `starts_per_hour`, `critical_runs`, `starts_per_day`), `max_starts_per_hour`, `starts_24h`, `critical_runs_24h`, `short_runs_24h`, `starts_per_hour_limit`, `starts_per_day_limit`. The projection "starts per year" does not count here.
+Attributes: `triggers` (what set it off: `starts_per_hour`, `critical_runs`, `starts_per_day`), `max_starts_per_hour`, `starts_24h`, `defrost_starts_24h`, `assessed_starts_24h`, `critical_runs_24h`, `short_runs_24h`, `starts_per_hour_limit`, `starts_per_day_limit`. The projection "starts per year" does not count here. `starts_24h` contains all real starts; `defrost_starts_24h` is their defrost-related subset and `assessed_starts_24h` the remainder assessed for warnings.
 
 ### Hot water charges
 

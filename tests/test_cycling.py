@@ -476,3 +476,96 @@ def test_diary_starts_over_a_year() -> None:
     assert diary_starts(diary[:300] + diary[335:], first, last) == 3 * 365
     # Fewer than MIN_YEAR_DAYS: unknown.
     assert diary_starts(diary[:300], first, last) is None
+
+
+def test_defrost_starts_are_real_but_not_short_cycles() -> None:
+    runs = [
+        run(10, 12, defrost_start=True),
+        run(14, 17, defrost_start=True),
+        run(20, 25, defrost_start=False),
+    ]
+    result = stats(runs)
+    assert result.starts == 3
+    assert result.defrost_starts == 2
+    assert result.assessed_starts == 1
+    assert result.assessed_runs == 1
+    assert result.short_runs == result.critical_runs == 1
+    assert result.finished_runs == 3
+    assert result.runtime_seconds == result.finished_seconds == 600
+    assert result.seconds_per_run == 200
+    assert max_starts_per_hour(runs, None, DAY, at(60)) == 1
+    assert (
+        cycling_triggers(
+            1,
+            0,
+            result.assessed_starts,
+            starts_per_hour=1,
+            critical_per_day=1,
+            starts_per_day=1,
+        )
+        == []
+    )
+
+
+def test_legacy_defrost_starts_use_exact_intervals_and_explicit_marker_wins() -> None:
+    from custom_components.waermewacht.cycling import is_defrost_start
+
+    defrosts = [Defrost(at(10), at(15))]
+    legacy = Run.from_dict(run(11, 12).as_dict())
+    assert legacy.defrost_start is None
+    assert is_defrost_start(legacy, defrosts)
+    assert not is_defrost_start(run(15, 17), defrosts)
+    assert not is_defrost_start(run(11, 12, defrost_start=False), defrosts)
+    assert not is_defrost_start(run(5, 14), defrosts)
+    result = cycle_stats(
+        [legacy],
+        None,
+        iter(defrosts),
+        None,
+        DAY,
+        at(60),
+        at(60),
+        short_seconds=SHORT,
+        critical_seconds=CRITICAL,
+    )
+    assert result.starts == result.defrost_starts == 1
+    assert result.short_runs == result.critical_runs == 0
+    assert max_starts_per_hour([legacy], None, DAY, at(60), defrosts=defrosts) == 0
+
+
+def test_runtime_warnings_use_assessed_starts_but_report_real_starts() -> None:
+    from types import SimpleNamespace
+
+    from custom_components.waermewacht.runtime import HeatPumpRuntime
+
+    # Old storage also uses the retained defrost intervals in the runtime path.
+    runtime = SimpleNamespace(
+        runs=[run(10, 12), run(14, 17)],
+        defrosts=[Defrost(at(9), at(18))],
+        tracker=SimpleNamespace(open_run=None, open_defrost=None),
+        short_seconds=SHORT,
+        critical_seconds=CRITICAL,
+        starts_per_hour=1,
+        starts_per_day=1,
+    )
+    found = HeatPumpRuntime.cycling_problem(runtime, at(60))
+    assert found["starts_24h"] == found["defrost_starts_24h"] == 2
+    assert found["assessed_starts_24h"] == found["max_starts_per_hour"] == 0
+    assert found["critical_runs_24h"] == found["short_runs_24h"] == 0
+    assert found["problem"] is False
+    assert found["triggers"] == []
+    runtime.runs.extend(
+        [
+            run(20, 23, defrost_start=False),
+            run(25, 28, defrost_start=False),
+            run(30, 33, defrost_start=False),
+        ]
+    )
+    found = HeatPumpRuntime.cycling_problem(runtime, at(60))
+    assert found["starts_24h"] == 5
+    assert found["assessed_starts_24h"] == 3
+    assert set(found["triggers"]) == {
+        "starts_per_hour",
+        "critical_runs",
+        "starts_per_day",
+    }

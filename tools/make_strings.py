@@ -82,6 +82,11 @@ SENSORS = {
         "mdi:thermometer-chevron-up",
     ),
     "starts_today": ("Starts today", "Starts heute", "mdi:counter"),
+    "defrost_starts_today": (
+        "Defrost-related starts today",
+        "Abtaubedingte Starts heute",
+        "mdi:snowflake-melt",
+    ),
     "starts_yesterday": ("Starts yesterday", "Starts gestern", "mdi:counter"),
     "starts_per_year": ("Starts per year", "Starts pro Jahr", "mdi:counter"),
     "starts_total": ("Starts total", "Starts gesamt", "mdi:counter"),

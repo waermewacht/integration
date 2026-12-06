@@ -410,21 +410,30 @@ Alle mit Langzeitstatistik (`total_increasing`). Jeder Sensor entsteht nur, wenn
 
 Die meisten Takt-Sensoren brauchen „Kompressor läuft“. Abtauungen brauchen nur die Betriebsart. „Starts gesamt“ gibt es auch, wenn nur der Startzähler der Wärmepumpe zugeordnet ist.
 
-**Anzahl je Tag im Statistik-Diagramm:** „Starts heute“, „Kurzläufe heute“ und „Abtauungen heute“ beginnen um Mitternacht neu (Zustandsklasse `total`, Attribut `last_reset`). Im Statistik-Diagramm mit Zeitraum „Tag“ und Statistiktyp „Änderung“ zeigt jeder Balken die Anzahl dieses Tages, auch über die 10 Tage des Verlaufs hinaus. „Max“ ist dafür nicht geeignet: Home Assistant nimmt den Stand vom Beginn der Stunde mit, um Mitternacht also noch den Endstand vom Vortag.
+**Anzahl je Tag im Statistik-Diagramm:** „Starts heute“, „Abtaubedingte Starts heute“, „Kurzläufe heute“ und „Abtauungen heute“ beginnen um Mitternacht neu (Zustandsklasse `total`, Attribut `last_reset`). Im Statistik-Diagramm mit Zeitraum „Tag“ und Statistiktyp „Änderung“ zeigt jeder Balken die Anzahl dieses Tages, auch über die 10 Tage des Verlaufs hinaus. „Max“ ist dafür nicht geeignet: Home Assistant nimmt den Stand vom Beginn der Stunde mit, um Mitternacht also noch den Endstand vom Vortag.
 
 | Entität | Einheit | Bedeutung |
 | --- | --- | --- |
-| Starts heute, Starts gestern | – | beobachtete Kompressorstarts |
+| Starts heute, Starts gestern | – | alle beobachteten Kompressorstarts einschließlich Abtaustarts; „Starts heute“ zeigt zusätzlich `defrost_starts` und `assessed_starts` |
+| Abtaubedingte Starts heute | – | beobachtete Starts während Abtauen; Teilmenge von „Starts heute“, nicht zusätzlich addieren |
 | Starts pro Jahr | – | Starts der letzten 12 Monate, sonst hochgerechnet, mit dem Fraunhofer-Feldtest zum Vergleich (unten) |
 | Starts Saison | – | Starts seit Saisonbeginn aus dem Zähler der Wärmepumpe und seiner Langzeitstatistik. Reicht die Statistik nicht so weit zurück, zählt er ab ihrem ersten Wert. Attribute `since` und `per_day`. Zur Einordnung: 90 % der Luft/Wasser-Anlagen im Fraunhofer-Feldtest liegen unter 5.500 Starts im Jahr, etwa 15 am Tag. Braucht den Startzähler und die Außentemperatur (wird mit der täglichen Analyse bestimmt). |
 | Starts gesamt | – | Zähler der Wärmepumpe, wenn zugeordnet (Attribut `source: heat_pump`), sonst beobachtete Starts seit der Einrichtung (`since_setup`), mit einem in den Einstellungen eingetragenen Stand ab diesem weitergezählt (`since_setup_corrected`) |
 | Laufzeit heute | min | Kompressor-Laufzeit, in Schritten von 5 Minuten |
 | Laufzeit pro Start heute, 7 Tage, Monat | min | mittlere Dauer der Läufe, die im Zeitraum endeten |
-| Kurzläufe heute | – | Läufe unter der Kurzlauf-Grenze; Attribute `threshold_minutes`, `critical_runs`, `critical_threshold_minutes` |
+| Kurzläufe heute | – | bewertbare Läufe unter der Kurzlauf-Grenze, ohne Abtaustarts; Attribute `threshold_minutes`, `critical_runs`, `critical_threshold_minutes`, `assessed_runs`, `defrost_starts` |
 | Läuft durch unter | °C | Unter dieser Außentemperatur läuft der Kompressor im Heizbetrieb praktisch durch: die Obergrenze der wärmsten 2-K-Klasse (Stundenmittel draußen), in der er mindestens 90 % der Zeit heizt. Attribut `classes`: je Klasse Stunden, Laufzeitanteil Heizen in %, Starts je Tag und Minuten je Start; `expected_continuous_below`: wo es nach Heizlast und „Kleinste Heizleistung“ (Einstellung) beginnen sollte (Heizgrenze − kleinste Leistung ÷ Heizlast je Kelvin). Unbekannt mit `never_continuous`, wenn sie nirgends durchläuft, oder `too_few_hours` (eine Klasse zählt ab 24 Stunden). Wie die Heizlast aus der letzten vollständigen Saison, sonst der laufenden (`season`, `other_season`); die Klassen der anderen Saison mit genug Stunden stehen in `other_classes` und in den Diagrammen der Karte „Takte“ als zweite Linie. Bei einer modulierenden Wärmepumpe heißt Durchlaufen nur „taktet nicht“, nicht „volle Leistung“; dafür steht die **gemessene Heizleistung** dabei (siehe unten): je Klasse `min_kw`, `median_kw`, `max_kw` (10 %, Median, 95 % der Wärme je voller Heizstunde) und `demand_kw` (Bedarf), dazu `measured_min_kw`/`measured_min_class` (kleinste gemessene Leistung), `measured_max_kw`/`measured_max_class` mit `demand_at_max_class_kw` (größte gemessene Leistung in der kältesten Klasse), `expected_continuous_below_measured` und der Zeitraum (`power_first_day`, `power_last_day`). |
 | Kurzläufe ab | °C | Ab dieser Außentemperatur liegen die Läufe im Heizbetrieb im Mittel unter der Kurzlauf-Grenze (Einstellung, Vorgabe 10 min): die Untergrenze der kältesten Klasse, ab der das bis zur wärmsten Klasse mit Starts gilt. Unbekannt mit `no_short_runs`, wenn keine Klasse so kurz läuft (gut so). Dieselben Klassen wie „Läuft durch unter“. |
 | Kürzeste Pause heute | min | kürzeste Zeit zwischen Ende und nächstem Start |
 | Abtauungen heute | – | Nicht bei Sole/Wasser- und Wasser/Wasser-Wärmepumpen (Quelltemperatur eingetragen): Die tauen nicht ab. Anzahl; Attribute `minutes` (Dauer heute), `yesterday` (Anzahl gestern). Mit der täglichen Analyse (nur mit Außentemperatur) für die letzten 7 Tage Anzahl (`defrosts_7d`), warme Abtauungen (`warm_defrosts_7d`, Stundenmittel ab 10 °C), mittlere und längste Dauer (`mean_minutes_7d`, `longest_minutes_7d`), dazu `classes`: Abtauungen je Laufstunde je 2-K-Klasse gegen die Vorsaison (`factor` = laufende ÷ vorige) |
+
+**Abtaustarts und Taktbewertung:** Bei manchen Wärmepumpen stoppt der Verdichter während einer Abtauung mehrfach und startet erneut ([Issue #15](https://github.com/waermewacht/integration/issues/15)). Wärmewacht zählt jeden beobachteten Aus-/Ein-Wechsel als realen Start. Liegt der Start im gemeldeten Abtaubetrieb, erscheint er zusätzlich unter „Abtaubedingte Starts heute“ und bleibt aus der Kurzlauf-, Kritisch-, Stunden- und Tageswarnbewertung heraus. Es werden keine zwei Starts je Abtauung pauschal angenommen.
+
+Die Zuordnung gilt für den ganzen gestarteten Lauf: Ein Abtaustart bleibt ausgeschlossen, wenn der Lauf danach heizt. Ein regulärer Heizstart bleibt bewertbar, wenn der Lauf erst später abtaut. Gesamtlaufzeit und mittlere Laufzeit pro Start enthalten weiterhin alle dafür geeigneten Läufe; Energie und Arbeitszahlen werden durch diesen Filter nicht verändert.
+
+**Beispiel mit erfundenen Werten:** 7 beobachtete Starts, davon 6 während Abtauen, ergeben 7 unter „Starts heute“, 6 unter „Abtaubedingte Starts heute“ und 1 bewertbaren Start. Die beiden Startzähler dürfen nicht addiert werden. Ob der eine übrige Lauf als kurz oder kritisch zählt, hängt von seiner Dauer und der Messqualität ab.
+
+Ein unbekanntes Aktivitätssignal hält einen vorher gemeldeten Abtauzustand höchstens 5 Minuten. Alte gespeicherte Läufe ohne Startmerker werden anhand vorhandener Abtauintervalle zugeordnet. Weil diese Altintervalle keine früheren Signallücken enthalten, ist die rückwirkende Zuordnung eine Näherung; ohne passendes Intervall wird kein Abtaustart unterstellt.
 
 **Starts pro Jahr:** Der Sensor „Starts pro Jahr“ zählt, wenn es geht, und rechnet sonst hoch (Attribut `method`):
 
@@ -442,13 +451,13 @@ Fehlte der Kompressorstatus länger als 5 Minuten (Home Assistant oder Quelle au
 
 ### Auffälliges Takten
 
-Binärsensor (Problem), nur mit „Kompressor läuft“. Er ist an, wenn in den letzten 24 Stunden
+Binärsensor (Problem), nur mit „Kompressor läuft“. Abtaubedingte Starts und die zugehörigen Läufe bleiben bei allen drei Kriterien ausgeschlossen. Er ist an, wenn in den letzten 24 Stunden
 
 - innerhalb einer Stunde mehr Starts lagen als eingestellt (Vorgabe: mehr als 3) **oder**
 - mindestens 3 Läufe kürzer waren als der kritische Lauf (Vorgabe: 6 Minuten) **oder**
 - mehr Starts lagen als „Auffällig ab Starts pro Tag über“, wenn eingestellt (Vorgabe: aus).
 
-Attribute: `triggers` (was ausgelöst hat: `starts_per_hour`, `critical_runs`, `starts_per_day`), `max_starts_per_hour`, `starts_24h`, `critical_runs_24h`, `short_runs_24h`, `starts_per_hour_limit`, `starts_per_day_limit`. Die Hochrechnung „Starts pro Jahr“ zählt hier nicht.
+Attribute: `triggers` (was ausgelöst hat: `starts_per_hour`, `critical_runs`, `starts_per_day`), `max_starts_per_hour`, `starts_24h`, `defrost_starts_24h`, `assessed_starts_24h`, `critical_runs_24h`, `short_runs_24h`, `starts_per_hour_limit`, `starts_per_day_limit`. `starts_24h` enthält alle realen Starts; `defrost_starts_24h` ist deren abtaubedingte Teilmenge, `assessed_starts_24h` der für die Warnung bewertete Rest. Die Hochrechnung „Starts pro Jahr“ zählt hier nicht.
 
 ### Warmwasser-Ladungen
 

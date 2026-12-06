@@ -46,6 +46,9 @@ class Run:
     # Seconds per activity while running (a run may switch heating -> DHW).
     activity_seconds: dict[str, float] = field(default_factory=dict)
 
+    # None denotes old storage without a start classification.
+    defrost_start: bool | None = None
+
     def seconds(self, now: datetime) -> float:
         return ((self.end or now) - self.start).total_seconds()
 
@@ -56,6 +59,7 @@ class Run:
             "counted": self.counted,
             "uncertain": self.uncertain,
             "activity_seconds": dict(self.activity_seconds),
+            "defrost_start": self.defrost_start,
         }
 
     @classmethod
@@ -66,6 +70,7 @@ class Run:
             counted=data.get("counted", True),
             uncertain=data.get("uncertain", False),
             activity_seconds=dict(data.get("activity_seconds", {})),
+            defrost_start=data.get("defrost_start"),
         )
 
 
@@ -120,6 +125,7 @@ class RunTracker:
     compressor: bool | None = None  # last known state
     activity: Activity | None = None  # last known activity
     activity_since: datetime | None = None  # None while the activity is unknown
+    activity_unknown_since: datetime | None = None
     unknown_since: datetime | None = None  # compressor state unknown since
     last_on: datetime | None = None  # end of the latest run
     last_mode: Mode | None = None  # latest heating/DHW/cooling activity
@@ -166,7 +172,12 @@ class RunTracker:
             else:
                 # Seen for the first time while running: no observed start.
                 counted = self.compressor is False
-                self.open_run = Run(start=at, counted=counted, uncertain=long_gap)
+                self.open_run = Run(
+                    start=at,
+                    counted=counted,
+                    uncertain=long_gap,
+                    defrost_start=self._defrost_start(at),
+                )
                 if self.activity_since is not None:
                     self.activity_since = at
             self.compressor = True
@@ -182,15 +193,28 @@ class RunTracker:
         self.last_on = at
         return run
 
+    def _defrost_start(self, at: datetime) -> bool:
+        return self.activity is Activity.DEFROST and (
+            self.activity_unknown_since is None
+            or (at - self.activity_unknown_since).total_seconds() <= self.gap_tolerance
+        )
+
     def set_activity(self, activity: Activity | None, at: datetime) -> Defrost | None:
         """Process an activity; returns a defrost that ended."""
         self._accumulate(at)
         if activity is None:
             # Keep the last known activity: defrost -> unknown -> defrost is one.
             self.activity_since = None
+            if self.activity_unknown_since is None:
+                self.activity_unknown_since = at
             return None
+        self.activity_unknown_since = None
         previous = self.activity
         self.activity, self.activity_since = activity, at
+        # Equal-time source updates can arrive in either order. Only correct
+        # a start at this exact instant, never a run entering defrost later.
+        if self.open_run is not None and self.open_run.start == at:
+            self.open_run.defrost_start = activity is Activity.DEFROST
         if activity.mode is not None:
             self.last_mode = activity.mode
         if activity is Activity.DEFROST and previous is not Activity.DEFROST:
@@ -259,6 +283,7 @@ class RunTracker:
             "activity": self.activity.value if self.activity else None,
             "activity_since": _iso(self.activity_since),
             "unknown_since": _iso(self.unknown_since),
+            "activity_unknown_since": _iso(self.activity_unknown_since),
             "last_on": _iso(self.last_on),
             "last_mode": self.last_mode.value if self.last_mode else None,
             "open_run": self.open_run.as_dict() if self.open_run else None,
@@ -273,6 +298,9 @@ class RunTracker:
         self.activity = Activity(activity) if activity else None
         # The activity is unknown until the source reports again.
         self.activity_since = None
+        self.activity_unknown_since = (
+            _dt(data.get("activity_unknown_since")) or saved_at
+        )
         self.unknown_since = _dt(data.get("unknown_since")) or saved_at
         self.last_on = _dt(data.get("last_on"))
         last_mode = data.get("last_mode")
@@ -302,7 +330,7 @@ def replay(
     tracker = RunTracker()
     runs: list[Run] = []
     defrosts: list[Defrost] = []
-    for at, kind, value in sorted(events, key=lambda e: e[0]):
+    for at, kind, value in sorted(events, key=lambda e: (e[0], e[1] != ACTIVITY)):
         if kind == ACTIVITY:
             activity = value if isinstance(value, Activity) else None
             if (defrost := tracker.set_activity(activity, at)) is not None:

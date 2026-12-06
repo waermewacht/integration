@@ -154,6 +154,9 @@
       "starts_today": {
         "default": "mdi:counter"
       },
+      "defrost_starts_today": {
+        "default": "mdi:snowflake-melt"
+      },
       "starts_yesterday": {
         "default": "mdi:counter"
       },

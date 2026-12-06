@@ -1258,6 +1258,9 @@
       "starts_today": {
         "name": "Starts today"
       },
+      "defrost_starts_today": {
+        "name": "Defrost-related starts today"
+      },
       "starts_yesterday": {
         "name": "Starts yesterday"
       },

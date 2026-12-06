@@ -265,6 +265,17 @@ CYCLING = [
         reset_window="today",
         value=lambda r: r.cycles("today").starts,
         needs=HAS_COMPRESSOR,
+        attributes=lambda r: {
+            "defrost_starts": r.cycles("today").defrost_starts,
+            "assessed_starts": r.cycles("today").assessed_starts,
+        },
+    ),
+    HeatPumpSensorDescription(
+        key="defrost_starts_today",
+        state_class=SensorStateClass.TOTAL,
+        reset_window="today",
+        value=lambda r: r.cycles("today").defrost_starts,
+        needs=HAS_COMPRESSOR,
     ),
     HeatPumpSensorDescription(
         key="starts_yesterday",
@@ -332,6 +343,8 @@ CYCLING = [
         needs=HAS_COMPRESSOR,
         attributes=lambda r: {
             "threshold_minutes": r.short_seconds / 60,
+            "assessed_runs": r.cycles("today").assessed_runs,
+            "defrost_starts": r.cycles("today").defrost_starts,
             "critical_runs": r.cycles("today").critical_runs,
             "critical_threshold_minutes": r.critical_seconds / 60,
         },
