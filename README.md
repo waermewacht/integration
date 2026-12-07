@@ -416,7 +416,7 @@ Die meisten Takt-Sensoren brauchen „Kompressor läuft“. Abtauungen brauchen 
 
 | Entität | Einheit | Bedeutung |
 | --- | --- | --- |
-| Starts heute, Starts gestern | – | beobachtete Kompressorstarts |
+| Starts heute, Starts gestern | – | beobachtete Kompressorstarts; „Starts heute“ mit Betriebsart und ohne Sole-Quelle dazu mit Attribut `defrost_starts`: so viele davon hat das Abtauen ausgelöst (siehe „Abtauen ist kein Takten“ unten) |
 | Starts pro Jahr | – | Starts der letzten 12 Monate, sonst hochgerechnet, mit dem Fraunhofer-Feldtest zum Vergleich (unten) |
 | Starts Saison | – | Starts seit Saisonbeginn aus dem Zähler der Wärmepumpe und seiner Langzeitstatistik. Reicht die Statistik nicht so weit zurück, zählt er ab ihrem ersten Wert. Attribute `since` und `per_day`. Zur Einordnung: 90 % der Luft/Wasser-Anlagen im Fraunhofer-Feldtest liegen unter 5.500 Starts im Jahr, etwa 15 am Tag. Braucht den Startzähler und die Außentemperatur (wird mit der täglichen Analyse bestimmt). |
 | Starts gesamt | – | Zähler der Wärmepumpe, wenn zugeordnet (Attribut `source: heat_pump`), sonst beobachtete Starts seit der Einrichtung (`since_setup`), mit einem in den Einstellungen eingetragenen Stand ab diesem weitergezählt (`since_setup_corrected`) |
@@ -452,7 +452,7 @@ Binärsensor (Problem), nur mit „Kompressor läuft“. Er ist an, wenn in den 
 
 **Abtauen ist kein Takten.** Manche Wärmepumpen stoppen den Verdichter, wenn sie ins Abtauen wechseln, und noch einmal danach (etwa Daikin Altherma 3). Ein Lauf, der überwiegend abtaut, und ein Neustart bis 3 Minuten nach dem Abtauen bleiben Starts, zählen aber nicht als Kurzlauf, nicht für die kürzeste Pause und nicht für diesen Befund. Dafür braucht es die Betriebsart.
 
-Attribute: `triggers` (was ausgelöst hat: `starts_per_hour`, `critical_runs`, `starts_per_day`), `max_starts_per_hour`, `starts_24h`, `critical_runs_24h`, `short_runs_24h`, `starts_per_hour_limit`, `starts_per_day_limit`. Die Hochrechnung „Starts pro Jahr“ zählt hier nicht.
+Attribute: `triggers` (was ausgelöst hat: `starts_per_hour`, `critical_runs`, `starts_per_day`), `max_starts_per_hour`, `starts_24h`, `defrost_starts_24h` (davon durch Abtauen, zählen nicht für den Befund), `critical_runs_24h`, `short_runs_24h`, `starts_per_hour_limit`, `starts_per_day_limit`. Die Hochrechnung „Starts pro Jahr“ zählt hier nicht.
 
 ### Warmwasser-Ladungen
 

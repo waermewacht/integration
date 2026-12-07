@@ -503,6 +503,7 @@ def test_defrost_stops_are_no_cycling() -> None:
     )
     assert result.starts == 4
     assert result.cycling_starts == 2
+    assert result.defrost_starts == 2  # attribute of "Starts today"
     assert result.short_runs == 1  # only the one at 700
     assert result.critical_runs == 1
     assert result.shortest_pause_seconds == pytest.approx(100 * 60)

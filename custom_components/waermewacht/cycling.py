@@ -67,6 +67,12 @@ class CycleStats:
     defrost_seconds: float
 
     @property
+    def defrost_starts(self) -> int:
+        """Starts a defrost brought about (`defrost_bound`): still starts,
+        but left out of the finding (idea: waermewacht#18, kretzp)."""
+        return self.starts - self.cycling_starts
+
+    @property
     def seconds_per_run(self) -> float | None:
         """Average duration of the runs that ended in the window."""
         if not self.finished_runs:

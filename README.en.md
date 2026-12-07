@@ -416,7 +416,7 @@ Most cycling sensors need "Compressor running". Defrosts only need the activity.
 
 | Entity | Unit | Meaning |
 | --- | --- | --- |
-| Starts today, Starts yesterday | – | observed compressor starts |
+| Starts today, Starts yesterday | – | observed compressor starts; "Starts today" with the activity and without a brine source also has the attribute `defrost_starts`: how many of them the defrost brought about (see "Defrosting is no cycling" below) |
 | Starts per year | – | starts of the last 12 months, else projected, with the Fraunhofer field test for comparison (below) |
 | Starts season | – | Starts since the start of the season from the heat pump's counter and its long-term statistics. If the statistics do not reach back that far, it counts from their first value. Attributes `since` and `per_day`. For comparison: 90 % of the air/water heat pumps in the Fraunhofer field test stay below 5,500 starts a year, about 15 a day. Needs the start counter and the outdoor temperature (set with the daily analysis). |
 | Starts total | – | the heat pump's counter if mapped (attribute `source: heat_pump`), otherwise starts observed since the setup (`since_setup`), counted on from a total entered in the settings (`since_setup_corrected`) |
@@ -452,7 +452,7 @@ Binary sensor (problem), only with "Compressor running". It is on if within the 
 
 **Defrosting is no cycling.** Some heat pumps stop the compressor when they switch into a defrost and again after it (e.g. Daikin Altherma 3). A run that mostly defrosts and a restart up to 3 minutes after the defrost stay starts, but count neither as short runs, nor for the shortest pause, nor for this finding. That needs the activity.
 
-Attributes: `triggers` (what set it off: `starts_per_hour`, `critical_runs`, `starts_per_day`), `max_starts_per_hour`, `starts_24h`, `critical_runs_24h`, `short_runs_24h`, `starts_per_hour_limit`, `starts_per_day_limit`. The projection "starts per year" does not count here.
+Attributes: `triggers` (what set it off: `starts_per_hour`, `critical_runs`, `starts_per_day`), `max_starts_per_hour`, `starts_24h`, `defrost_starts_24h` (of these brought about by defrosting, they do not count for the finding), `critical_runs_24h`, `short_runs_24h`, `starts_per_hour_limit`, `starts_per_day_limit`. The projection "starts per year" does not count here.
 
 ### Hot water charges
 

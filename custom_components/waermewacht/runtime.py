@@ -3657,6 +3657,7 @@ class HeatPumpRuntime:
             "triggers": triggers,
             "max_starts_per_hour": per_hour,
             "starts_24h": stats.starts,
+            "defrost_starts_24h": stats.defrost_starts,
             "critical_runs_24h": stats.critical_runs,
             "short_runs_24h": stats.short_runs,
         }

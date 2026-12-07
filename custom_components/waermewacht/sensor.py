@@ -266,6 +266,13 @@ CYCLING = [
         reset_window="today",
         value=lambda r: r.cycles("today").starts,
         needs=HAS_COMPRESSOR,
+        # How many of them a defrost brought about (they stay starts, but
+        # not for "conspicuous cycling"); only where defrosts are known.
+        attributes=lambda r: (
+            {"defrost_starts": r.cycles("today").defrost_starts}
+            if r.has_activity and not _is_brine(r)
+            else {}
+        ),
     ),
     HeatPumpSensorDescription(
         key="starts_yesterday",
