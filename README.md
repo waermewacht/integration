@@ -44,7 +44,7 @@ Die Oberfläche gibt es auf Deutsch und Englisch; sie folgt der Sprache deines H
 - **Warmwasser je Ladung:** Arbeitszahl der letzten Ladung und der Ladungen der letzten 30 Tage, letzte thermische Desinfektion.
 - **Gesundheits-Check:** meldet gesunkene Effizienz bei gleichem Wetter und Vorlauf, eine gesunkene Warmwasser-Effizienz gegenüber dem Vorjahr, den Heizstab bei milder Witterung oder bei Warmwasserladungen, einen sinkenden Anlagendruck und Schutz- und Störmeldungen der Wärmepumpe, die immer wiederkommen. Reparaturhinweise, wenn ein Zähler stillsteht, eine Quelle ausfällt, die Außentemperatur hängt oder Durchfluss, Vor- und Rücklauf nicht stimmen. Ein Blueprint meldet Befunde in der Glocke und aufs Handy.
 - **Heizkurve prüfen** (optional, mit Raumthermostaten oder -thermometern und am besten den Ventilöffnungen): zeigt je Außentemperatur, ob alle Räume warm bleiben, obwohl selbst das am weitesten offene Ventil drosselt, oder ob alle Räume zu warm sind. Dann könnte die Heizkurve tiefer. Meldet ein Thermostat nur, ob es heizt, zählt sein Heizanteil; was das spart, zeigt „Heizkurve 2 K tiefer“ ([mehr](#heizkurve-höher-als-nötig)).
-- **Kosten und Gasvergleich** (optional, mit festem Preis oder Strompreis-Sensor für dynamische Tarife): Stromkosten, Wärmekosten je kWh und die Ersparnis gegenüber einem Gaskessel; mit Netzbezug-Zähler zählt Strom aus eigener PV oder Batterie zur Einspeisevergütung, mit seinem Anteil je Betriebsart.
+- **Kosten und Vergleich mit dem alten Kessel** (optional, mit festem Preis oder Strompreis-Sensor für dynamische Tarife): Stromkosten, Wärmekosten je kWh und die Ersparnis gegenüber dem alten Gas- oder Ölkessel, auch einem älteren Niedertemperatur- oder Konstanttemperaturkessel; mit Netzbezug-Zähler zählt Strom aus eigener PV oder Batterie zur Einspeisevergütung, mit seinem Anteil je Betriebsart.
 - **AZ-Kennlinie und Heizlast:** Arbeitszahl Heizen über der Außentemperatur und Heizlast aus der Energiesignatur. Als Sensoren und per Aktion für beliebige Zeiträume. Dazu Kennwerte wie Gradtage, Vorlauf bei 0 °C (die Heizkurve, in der Karte auch als Diagramm), Spreizung an kalten Tagen, Leistung je Heizlast und der **Gütegrad** (wie gut die Wärmepumpe arbeitet, unabhängig von Wetter und Heizkurve), dazu, was eine um 2 K tiefere Heizkurve oder 2 K kälteres Warmwasser im Jahr sparen würde.
 - **Gas- oder Ölheizung vor dem Umstieg:** Heizlast, Heizgrenze und Warmwasseranteil aus dem Gas- oder Ölverbrauch der letzten 365 Tage, als eigener Eintrag ([mehr](#gasheizung-vor-dem-umstieg)).
 - **Bericht für einen beliebigen Zeitraum** per Aktion, je Monat aufgeschlüsselt. Auch **vor der Einrichtung**, so weit die Langzeitstatistik deiner Zähler zurückreicht.
@@ -230,13 +230,15 @@ Mehrere Wärmepumpen: je einen Eintrag anlegen.
 | --- | --- | --- |
 | Strompreis | – | ct/kWh brutto. Mit Strompreis-Sensor (unter „Weitere Preise“) gilt er nur für die Stunden ohne dessen Preis. Ohne beide gibt es keine Kosten-Sensoren. |
 | Normaußentemperatur | – | °C nach DIN/TS 12831-1 für deine Postleitzahl (z. B. BWP-Klimakarte). Für die Heizlast bei Normaußentemperatur. |
-| ***Weitere Preise und Gasvergleich (optional)*** | | |
+| ***Weitere Preise und Vergleich mit dem alten Kessel (optional)*** | | |
 | Strompreis-Sensor | – | Für dynamische Tarife (Tibber, Nordpool, EPEX Spot …) oder ein Template mit dem Jahrestarif; in ct/kWh, €/kWh oder €/MWh, braucht `state_class: measurement`. Siehe [Kosten](#kosten-und-gasvergleich). |
 | Strom-Grundpreis | – | €/Jahr brutto, nur bei eigenem Wärmepumpenzähler (Wärmepumpentarif). Am Haushaltszähler leer lassen: Dessen Grundpreis fällt ohnehin an. |
 | Gas-Arbeitspreis | – | ct/kWh brutto auf den Brennwert (wie auf der Gasrechnung). Für die Ersparnis gegenüber einem Gaskessel. |
-| Gas-Grundpreis | – | €/Jahr brutto, anteilig je Tag. Ohne ihn vergleicht Wärmewacht nur die Arbeitspreise. |
+| Gas-Grundpreis | – | €/Jahr brutto, anteilig je Tag. Ohne ihn vergleicht Wärmewacht nur die Arbeitspreise. Gilt nur zum Gaspreis. |
+| Ölpreis | – | € je 100 l brutto, wie beim Händler. Statt des Gaspreises (beides zusammen lehnt das Formular ab): Dann vergleicht Wärmewacht mit einem Ölkessel, 1 Liter Heizöl EL = 10,66 kWh auf den Brennwert, ohne Grundpreis. |
+| Art des alten Kessels | Brennwertkessel | Gibt den Nutzungsgrad für den Vergleich: Brennwertkessel 0,87, Niedertemperaturkessel 0,79, Konstanttemperaturkessel 0,70. Siehe [Kosten](#kosten-und-gasvergleich). |
 | ***Preisänderung ab einem Datum (optional)*** | | |
-| Gültig ab, Strompreis, Strom-Grundpreis, Gas-Arbeitspreis, Gas-Grundpreis | – | Neue Preise ab Mitternacht dieses Tages, davor gelten die bisherigen. Die Preise oben sind dann die Preise ab Beginn. Leere Felder bleiben, wie sie sind. Kosten und Gasvergleich rechnen jede Stunde (Strom) bzw. jeden Tag (Gas) mit dem Preis, der damals galt, auch im Rückblick. Die Übersicht oben im Formular nennt alle Preisänderungen. |
+| Gültig ab, Strompreis, Strom-Grundpreis, Gas-Arbeitspreis, Gas-Grundpreis, Ölpreis | – | Neue Preise ab Mitternacht dieses Tages, davor gelten die bisherigen. Die Preise oben sind dann die Preise ab Beginn. Leere Felder bleiben, wie sie sind. Kosten und der Vergleich mit dem alten Kessel rechnen jede Stunde (Strom) bzw. jeden Tag (Gas, Öl) mit dem Preis, der damals galt, auch im Rückblick. Die Übersicht oben im Formular nennt alle Preisänderungen. |
 | Preisänderung entfernen | – | Danach gelten wieder die Preise davor. Eine Preisänderung korrigieren: im selben Speichern entfernen und mit demselben Datum neu eintragen. |
 | ***Eigene PV und Batterie in den Kosten (optional)*** | | Alle Zähler hier sind Energiezähler in kWh (auch Wh, MWh), keine Leistung: fortlaufend oder täglich zurückgesetzt, mit Langzeitstatistik (Zustandsklasse „Summenwert“ oder „Steigender Summenwert“, das prüft das Formular). Zwei PV-Anlagen (etwa Dach und Balkonkraftwerk) als *Helfer → Gruppe → Sensor-Gruppe* mit Typ „Summe“, Maßeinheit kWh und eingestellter Zustandsklasse zusammenfassen. Der Helfer „Kombinieren der Zustände mehrerer Sensoren“ taugt nicht: Er hat immer die Zustandsklasse „Messwert“, dann zählt jede Stunde als Netzstrom. |
 | Netzbezug-Zähler | – | Optional: Zähler am Netzanschluss, hinter dem die Wärmepumpe hängt. Damit kostet Strom aus eigener PV oder Batterie die Einspeisevergütung statt den Netzpreis, siehe [Kosten](#kosten-und-gasvergleich). Nicht für einen eigenen Wärmepumpenzähler. |
@@ -526,7 +528,7 @@ Mit einem Strompreis oder Strompreis-Sensor in den [Einstellungen](#einstellunge
 | Stromkosten Monat, Saison | € | aller Strom der Wärmepumpe (alle Betriebsarten, Stillstand, Heizstab) × Strompreis, plus anteiliger Strom-Grundpreis; in Schritten von 10 Cent | Strompreis und ein Stromzähler |
 | Stromkosten heute, gestern | € | wie oben, für den laufenden bzw. den vorigen Tag; standardmäßig deaktiviert. „Heute“ in Schritten von 10 Cent, „gestern“ auf den Cent genau, einmal am Tag. Der eigene Anteil (PV, Akku) zählt erst, wenn die Stunde in der Statistik steht | Strompreis und ein Stromzähler |
 | Wärmekosten je kWh Saison | €/kWh | Kosten für Heizen und Warmwasser (Strom mit Stillstand, anteiliger Strom-Grundpreis) je kWh Wärme; unter 0,5 kWh Wärme unbekannt | Strompreis, Heizen oder Warmwasser vollständig |
-| Ersparnis ggü. Gaskessel Saison | € | Gaskosten (Arbeitspreis plus anteiliger Gas-Grundpreis) für dieselbe Wärme minus die Kosten der Wärmepumpe für Heizen und Warmwasser (Strom mit Stillstand, anteiliger Strom-Grundpreis); in ganzen Euro | Strompreis, Gas-Arbeitspreis, Heizen oder Warmwasser vollständig |
+| Ersparnis ggü. altem Kessel Saison | € | Kosten des alten Kessels für dieselbe Wärme (Gas mit anteiligem Gas-Grundpreis, oder Öl) minus die Kosten der Wärmepumpe für Heizen und Warmwasser (Strom mit Stillstand, anteiliger Strom-Grundpreis); in ganzen Euro. Bis Version 0.23 hieß der Sensor „Ersparnis ggü. Gaskessel Saison“, die Entity-ID bleibt | Strompreis, Gas-Arbeitspreis oder Ölpreis, Heizen oder Warmwasser vollständig |
 
 - **Saison** heißt Heizperiode ab dem eingestellten Monat (Vorgabe: 1. Juli bis 30. Juni). Den Beginn nennt das Attribut `period_start`.
 - **Fester Preis:** gilt für jede Stunde, so wie er in den Einstellungen steht.
@@ -544,10 +546,10 @@ Mit einem Strompreis oder Strompreis-Sensor in den [Einstellungen](#einstellunge
 - **Preise erst ab einem Tag (`priced_from`):** Beginnen die Preise des Sensors erst im Lauf des Zeitraums (neu eingerichtet, oder bisher ohne `state_class`) und hat davor kein Tag einen Preis, rechnen Kosten, „Wärmekosten je kWh“ und der Gasvergleich ab dem ersten Tag, der ganz Preise hat. `priced_from` nennt diesen Tag, `hours_without_price` zählt die Stunden davor mit. Fehlen dagegen Preise mitten im Zeitraum, nachdem es schon welche gab, bleiben die Kosten unbekannt (`reason: no_price`).
 - **Preise mit Datum** (Abschnitt „Preisänderung ab einem Datum“): Strom bekommt jede Stunde den Preis dieser Stunde, Gas jeden Tag den Preis dieses Tages (nach der Wärme des Tages gewichtet), Grundpreise je Tag den Jahrespreis dieses Tages. Mit Preisänderungen rechnet Wärmewacht die Kosten deshalb immer stundenweise aus der Langzeitstatistik, wie mit Preissensor; ein Sensorpreis geht weiter vor, der Festpreis mit Datum füllt die Stunden ohne ihn.
 - **Grundpreise** werden je Tag verteilt (Jahrespreis ÷ 365 bzw. 366). Der Strom-Grundpreis zählt nur bei eigenem Wärmepumpenzähler und gehört zu Heizen und Warmwasser. Beide zählen erst ab der ersten Stunde, für die die Zähler Daten haben: Reicht die Langzeitstatistik nur ein paar Tage zurück, stünde sonst der Grundpreis der ganzen Saison gegen die Wärme dieser Tage. Die erste Stunde kommt aus der täglichen Auswertung (braucht die Außentemperatur); bis dahin, kurz nach dem Start, gilt der ganze Zeitraum.
-- **Gaskessel:** Er bräuchte für dieselbe Wärme (Heizen und Warmwasser, ohne Kühlen) Wärme ÷ 0,87 an Gas, bezogen auf den Brennwert. 0,87 ist der Nutzungsgrad, den Feldmessungen an Brennwertkesseln ergeben haben (Jagnow/Wolff, DBU 2004). Gas wird nach Brennwert abgerechnet, deshalb gilt der Wert auf den Brennwert.
+- **Alter Kessel:** Er bräuchte für dieselbe Wärme (Heizen und Warmwasser, ohne Kühlen) Wärme ÷ Nutzungsgrad an Gas oder Öl, bezogen auf den Brennwert. Vorgabe ist der Brennwertkessel mit 0,87, dem Nutzungsgrad, den Feldmessungen an Brennwertkesseln ergeben haben (Jagnow/Wolff, DBU 2004). Unter „Art des alten Kessels“: Niedertemperaturkessel (etwa 1987–1994) 0,79, Konstanttemperaturkessel (meist vor 1990) 0,70, aus den Aufwandszahlen nach DIN V 4701-10 (IWU 2005), wie bei der [Ölheizung](#ölheizung). Gas wird nach Brennwert abgerechnet, deshalb gilt der Wert auf den Brennwert; Öl rechnet Wärmewacht mit 10,66 kWh je Liter ebenfalls auf den Brennwert um. Wie schnell sich die Wärmepumpe bezahlt macht: Mehrkosten der Anschaffung ÷ Ersparnis einer ganzen Saison.
 - **Kein CO₂-Vergleich:** Er hinge zu stark an Annahmen (Durchschnitts- oder Stundenmix, Vorketten, PV-Eigenverbrauch, Batterie, Ökostrom).
 
-Attribute von „Ersparnis ggü. Gaskessel Saison“:
+Attribute von „Ersparnis ggü. altem Kessel Saison“:
 
 | Attribut | Bedeutung |
 | --- | --- |
@@ -555,10 +557,11 @@ Attribute von „Ersparnis ggü. Gaskessel Saison“:
 | `heat_kwh` | Wärme Heizen und Warmwasser in der Saison |
 | `heat_pump_cost_eur` | Kosten der Wärmepumpe für diese Wärme (Strom mit Stillstand, anteiliger Strom-Grundpreis) |
 | `electricity_base_cost_eur` | darin enthaltener anteiliger Strom-Grundpreis (0 ohne Einstellung) |
-| `gas_kwh` | Gas für dieselbe Wärme, auf den Brennwert |
-| `gas_cost_eur` | Gaskosten mit anteiligem Grundpreis |
+| `gas_kwh` | Gas bzw. Öl für dieselbe Wärme, in kWh auf den Brennwert |
+| `gas_cost_eur` | Kosten des alten Kessels, bei Gas mit anteiligem Grundpreis |
 | `gas_base_cost_eur` | darin enthaltener anteiliger Gas-Grundpreis (0 ohne Einstellung) |
-| `boiler_efficiency` | Kesselnutzungsgrad auf den Brennwert (0,87) |
+| `boiler_efficiency` | Kesselnutzungsgrad auf den Brennwert (nach der Art des alten Kessels, Vorgabe 0,87) |
+| `fuel` | `gas` oder `oil` |
 
 ### Kennlinie und Heizlast
 

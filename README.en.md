@@ -44,7 +44,7 @@ The user interface is available in German and English and follows the language o
 - **Hot water per charge:** performance factor of the last charge and of the charges of the last 30 days, last thermal disinfection.
 - **Health check:** reports a dropped efficiency at the same weather and flow temperature, a dropped hot water efficiency against last year, the backup heater on mild days or in hot water charges, a falling system pressure and protection and fault messages of the heat pump that keep coming back. Repair issues when a meter stands still, a source fails, the outdoor temperature is stuck or flow rate, flow and return do not add up. A blueprint sends findings to the notification bell and your phone.
 - **Check the heating curve** (optional, with room thermostats or thermometers and ideally the valve openings): shows per outdoor temperature whether all rooms stay warm while even the most open valve is throttling, or whether all rooms are too warm. Then the heating curve could be lower. If a thermostat reports only whether it heats, its heating share counts; "Heating curve 2 K lower" shows what that saves ([more](#heating-curve-higher-than-needed)).
-- **Costs and gas comparison** (optional, with a fixed price or a price sensor for dynamic tariffs): electricity cost, heat cost per kWh and the savings against a gas boiler; with a grid import meter, electricity from own PV or battery counts at the feed-in tariff, with its share per mode.
+- **Costs and comparison with the old boiler** (optional, with a fixed price or a price sensor for dynamic tariffs): electricity cost, heat cost per kWh and the savings against the old gas or oil boiler, also an older low or constant temperature boiler; with a grid import meter, electricity from own PV or battery counts at the feed-in tariff, with its share per mode.
 - **Performance curve and heat load:** heating performance factor over the outdoor temperature and heat load from the energy signature. As sensors and via actions for any period. Plus figures such as degree days, flow temperature at 0 °C (the heating curve, in the card also as a chart), spread on cold days, power per heat load and the **Carnot efficiency** (how well the heat pump works, independent of weather and heating curve), and what a heating curve 2 K lower or hot water 2 K colder would save per year.
 - **Gas or oil boiler before switching:** heat load, heating limit and hot water share from the gas or oil consumption of the last 365 days, as an entry of its own ([more](#gas-boiler-before-switching)).
 - **Report for any period** via an action, broken down by month. Also **before the setup**, as far back as the long-term statistics of your meters go.
@@ -230,13 +230,15 @@ Several heat pumps: add one entry each.
 | --- | --- | --- |
 | Electricity price | – | ct/kWh gross. With a price sensor (under “More prices”) it only counts for the hours without its price. Without both there are no cost sensors. |
 | Design outdoor temperature | – | °C per DIN/TS 12831-1 for your postcode (e.g. the BWP climate map). For the heat load at the design temperature. |
-| ***More prices and gas comparison (optional)*** | | |
+| ***More prices and comparison with the old boiler (optional)*** | | |
 | Electricity price sensor | – | For dynamic tariffs (Tibber, Nordpool, EPEX Spot …) or a template with the annual tariff; in ct/kWh, €/kWh or €/MWh, needs `state_class: measurement`. See [costs](#costs-and-gas-comparison). |
 | Electricity base price | – | €/year gross, only for a separate heat pump meter (heat pump tariff). On the household meter leave it empty: that base price is paid anyway. |
 | Gas working price | – | ct/kWh gross on the gross calorific value (as on the gas bill). For the savings against a gas boiler. |
-| Gas base price | – | €/year gross, spread per day. Without it only the working prices are compared. |
+| Gas base price | – | €/year gross, spread per day. Without it only the working prices are compared. Only with the gas price. |
+| Oil price | – | € per 100 l gross, as the dealer quotes it. Instead of the gas price (the form refuses both): Wärmewacht then compares with an oil boiler, 1 litre of heating oil EL = 10.66 kWh on the gross calorific value, without a base price. |
+| Kind of the old boiler | condensing boiler | Gives the efficiency for the comparison: condensing boiler 0.87, low temperature boiler 0.79, constant temperature boiler 0.70. See [costs](#costs-and-gas-comparison). |
 | ***Price change from a date (optional)*** | | |
-| Valid from, electricity price, electricity base price, gas price, gas base price | – | New prices from midnight of that day; before it the previous ones apply. The prices above are then the prices from the start. Empty fields stay as they are. Costs and the gas comparison use for every hour (electricity) or day (gas) the price valid at the time, in the look-back too. The summary on top of the form lists all price changes. |
+| Valid from, electricity price, electricity base price, gas price, gas base price, oil price | – | New prices from midnight of that day; before it the previous ones apply. The prices above are then the prices from the start. Empty fields stay as they are. Costs and the comparison with the old boiler use for every hour (electricity) or day (gas, oil) the price valid at the time, in the look-back too. The summary on top of the form lists all price changes. |
 | Remove a price change | – | Then the prices before apply again. To correct one: remove it and enter it again with the same date in the same save. |
 | ***Own PV and battery in the costs (optional)*** | | All meters here are energy meters in kWh (also Wh, MWh), not power: running on or reset every day, with long-term statistics (state class “Total” or “Total increasing”, the form checks it). Combine two PV systems (e.g. roof and balcony plant) as *Helpers → Group → Sensor group* with type “Sum”, unit kWh and the state class set. The helper “Combine the state of several sensors” does not work: it always has the state class “Measurement”, then every hour counts as grid electricity. |
 | Grid import meter | – | Optional: the meter of the grid connection the heat pump is behind. With it, electricity from own PV or battery costs the feed-in tariff instead of the grid price, see [costs](#costs-and-gas-comparison). Not for a separate heat pump tariff meter. |
@@ -526,7 +528,7 @@ With an electricity price or an electricity price sensor in the [settings](#sett
 | Electricity cost month, season | € | all electricity of the heat pump (all modes, standby, backup heater) × electricity price, plus the prorated electricity base price; in steps of 10 cents | electricity price and an electricity meter |
 | Electricity cost today, yesterday | € | as above, for the running or the previous day; disabled by default. "Today" in steps of 10 cents, "yesterday" to the cent, once a day. The own share (PV, battery) counts only once the hour is in the statistics | electricity price and an electricity meter |
 | Heat cost per kWh season | €/kWh | cost of heating and hot water (electricity with standby, prorated electricity base price) per kWh of heat; unknown below 0.5 kWh of heat | electricity price, heating or hot water complete |
-| Savings vs. gas boiler season | € | gas cost (working price plus prorated gas base price) for the same heat minus the heat pump's cost of heating and hot water (electricity with standby, prorated electricity base price); in whole euros | electricity price, gas working price, heating or hot water complete |
+| Savings vs. old boiler season | € | cost of the old boiler for the same heat (gas with the prorated gas base price, or oil) minus the heat pump's cost of heating and hot water (electricity with standby, prorated electricity base price); in whole euros. Up to version 0.23 the sensor was called "Savings vs. gas boiler season", the entity ID stays | electricity price, gas working price or oil price, heating or hot water complete |
 
 - **Season** means the heating period from the set month (default: 1 July to 30 June). The attribute `period_start` gives its start.
 - **Fixed price:** applies to every hour, as entered in the settings.
@@ -544,10 +546,10 @@ With an electricity price or an electricity price sensor in the [settings](#sett
 - **Prices only from a day on (`priced_from`):** If the sensor's prices begin only within the period (newly set up, or so far without `state_class`) and no day before had a price, costs, “heat cost per kWh” and the gas comparison count from the first fully priced day. `priced_from` names that day, `hours_without_price` includes the hours before it. If prices are missing in the middle of the period, after there were some, the cost stays unknown (`reason: no_price`).
 - **Dated prices** (section “Price change from a date”): electricity gets the price of each hour, gas the price of each day (weighted with that day's heat), base prices per day the annual price of that day. With price changes Wärmewacht therefore always prices hour by hour from the long-term statistics, as with a price sensor; a sensor price still comes first, the dated fixed price fills the hours without one.
 - **Base prices** are spread per day (annual price ÷ 365 or 366). The electricity base price only counts for a separate heat pump meter and belongs to heating and hot water. Both count only from the first hour for which the meters have data: if the long-term statistics reach back only a few days, the base price of the whole season would otherwise stand against the heat of those days. The first hour comes from the daily analysis (needs the outdoor temperature); until then, shortly after the start, the whole period counts.
-- **Gas boiler:** For the same heat (heating and hot water, no cooling) it would need heat ÷ 0.87 of gas on the gross calorific value. 0.87 is the efficiency that field measurements of condensing boilers found (Jagnow/Wolff, DBU 2004). Gas is billed on the gross calorific value, so the figure refers to it.
+- **Old boiler:** For the same heat (heating and hot water, no cooling) it would need heat ÷ efficiency of gas or oil on the gross calorific value. The default is the condensing boiler with 0.87, the efficiency that field measurements of condensing boilers found (Jagnow/Wolff, DBU 2004). Under "Kind of the old boiler": low temperature boiler (about 1987–1994) 0.79, constant temperature boiler (mostly before 1990) 0.70, from the expenditure factors of DIN V 4701-10 (IWU 2005), as for the [oil boiler](#oil-boiler). Gas is billed on the gross calorific value, so the figure refers to it; Wärmewacht converts oil at 10.66 kWh per litre to the gross calorific value as well. How fast the heat pump pays off: extra cost of the purchase ÷ savings of a whole season.
 - **No CO₂ comparison:** it would depend too much on assumptions (average or hourly mix, upstream chains, own PV use, battery, green tariffs).
 
-Attributes of "Savings vs. gas boiler season":
+Attributes of "Savings vs. old boiler season":
 
 | Attribute | Meaning |
 | --- | --- |
@@ -555,10 +557,11 @@ Attributes of "Savings vs. gas boiler season":
 | `heat_kwh` | heat of heating and hot water in the season |
 | `heat_pump_cost_eur` | the heat pump's cost of this heat (electricity with standby, prorated electricity base price) |
 | `electricity_base_cost_eur` | prorated electricity base price included in it (0 without the setting) |
-| `gas_kwh` | gas for the same heat, on the gross calorific value |
-| `gas_cost_eur` | gas cost with the prorated base price |
+| `gas_kwh` | gas or oil for the same heat, in kWh on the gross calorific value |
+| `gas_cost_eur` | cost of the old boiler, for gas with the prorated base price |
 | `gas_base_cost_eur` | prorated gas base price included in it (0 without the setting) |
-| `boiler_efficiency` | boiler efficiency on the gross calorific value (0.87) |
+| `boiler_efficiency` | boiler efficiency on the gross calorific value (by the kind of the old boiler, default 0.87) |
+| `fuel` | `gas` or `oil` |
 
 ### Performance curve and heat load
 

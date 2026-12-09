@@ -488,6 +488,7 @@
       "change_from_required": "Preisänderung: Bitte „Gültig ab“ angeben.",
       "change_empty": "Preisänderung: Mindestens einen neuen Preis eintragen.",
       "change_exists": "Preisänderung: Für dieses Datum gibt es schon eine. Erst entfernen, dann neu eintragen.",
+      "gas_and_oil": "Verglichen wird mit einem alten Kessel: entweder einen Gas- oder einen Ölpreis eintragen, auch bei den Preisänderungen.",
       "boiler_efficiency_missing": "Für „Eigener Wert“ den Nutzungsgrad eintragen."
     },
     "step": {
@@ -505,20 +506,24 @@
         },
         "sections": {
           "costs": {
-            "name": "Weitere Preise und Gasvergleich (optional)",
+            "name": "Weitere Preise und Vergleich mit dem alten Kessel (optional)",
             "data": {
               "electricity_price_entity": "Strompreis-Sensor",
               "electricity_base_price": "Strom-Grundpreis",
               "gas_price": "Gas-Arbeitspreis",
-              "gas_base_price": "Gas-Grundpreis"
+              "gas_base_price": "Gas-Grundpreis",
+              "oil_price": "Ölpreis",
+              "comparison_boiler": "Art des alten Kessels"
             },
             "data_description": {
               "electricity_price_entity": "Für dynamische Tarife (Tibber, Nordpool, EPEX Spot …) oder ein Template: Jede Stunde wird mit dem Mittel des Sensors in dieser Stunde aus der Langzeitstatistik bewertet (braucht die Zustandsklasse measurement), auch der Rückblick vor der Einrichtung. Einheit ct/kWh, €/kWh oder €/MWh.",
               "electricity_base_price": "Nur bei eigenem Wärmepumpenzähler (Wärmepumpentarif), brutto je Jahr. Am Haushaltszähler leer lassen: Dessen Grundpreis fällt ohnehin an.",
-              "gas_price": "Brutto je kWh Brennwert (wie auf der Gasrechnung). Kesselwirkungsgrad 0,87.",
-              "gas_base_price": "Brutto je Jahr; wird auf die Tage eines Zeitraums verteilt."
+              "gas_price": "Brutto je kWh Brennwert (wie auf der Gasrechnung). Bei einer alten Ölheizung stattdessen den Ölpreis eintragen.",
+              "gas_base_price": "Brutto je Jahr; wird auf die Tage eines Zeitraums verteilt. Nur zum Gaspreis.",
+              "oil_price": "Statt des Gaspreises: vergleicht mit einem Ölkessel. Brutto je 100 Liter, wie beim Händler; ein Liter Heizöl EL zählt 10,66 kWh auf den Brennwert.",
+              "comparison_boiler": "Leer: Brennwertkessel. Ein älterer Kessel braucht für dieselbe Wärme mehr Brennstoff: Niedertemperaturkessel (etwa 1987–1994) 0,79, Konstanttemperaturkessel (meist vor 1990) 0,70 auf den Brennwert (DIN V 4701-10, IWU 2005)."
             },
-            "description": "Jedes Feld darf leer bleiben. Ohne Strompreis (fest oben oder als Sensor) gibt es keine Kosten, ohne Gaspreis kein Gasvergleich, ohne Grundpreis nur die Arbeitspreise."
+            "description": "Jedes Feld darf leer bleiben. Ohne Strompreis (fest oben oder als Sensor) gibt es keine Kosten, ohne Gas- oder Ölpreis keinen Vergleich mit dem alten Kessel, ohne Grundpreis nur die Arbeitspreise."
           },
           "pv": {
             "name": "Eigene PV und Batterie in den Kosten (optional)",
@@ -547,6 +552,7 @@
               "change_electricity_base_price": "Strom-Grundpreis",
               "change_gas_price": "Gas-Arbeitspreis",
               "change_gas_base_price": "Gas-Grundpreis",
+              "change_oil_price": "Ölpreis",
               "remove_change": "Preisänderung entfernen"
             },
             "data_description": {
@@ -554,9 +560,10 @@
               "change_electricity_base_price": "€ je Jahr brutto, nur bei eigenem Wärmepumpenzähler.",
               "change_gas_price": "ct/kWh brutto, Brennwert.",
               "change_gas_base_price": "€ je Jahr brutto.",
+              "change_oil_price": "€ je 100 l brutto.",
               "remove_change": "Danach gelten wieder die Preise davor."
             },
-            "description": "Neue Preise ab Mitternacht dieses Tages; davor gelten die bisherigen. Die Preise oben gelten ab Beginn. Leer gelassene Felder bleiben, wie sie sind. Kosten und Gasvergleich rechnen dann jede Stunde bzw. jeden Tag mit dem Preis, der damals galt."
+            "description": "Neue Preise ab Mitternacht dieses Tages; davor gelten die bisherigen. Die Preise oben gelten ab Beginn. Leer gelassene Felder bleiben, wie sie sind. Kosten und der Vergleich mit dem alten Kessel rechnen dann jede Stunde bzw. jeden Tag mit dem Preis, der damals galt."
           },
           "heat_load": {
             "name": "Heizleistung laut Datenblatt (optional)",
@@ -666,20 +673,24 @@
         },
         "sections": {
           "costs": {
-            "name": "Weitere Preise und Gasvergleich (optional)",
+            "name": "Weitere Preise und Vergleich mit dem alten Kessel (optional)",
             "data": {
               "electricity_price_entity": "Strompreis-Sensor",
               "electricity_base_price": "Strom-Grundpreis",
               "gas_price": "Gas-Arbeitspreis",
-              "gas_base_price": "Gas-Grundpreis"
+              "gas_base_price": "Gas-Grundpreis",
+              "oil_price": "Ölpreis",
+              "comparison_boiler": "Art des alten Kessels"
             },
             "data_description": {
               "electricity_price_entity": "Für dynamische Tarife (Tibber, Nordpool, EPEX Spot …) oder ein Template: Jede Stunde wird mit dem Mittel des Sensors in dieser Stunde aus der Langzeitstatistik bewertet (braucht die Zustandsklasse measurement), auch der Rückblick vor der Einrichtung. Einheit ct/kWh, €/kWh oder €/MWh.",
               "electricity_base_price": "Nur bei eigenem Wärmepumpenzähler (Wärmepumpentarif), brutto je Jahr. Am Haushaltszähler leer lassen: Dessen Grundpreis fällt ohnehin an.",
-              "gas_price": "Brutto je kWh Brennwert (wie auf der Gasrechnung). Kesselwirkungsgrad 0,87.",
-              "gas_base_price": "Brutto je Jahr; wird auf die Tage eines Zeitraums verteilt."
+              "gas_price": "Brutto je kWh Brennwert (wie auf der Gasrechnung). Bei einer alten Ölheizung stattdessen den Ölpreis eintragen.",
+              "gas_base_price": "Brutto je Jahr; wird auf die Tage eines Zeitraums verteilt. Nur zum Gaspreis.",
+              "oil_price": "Statt des Gaspreises: vergleicht mit einem Ölkessel. Brutto je 100 Liter, wie beim Händler; ein Liter Heizöl EL zählt 10,66 kWh auf den Brennwert.",
+              "comparison_boiler": "Leer: Brennwertkessel. Ein älterer Kessel braucht für dieselbe Wärme mehr Brennstoff: Niedertemperaturkessel (etwa 1987–1994) 0,79, Konstanttemperaturkessel (meist vor 1990) 0,70 auf den Brennwert (DIN V 4701-10, IWU 2005)."
             },
-            "description": "Jedes Feld darf leer bleiben. Ohne Strompreis (fest oben oder als Sensor) gibt es keine Kosten, ohne Gaspreis kein Gasvergleich, ohne Grundpreis nur die Arbeitspreise."
+            "description": "Jedes Feld darf leer bleiben. Ohne Strompreis (fest oben oder als Sensor) gibt es keine Kosten, ohne Gas- oder Ölpreis keinen Vergleich mit dem alten Kessel, ohne Grundpreis nur die Arbeitspreise."
           },
           "pv": {
             "name": "Eigene PV und Batterie in den Kosten (optional)",
@@ -708,6 +719,7 @@
               "change_electricity_base_price": "Strom-Grundpreis",
               "change_gas_price": "Gas-Arbeitspreis",
               "change_gas_base_price": "Gas-Grundpreis",
+              "change_oil_price": "Ölpreis",
               "remove_change": "Preisänderung entfernen"
             },
             "data_description": {
@@ -715,9 +727,10 @@
               "change_electricity_base_price": "€ je Jahr brutto, nur bei eigenem Wärmepumpenzähler.",
               "change_gas_price": "ct/kWh brutto, Brennwert.",
               "change_gas_base_price": "€ je Jahr brutto.",
+              "change_oil_price": "€ je 100 l brutto.",
               "remove_change": "Danach gelten wieder die Preise davor."
             },
-            "description": "Neue Preise ab Mitternacht dieses Tages; davor gelten die bisherigen. Die Preise oben gelten ab Beginn. Leer gelassene Felder bleiben, wie sie sind. Kosten und Gasvergleich rechnen dann jede Stunde bzw. jeden Tag mit dem Preis, der damals galt."
+            "description": "Neue Preise ab Mitternacht dieses Tages; davor gelten die bisherigen. Die Preise oben gelten ab Beginn. Leer gelassene Felder bleiben, wie sie sind. Kosten und der Vergleich mit dem alten Kessel rechnen dann jede Stunde bzw. jeden Tag mit dem Preis, der damals galt."
           },
           "heat_load": {
             "name": "Heizleistung laut Datenblatt (optional)",
@@ -799,20 +812,24 @@
         },
         "sections": {
           "costs": {
-            "name": "Weitere Preise und Gasvergleich (optional)",
+            "name": "Weitere Preise und Vergleich mit dem alten Kessel (optional)",
             "data": {
               "electricity_price_entity": "Strompreis-Sensor",
               "electricity_base_price": "Strom-Grundpreis",
               "gas_price": "Gas-Arbeitspreis",
-              "gas_base_price": "Gas-Grundpreis"
+              "gas_base_price": "Gas-Grundpreis",
+              "oil_price": "Ölpreis",
+              "comparison_boiler": "Art des alten Kessels"
             },
             "data_description": {
               "electricity_price_entity": "Für dynamische Tarife (Tibber, Nordpool, EPEX Spot …) oder ein Template: Jede Stunde wird mit dem Mittel des Sensors in dieser Stunde aus der Langzeitstatistik bewertet (braucht die Zustandsklasse measurement), auch der Rückblick vor der Einrichtung. Einheit ct/kWh, €/kWh oder €/MWh.",
               "electricity_base_price": "Nur bei eigenem Wärmepumpenzähler (Wärmepumpentarif), brutto je Jahr. Am Haushaltszähler leer lassen: Dessen Grundpreis fällt ohnehin an.",
-              "gas_price": "Brutto je kWh Brennwert (wie auf der Gasrechnung). Kesselwirkungsgrad 0,87.",
-              "gas_base_price": "Brutto je Jahr; wird auf die Tage eines Zeitraums verteilt."
+              "gas_price": "Brutto je kWh Brennwert (wie auf der Gasrechnung). Bei einer alten Ölheizung stattdessen den Ölpreis eintragen.",
+              "gas_base_price": "Brutto je Jahr; wird auf die Tage eines Zeitraums verteilt. Nur zum Gaspreis.",
+              "oil_price": "Statt des Gaspreises: vergleicht mit einem Ölkessel. Brutto je 100 Liter, wie beim Händler; ein Liter Heizöl EL zählt 10,66 kWh auf den Brennwert.",
+              "comparison_boiler": "Leer: Brennwertkessel. Ein älterer Kessel braucht für dieselbe Wärme mehr Brennstoff: Niedertemperaturkessel (etwa 1987–1994) 0,79, Konstanttemperaturkessel (meist vor 1990) 0,70 auf den Brennwert (DIN V 4701-10, IWU 2005)."
             },
-            "description": "Jedes Feld darf leer bleiben. Ohne Strompreis (fest oben oder als Sensor) gibt es keine Kosten, ohne Gaspreis kein Gasvergleich, ohne Grundpreis nur die Arbeitspreise."
+            "description": "Jedes Feld darf leer bleiben. Ohne Strompreis (fest oben oder als Sensor) gibt es keine Kosten, ohne Gas- oder Ölpreis keinen Vergleich mit dem alten Kessel, ohne Grundpreis nur die Arbeitspreise."
           },
           "pv": {
             "name": "Eigene PV und Batterie in den Kosten (optional)",
@@ -841,6 +858,7 @@
               "change_electricity_base_price": "Strom-Grundpreis",
               "change_gas_price": "Gas-Arbeitspreis",
               "change_gas_base_price": "Gas-Grundpreis",
+              "change_oil_price": "Ölpreis",
               "remove_change": "Preisänderung entfernen"
             },
             "data_description": {
@@ -848,9 +866,10 @@
               "change_electricity_base_price": "€ je Jahr brutto, nur bei eigenem Wärmepumpenzähler.",
               "change_gas_price": "ct/kWh brutto, Brennwert.",
               "change_gas_base_price": "€ je Jahr brutto.",
+              "change_oil_price": "€ je 100 l brutto.",
               "remove_change": "Danach gelten wieder die Preise davor."
             },
-            "description": "Neue Preise ab Mitternacht dieses Tages; davor gelten die bisherigen. Die Preise oben gelten ab Beginn. Leer gelassene Felder bleiben, wie sie sind. Kosten und Gasvergleich rechnen dann jede Stunde bzw. jeden Tag mit dem Preis, der damals galt."
+            "description": "Neue Preise ab Mitternacht dieses Tages; davor gelten die bisherigen. Die Preise oben gelten ab Beginn. Leer gelassene Felder bleiben, wie sie sind. Kosten und der Vergleich mit dem alten Kessel rechnen dann jede Stunde bzw. jeden Tag mit dem Preis, der damals galt."
           },
           "heat_load": {
             "name": "Heizleistung laut Datenblatt (optional)",
@@ -932,20 +951,24 @@
         },
         "sections": {
           "costs": {
-            "name": "Weitere Preise und Gasvergleich (optional)",
+            "name": "Weitere Preise und Vergleich mit dem alten Kessel (optional)",
             "data": {
               "electricity_price_entity": "Strompreis-Sensor",
               "electricity_base_price": "Strom-Grundpreis",
               "gas_price": "Gas-Arbeitspreis",
-              "gas_base_price": "Gas-Grundpreis"
+              "gas_base_price": "Gas-Grundpreis",
+              "oil_price": "Ölpreis",
+              "comparison_boiler": "Art des alten Kessels"
             },
             "data_description": {
               "electricity_price_entity": "Für dynamische Tarife (Tibber, Nordpool, EPEX Spot …) oder ein Template: Jede Stunde wird mit dem Mittel des Sensors in dieser Stunde aus der Langzeitstatistik bewertet (braucht die Zustandsklasse measurement), auch der Rückblick vor der Einrichtung. Einheit ct/kWh, €/kWh oder €/MWh.",
               "electricity_base_price": "Nur bei eigenem Wärmepumpenzähler (Wärmepumpentarif), brutto je Jahr. Am Haushaltszähler leer lassen: Dessen Grundpreis fällt ohnehin an.",
-              "gas_price": "Brutto je kWh Brennwert (wie auf der Gasrechnung). Kesselwirkungsgrad 0,87.",
-              "gas_base_price": "Brutto je Jahr; wird auf die Tage eines Zeitraums verteilt."
+              "gas_price": "Brutto je kWh Brennwert (wie auf der Gasrechnung). Bei einer alten Ölheizung stattdessen den Ölpreis eintragen.",
+              "gas_base_price": "Brutto je Jahr; wird auf die Tage eines Zeitraums verteilt. Nur zum Gaspreis.",
+              "oil_price": "Statt des Gaspreises: vergleicht mit einem Ölkessel. Brutto je 100 Liter, wie beim Händler; ein Liter Heizöl EL zählt 10,66 kWh auf den Brennwert.",
+              "comparison_boiler": "Leer: Brennwertkessel. Ein älterer Kessel braucht für dieselbe Wärme mehr Brennstoff: Niedertemperaturkessel (etwa 1987–1994) 0,79, Konstanttemperaturkessel (meist vor 1990) 0,70 auf den Brennwert (DIN V 4701-10, IWU 2005)."
             },
-            "description": "Jedes Feld darf leer bleiben. Ohne Strompreis (fest oben oder als Sensor) gibt es keine Kosten, ohne Gaspreis kein Gasvergleich, ohne Grundpreis nur die Arbeitspreise."
+            "description": "Jedes Feld darf leer bleiben. Ohne Strompreis (fest oben oder als Sensor) gibt es keine Kosten, ohne Gas- oder Ölpreis keinen Vergleich mit dem alten Kessel, ohne Grundpreis nur die Arbeitspreise."
           },
           "pv": {
             "name": "Eigene PV und Batterie in den Kosten (optional)",
@@ -974,6 +997,7 @@
               "change_electricity_base_price": "Strom-Grundpreis",
               "change_gas_price": "Gas-Arbeitspreis",
               "change_gas_base_price": "Gas-Grundpreis",
+              "change_oil_price": "Ölpreis",
               "remove_change": "Preisänderung entfernen"
             },
             "data_description": {
@@ -981,9 +1005,10 @@
               "change_electricity_base_price": "€ je Jahr brutto, nur bei eigenem Wärmepumpenzähler.",
               "change_gas_price": "ct/kWh brutto, Brennwert.",
               "change_gas_base_price": "€ je Jahr brutto.",
+              "change_oil_price": "€ je 100 l brutto.",
               "remove_change": "Danach gelten wieder die Preise davor."
             },
-            "description": "Neue Preise ab Mitternacht dieses Tages; davor gelten die bisherigen. Die Preise oben gelten ab Beginn. Leer gelassene Felder bleiben, wie sie sind. Kosten und Gasvergleich rechnen dann jede Stunde bzw. jeden Tag mit dem Preis, der damals galt."
+            "description": "Neue Preise ab Mitternacht dieses Tages; davor gelten die bisherigen. Die Preise oben gelten ab Beginn. Leer gelassene Felder bleiben, wie sie sind. Kosten und der Vergleich mit dem alten Kessel rechnen dann jede Stunde bzw. jeden Tag mit dem Preis, der damals galt."
           },
           "heat_load": {
             "name": "Heizleistung laut Datenblatt (optional)",
@@ -1099,6 +1124,13 @@
         "10": "Oktober",
         "11": "November",
         "12": "Dezember"
+      }
+    },
+    "comparison_boiler": {
+      "options": {
+        "condensing": "Brennwertkessel (0,87)",
+        "low_temperature": "Niedertemperaturkessel (0,79)",
+        "constant_temperature": "Konstanttemperaturkessel (0,70)"
       }
     },
     "manual_unit": {
@@ -1251,7 +1283,7 @@
         "name": "Wärmekosten je kWh Saison"
       },
       "gas_savings_season": {
-        "name": "Ersparnis ggü. Gaskessel Saison"
+        "name": "Ersparnis ggü. altem Kessel Saison"
       },
       "performance_curve_heating": {
         "name": "AZ-Kennlinie Heizen"

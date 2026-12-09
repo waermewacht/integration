@@ -52,6 +52,7 @@ from .const import (
     CONF_BOILER_EFFICIENCY,
     CONF_BOILER_TYPE,
     CONF_CALORIFIC_VALUE,
+    CONF_COMPARISON_BOILER,
     CONF_CRITICAL_RUN,
     CONF_DESIGN_TEMP,
     CONF_DISINFECTION_TEMP,
@@ -135,7 +136,7 @@ from .model import (
     has_elec,
     has_heat,
 )
-from .oil import BOILER_TYPES, CUSTOM, KWH_PER_LITRE_HS
+from .oil import BOILER_TYPES, COMPARISON_BOILER_TYPES, CUSTOM, KWH_PER_LITRE_HS
 from .oil import efficiency as boiler_type_efficiency
 from .prices import ACCEPTED_UNITS, price_factor
 from .profiles import (
@@ -1137,6 +1138,8 @@ OPTIONAL_SECTIONS: dict[str, tuple[str, ...]] = {
         CONF_ELECTRICITY_BASE_PRICE,
         CONF_GAS_PRICE,
         CONF_GAS_BASE_PRICE,
+        CONF_OIL_PRICE,
+        CONF_COMPARISON_BOILER,
     ),
     "pv": (
         CONF_GRID_IMPORT_ENTITY,
@@ -1183,6 +1186,7 @@ OPTION_DEFAULTS: dict[str, Any] = {
 # The section that holds the fields an error is about: shown open.
 ERROR_SECTIONS = {
     "price_unit": "costs",
+    "gas_and_oil": "costs",
     "battery_both": "pv",
     "meter_unit": "pv",
     "meter_no_statistics": "pv",
@@ -1204,6 +1208,7 @@ CHANGE_FIELDS: dict[str, str] = {
     "change_electricity_base_price": CONF_ELECTRICITY_BASE_PRICE,
     "change_gas_price": CONF_GAS_PRICE,
     "change_gas_base_price": CONF_GAS_BASE_PRICE,
+    "change_oil_price": CONF_OIL_PRICE,
 }
 
 
@@ -1232,6 +1237,16 @@ def apply_price_change(
         return changes, "change_exists"
     result.append({CHANGE_FROM_KEY: str(day), **values})
     return sorted(result, key=lambda c: str(c[CHANGE_FROM_KEY])), None
+
+
+def gas_and_oil(options: dict[str, Any]) -> bool:
+    """Whether both a gas and an oil price are set, from the start or by a
+    price change (the comparison is with one boiler)."""
+    states = [options, *(options.get(CONF_PRICE_CHANGES) or [])]
+    return all(
+        any(state.get(field) is not None for state in states)
+        for field in (CONF_GAS_PRICE, CONF_OIL_PRICE)
+    )
 
 
 # Meters of the house for the split into grid and own electricity.
@@ -1326,7 +1341,10 @@ class WaermewachtOptionsFlow(OptionsFlow):
                 errors["base"] = change_error
             price_entity = data.get(CONF_ELECTRICITY_PRICE_ENTITY)
             unit = _unit_of(self.hass, price_entity) if price_entity else None
-            if price_entity and price_factor(unit) is None:
+            if gas_and_oil(data):
+                # One old boiler: the comparison is with gas or with oil.
+                errors["base"] = "gas_and_oil"
+            elif price_entity and price_factor(unit) is None:
                 # Prices in other units (currencies, per MWh of gas…) are not
                 # guessed.
                 errors["base"] = "price_unit"
@@ -1446,6 +1464,14 @@ class WaermewachtOptionsFlow(OptionsFlow):
             CONF_ELECTRICITY_BASE_PRICE: number(0, 2000, 0.01, "€/a"),
             CONF_GAS_PRICE: number(0, 100, 0.01, "ct/kWh"),
             CONF_GAS_BASE_PRICE: number(0, 2000, 0.01, "€/a"),
+            CONF_OIL_PRICE: number(0, 500, 0.01, "€/100 l"),
+            CONF_COMPARISON_BOILER: selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=list(COMPARISON_BOILER_TYPES),
+                    translation_key=CONF_COMPARISON_BOILER,
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
+            ),
             **dict.fromkeys(
                 HOUSE_METERS,
                 selector.EntitySelector(

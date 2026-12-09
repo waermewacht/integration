@@ -594,6 +594,7 @@ def _comparison(runtime: HeatPumpRuntime, period: Period) -> CostComparison | No
             gas_price=runtime.gas_price,
             gas_base_price_per_year=runtime.gas_base_prices,
             electricity_base_price_per_year=runtime.electricity_base_prices,
+            boiler_efficiency=runtime.comparison_efficiency,
             data_from=runtime.data_from,
         )
     priced = runtime.prices.period(start, totals, now, end)
@@ -614,6 +615,7 @@ def _comparison(runtime: HeatPumpRuntime, period: Period) -> CostComparison | No
         gas_price=runtime.prices.gas_price(start, totals, runtime.gas_prices, now, end),
         gas_base_price_per_year=runtime.gas_base_prices,
         electricity_base_price_per_year=runtime.electricity_base_prices,
+        boiler_efficiency=runtime.comparison_efficiency,
         data_from=data_from,
     )
 
@@ -750,6 +752,8 @@ def _savings_attributes(runtime: HeatPumpRuntime) -> dict[str, Any]:
         "gas_cost_eur": _money(result.gas_cost_eur),
         "gas_base_cost_eur": _money(result.gas_base_cost_eur),
         "boiler_efficiency": result.boiler_efficiency,
+        # gas_kwh and gas_cost_eur are the oil's with an oil price.
+        "fuel": "oil" if runtime.comparison_oil else "gas",
     }
 
 

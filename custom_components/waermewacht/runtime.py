@@ -93,6 +93,7 @@ from .const import (
     CONF_BATTERY_CHARGED_ENTITY,
     CONF_BATTERY_DISCHARGED_ENTITY,
     CONF_BOILER_EFFICIENCY,
+    CONF_COMPARISON_BOILER,
     CONF_CRITICAL_RUN,
     CONF_DESIGN_TEMP,
     CONF_DISINFECTION_TEMP,
@@ -109,6 +110,7 @@ from .const import (
     CONF_HISTORY,
     CONF_MIN_ELECTRICITY,
     CONF_MIN_POWER,
+    CONF_OIL_PRICE,
     CONF_PRICE_CHANGES,
     CONF_PV_ENTITY,
     CONF_RATED_POWER,
@@ -152,7 +154,7 @@ from .cycling import (
     starts_per_year,
     starts_projection,
 )
-from .dated import Dated, Price, analysis_start, dated, value_at
+from .dated import Dated, Price, analysis_start, dated, is_set, value_at
 from .day_counters import async_wrong_counters, wrong_kind
 from .degree_days import DegreeDays, daily_degree_days, degree_days, year_before
 from .duty import (
@@ -232,6 +234,7 @@ from .model import (
     heat_signal,
     total_heat_modes,
 )
+from .oil import OIL_PRICE_SCALE, comparison_efficiency
 from .periods import Period, PeriodMarks, local_midnight, period_start
 from .plausible import plausible_hours
 from .power import (
@@ -440,8 +443,19 @@ class HeatPumpRuntime:
 
         self.electricity_prices: Price = dated_option(CONF_ELECTRICITY_PRICE, 0.01)
         self.electricity_base_prices: Price = dated_option(CONF_ELECTRICITY_BASE_PRICE)
-        self.gas_prices: Price = dated_option(CONF_GAS_PRICE, 0.01)
-        self.gas_base_prices: Price = dated_option(CONF_GAS_BASE_PRICE)
+        # The comparison with the old boiler: gas, or oil when only an oil
+        # price is set (€ per 100 l, then without a base price). The gas_*
+        # names stay: the price of that boiler's fuel per kWh on Hs.
+        gas_prices = dated_option(CONF_GAS_PRICE, 0.01)
+        oil_prices = dated_option(CONF_OIL_PRICE, OIL_PRICE_SCALE)
+        self.comparison_oil = is_set(oil_prices) and not is_set(gas_prices)
+        self.gas_prices: Price = oil_prices if self.comparison_oil else gas_prices
+        self.gas_base_prices: Price = (
+            None if self.comparison_oil else dated_option(CONF_GAS_BASE_PRICE)
+        )
+        self.comparison_efficiency = comparison_efficiency(
+            options.get(CONF_COMPARISON_BOILER)
+        )
         price_changes = any(
             isinstance(p, Dated)
             for p in (

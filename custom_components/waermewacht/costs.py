@@ -123,7 +123,9 @@ class CostComparison:
 
     Money in €, energy in kWh, CO₂ in kg. Savings are gas minus heat pump
     (positive: the heat pump is cheaper or cleaner). None where an input is
-    missing.
+    missing. Compared with oil (oil price in the options), the gas_* fields
+    hold the oil and its price; the CO₂ fields still use the gas factor and
+    are not shown anywhere (no oil factor with a source yet).
     """
 
     heat_kwh: float  # heating + hot water

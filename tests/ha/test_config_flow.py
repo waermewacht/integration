@@ -464,6 +464,33 @@ def test_look_back_counters_keep_their_section_collapsed() -> None:
     assert totals({**quiet, "elec_total": "sensor.elec"}) is False
 
 
+async def test_options_oil_comparison_and_not_both(hass: HomeAssistant) -> None:
+    """The old boiler: an oil price with its kind, but not gas and oil."""
+    entry = MockConfigEntry(domain=DOMAIN, title="WP", data=entry_data())
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            "electricity_price": 27.75,
+            "costs": {"gas_price": 11.5, "oil_price": 95.0},
+        },
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "gas_and_oil"}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            "electricity_price": 27.75,
+            "costs": {"oil_price": 95.0, "comparison_boiler": "low_temperature"},
+        },
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options["oil_price"] == 95.0
+    assert entry.options["comparison_boiler"] == "low_temperature"
+    assert "gas_price" not in entry.options
+
+
 async def test_options(hass: HomeAssistant) -> None:
     entry = MockConfigEntry(domain=DOMAIN, title="WP", data=entry_data())
     entry.add_to_hass(hass)

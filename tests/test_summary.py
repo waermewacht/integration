@@ -135,7 +135,7 @@ def test_missing_meters_and_activity_in_english() -> None:
         "- No compressor state: no runs and starts, standby only from the heat.",
         "- No activity: no defrosts, no spread, no mean flow temperature.",
         "- No outdoor temperature: no performance curve, heat load or degree days.",
-        "- No electricity price: no costs and no gas comparison.",
+        "- No electricity price: no costs and no comparison with the old boiler.",
     ]
 
 

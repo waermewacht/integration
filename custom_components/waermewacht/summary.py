@@ -20,6 +20,7 @@ from .const import (
     CONF_BATTERY_CHARGED_ENTITY,
     CONF_BOILER_EFFICIENCY,
     CONF_BOILER_TYPE,
+    CONF_COMPARISON_BOILER,
     CONF_CRITICAL_RUN,
     CONF_DESIGN_TEMP,
     CONF_ELECTRICITY_BASE_PRICE,
@@ -160,6 +161,13 @@ T = {
     "ch_electricity_base": ("electricity base", "Strom-Grundpreis"),
     "ch_gas": ("gas", "Gas"),
     "ch_gas_base": ("gas base", "Gas-Grundpreis"),
+    "ch_oil": ("oil", "Öl"),
+    "comparison": ("Comparison", "Vergleich"),
+    "cmp_gas": ("gas", "Gas"),
+    "cmp_oil": ("oil", "Öl"),
+    "condensing": ("condensing boiler", "Brennwertkessel"),
+    "low_temperature": ("low temperature boiler", "Niedertemperaturkessel"),
+    "constant_temperature": ("constant temperature boiler", "Konstanttemperaturkessel"),
     "fixed": ("fixed", "fest"),
     "sensor": ("sensor", "Sensor"),
     "fallback": ("else", "sonst"),
@@ -248,8 +256,8 @@ HINTS = {
         "Keine Normaußentemperatur: Heizlast nur je Kelvin.",
     ),
     "price": (
-        "No electricity price: no costs and no gas comparison.",
-        "Kein Strompreis: keine Kosten und kein Gasvergleich.",
+        "No electricity price: no costs and no comparison with the old boiler.",
+        "Kein Strompreis: keine Kosten und kein Vergleich mit dem alten Kessel.",
     ),
     "feed_in": (
         "No feed-in and PV meter: own PV is split “heat pump first from the grid” only.",
@@ -296,6 +304,7 @@ CHANGE_UNITS = (
     (CONF_ELECTRICITY_BASE_PRICE, "ch_electricity_base", "€/a"),
     (CONF_GAS_PRICE, "ch_gas", "ct/kWh"),
     (CONF_GAS_BASE_PRICE, "ch_gas_base", "€/a"),
+    (CONF_OIL_PRICE, "ch_oil", "€/100 l"),
 )
 
 
@@ -316,6 +325,20 @@ def price_change_text(options: Mapping[str, Any], lang: int) -> str | None:
         )
         parts.append(f"{T['from'][lang]} {when}: {values}")
     return "; ".join(parts)
+
+
+def comparison_text(options: Mapping[str, Any], lang: int) -> str | None:
+    """The old boiler the heat pump is compared with ("oil, 95 €/100 l,
+    low temperature boiler"), None without a gas or oil price."""
+    gas, oil = options.get(CONF_GAS_PRICE), options.get(CONF_OIL_PRICE)
+    if gas is not None:
+        fuel, price = T["cmp_gas"][lang], f"{_num(gas, lang)} ct/kWh"
+    elif oil is not None:
+        fuel, price = T["cmp_oil"][lang], f"{_num(oil, lang)} €/100 l"
+    else:
+        return None
+    boiler = options.get(CONF_COMPARISON_BOILER) or "condensing"
+    return f"{fuel}, {price}, {T.get(boiler, T['condensing'])[lang]}"
 
 
 def _num(value: float, lang: int, digits: int = 2) -> str:
@@ -565,6 +588,8 @@ def heat_pump_summary(
     lines.append(f"**{t('price')}:** {price}")
     if changes := price_change_text(options, lang):
         lines.append(f"**{t('price_changes')}:** {changes}")
+    if comparison := comparison_text(options, lang):
+        lines.append(f"**{t('comparison')}:** {comparison}")
     if options.get(CONF_GRID_IMPORT_ENTITY):
         rule = rule_for(
             pv=bool(options.get(CONF_PV_ENTITY)),

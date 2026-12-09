@@ -63,8 +63,8 @@ SENSORS = {
         "mdi:cash",
     ),
     "gas_savings_season": (
-        "Savings vs. gas boiler season",
-        "Ersparnis ggü. Gaskessel Saison",
+        "Savings vs. old boiler season",
+        "Ersparnis ggü. altem Kessel Saison",
         "mdi:piggy-bank-outline",
     ),
     "performance_curve_heating": (
@@ -668,6 +668,7 @@ OPTION_LABELS = {
     "change_electricity_base_price": ("Electricity base price", "Strom-Grundpreis"),
     "change_gas_price": ("Gas price", "Gas-Arbeitspreis"),
     "change_gas_base_price": ("Gas base price", "Gas-Grundpreis"),
+    "change_oil_price": ("Oil price", "Ölpreis"),
     "remove_change": ("Remove a price change", "Preisänderung entfernen"),
     "min_electricity": (
         "Minimum electricity for a ratio",
@@ -704,6 +705,8 @@ OPTION_LABELS = {
     "electricity_base_price": ("Electricity base price", "Strom-Grundpreis"),
     "gas_price": ("Gas working price", "Gas-Arbeitspreis"),
     "gas_base_price": ("Gas base price", "Gas-Grundpreis"),
+    "oil_price": ("Oil price", "Ölpreis"),
+    "comparison_boiler": ("Kind of the old boiler", "Art des alten Kessels"),
     "grid_import_entity": (
         "Grid import meter (own PV and battery)",
         "Netzbezug-Zähler (eigene PV und Batterie)",
@@ -738,6 +741,7 @@ OPTION_HELP = {
         "ct/kWh brutto, Brennwert.",
     ),
     "change_gas_base_price": ("€ per year gross.", "€ je Jahr brutto."),
+    "change_oil_price": ("€ per 100 l gross.", "€ je 100 l brutto."),
     "remove_change": (
         "Then the prices before apply again.",
         "Danach gelten wieder die Preise davor.",
@@ -787,12 +791,20 @@ OPTION_HELP = {
         "Nur bei eigenem Wärmepumpenzähler (Wärmepumpentarif), brutto je Jahr. Am Haushaltszähler leer lassen: Dessen Grundpreis fällt ohnehin an.",
     ),
     "gas_price": (
-        "Gross, per kWh on the gross calorific value (as on the gas bill). Boiler efficiency 0.87.",
-        "Brutto je kWh Brennwert (wie auf der Gasrechnung). Kesselwirkungsgrad 0,87.",
+        "Gross, per kWh on the gross calorific value (as on the gas bill). For an old oil boiler enter the oil price instead.",
+        "Brutto je kWh Brennwert (wie auf der Gasrechnung). Bei einer alten Ölheizung stattdessen den Ölpreis eintragen.",
     ),
     "gas_base_price": (
-        "Gross per year; spread over the days of a period.",
-        "Brutto je Jahr; wird auf die Tage eines Zeitraums verteilt.",
+        "Gross per year; spread over the days of a period. Only with the gas price.",
+        "Brutto je Jahr; wird auf die Tage eines Zeitraums verteilt. Nur zum Gaspreis.",
+    ),
+    "oil_price": (
+        "Instead of the gas price: compares with an oil boiler. Gross per 100 litres, as the dealer quotes it; a litre of heating oil EL counts as 10.66 kWh on the gross calorific value.",
+        "Statt des Gaspreises: vergleicht mit einem Ölkessel. Brutto je 100 Liter, wie beim Händler; ein Liter Heizöl EL zählt 10,66 kWh auf den Brennwert.",
+    ),
+    "comparison_boiler": (
+        "Empty: condensing boiler. An older boiler needs more fuel for the same heat: low temperature boiler (about 1987–1994) 0.79, constant temperature boiler (mostly before 1990) 0.70 on the gross calorific value (DIN V 4701-10, IWU 2005).",
+        "Leer: Brennwertkessel. Ein älterer Kessel braucht für dieselbe Wärme mehr Brennstoff: Niedertemperaturkessel (etwa 1987–1994) 0,79, Konstanttemperaturkessel (meist vor 1990) 0,70 auf den Brennwert (DIN V 4701-10, IWU 2005).",
     ),
     "grid_import_entity": (
         "Optional: the meter of the grid connection the heat pump is behind. With it, heat pump electricity from own PV or battery costs the feed-in tariff instead of the grid price (only the costs change, not the performance factors). Not for a separate heat pump tariff meter.",
@@ -887,18 +899,20 @@ OPTION_TOP = ("electricity_price", "design_outdoor_temp")
 OPTION_SECTIONS = {
     "costs": (
         (
-            "More prices and gas comparison (optional)",
-            "Weitere Preise und Gasvergleich (optional)",
+            "More prices and comparison with the old boiler (optional)",
+            "Weitere Preise und Vergleich mit dem alten Kessel (optional)",
         ),
         (
-            "Every field may stay empty. Without an electricity price (fixed above or a sensor) there are no costs; without a gas price no gas comparison; without a base price only the working prices are compared.",
-            "Jedes Feld darf leer bleiben. Ohne Strompreis (fest oben oder als Sensor) gibt es keine Kosten, ohne Gaspreis kein Gasvergleich, ohne Grundpreis nur die Arbeitspreise.",
+            "Every field may stay empty. Without an electricity price (fixed above or a sensor) there are no costs; without a gas or oil price no comparison with the old boiler; without a base price only the working prices are compared.",
+            "Jedes Feld darf leer bleiben. Ohne Strompreis (fest oben oder als Sensor) gibt es keine Kosten, ohne Gas- oder Ölpreis keinen Vergleich mit dem alten Kessel, ohne Grundpreis nur die Arbeitspreise.",
         ),
         (
             "electricity_price_entity",
             "electricity_base_price",
             "gas_price",
             "gas_base_price",
+            "oil_price",
+            "comparison_boiler",
         ),
     ),
     "pv": (
@@ -925,8 +939,8 @@ OPTION_SECTIONS = {
             "Preisänderung ab einem Datum (optional)",
         ),
         (
-            "New prices from midnight of that day; before it the previous ones apply. The prices above apply from the start. Fields left empty stay as they are. Costs and the gas comparison then use, hour by hour or day by day, the price valid at the time.",
-            "Neue Preise ab Mitternacht dieses Tages; davor gelten die bisherigen. Die Preise oben gelten ab Beginn. Leer gelassene Felder bleiben, wie sie sind. Kosten und Gasvergleich rechnen dann jede Stunde bzw. jeden Tag mit dem Preis, der damals galt.",
+            "New prices from midnight of that day; before it the previous ones apply. The prices above apply from the start. Fields left empty stay as they are. Costs and the comparison with the old boiler then use, hour by hour or day by day, the price valid at the time.",
+            "Neue Preise ab Mitternacht dieses Tages; davor gelten die bisherigen. Die Preise oben gelten ab Beginn. Leer gelassene Felder bleiben, wie sie sind. Kosten und der Vergleich mit dem alten Kessel rechnen dann jede Stunde bzw. jeden Tag mit dem Preis, der damals galt.",
         ),
         (
             "change_from",
@@ -934,6 +948,7 @@ OPTION_SECTIONS = {
             "change_electricity_base_price",
             "change_gas_price",
             "change_gas_base_price",
+            "change_oil_price",
             "remove_change",
         ),
     ),
@@ -1218,6 +1233,12 @@ def _build(lang: int) -> dict:
                         "Preisänderung: Für dieses Datum gibt es schon eine. Erst entfernen, dann neu eintragen.",
                     )
                 ),
+                "gas_and_oil": t(
+                    (
+                        "The comparison is with one old boiler: enter either a gas or an oil price, also in the price changes.",
+                        "Verglichen wird mit einem alten Kessel: entweder einen Gas- oder einen Ölpreis eintragen, auch bei den Preisänderungen.",
+                    )
+                ),
             },
             "step": {
                 "init": _options_init(t),
@@ -1236,6 +1257,11 @@ def _build(lang: int) -> dict:
             "month": {
                 "options": {
                     str(i + 1): (MONTHS_EN, MONTHS_DE)[lang][i] for i in range(12)
+                }
+            },
+            "comparison_boiler": {
+                "options": {
+                    k: v[lang] for k, v in BOILER_TYPE_OPTIONS.items() if k != "custom"
                 }
             },
         },

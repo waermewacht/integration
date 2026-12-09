@@ -61,6 +61,36 @@ async def test_costs_and_gas_comparison(
 
 
 @pytest.mark.freeze_time(START)
+async def test_comparison_with_an_old_oil_boiler(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    # Oil instead of gas, an old boiler; a gas base price left from before
+    # does not count for oil.
+    entry = await setup(
+        hass,
+        {
+            "electricity_price": 30.0,
+            "oil_price": 100.0,
+            "comparison_boiler": "constant_temperature",
+            "gas_base_price": 1000.0,
+        },
+    )
+    hass.states.async_set(COMPRESSOR, "on")
+    hass.states.async_set(ACTIVITY, "Heizen")
+    await tick(hass, freezer, 30)
+    set_counters(hass, 1100.0, 325.0)  # 100 kWh heat for 25 kWh electricity
+    await tick(hass, freezer, 1)
+
+    # Oil: 100 kWh / 0.70 = 142.9 kWh x (100 € / 1066 kWh) = 13.40 €;
+    # heat pump 25 kWh x 0.30 € = 7.50 €; saving 5.90 €, in whole euros.
+    assert value(hass, entry, "gas_savings_season") == 6
+    state = hass.states.get(entity_id(hass, entry, "gas_savings_season"))
+    assert state.attributes["fuel"] == "oil"
+    assert state.attributes["boiler_efficiency"] == 0.70
+    assert state.attributes["gas_base_cost_eur"] == 0
+
+
+@pytest.mark.freeze_time(START)
 async def test_without_prices_no_cost_sensors(hass: HomeAssistant) -> None:
     entry = await setup(hass, {})
     registry = er.async_get(hass)

@@ -97,6 +97,10 @@ CONF_FEED_IN_TARIFF: Final = "feed_in_tariff"  # ct/kWh, own electricity
 CONF_ELECTRICITY_BASE_PRICE: Final = "electricity_base_price"
 CONF_GAS_PRICE: Final = "gas_price"  # ct/kWh on the gross calorific value (Hs)
 CONF_GAS_BASE_PRICE: Final = "gas_base_price"  # EUR per year
+# Comparison with the old boiler: CONF_OIL_PRICE (EUR per 100 l) instead of
+# the gas price compares with oil; the boiler type gives the efficiency
+# (oil.BOILER_TYPES, default condensing).
+CONF_COMPARISON_BOILER: Final = "comparison_boiler"
 # Price changes from a date on: [{"from": "YYYY-MM-DD", <price field>: value}]
 # (dated.py); the price fields above are the prices from the start.
 CONF_PRICE_CHANGES: Final = "price_changes"

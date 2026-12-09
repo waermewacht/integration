@@ -58,6 +58,11 @@ class Dated:
 Price = float | Dated | None
 
 
+def is_set(price: Price) -> bool:
+    """Whether a price has a value, from the start or by a change."""
+    return price.known if isinstance(price, Dated) else price is not None
+
+
 def value_at(price: Price, moment: datetime) -> float | None:
     """A plain or dated price at `moment`."""
     if isinstance(price, Dated):
