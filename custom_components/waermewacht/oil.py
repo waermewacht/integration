@@ -73,15 +73,18 @@ def efficiency(boiler_type: str | None, own: float | None) -> float | None:
 
 # The heat pump's comparison with the old boiler (costs.compare_costs): an
 # oil price in € per 100 l instead of the gas price, at the default
-# KWH_PER_LITRE_HS; the boiler type chooses the efficiency (no own value).
-COMPARISON_BOILER_TYPES = (CONDENSING, LOW_TEMPERATURE, CONSTANT_TEMPERATURE)
+# KWH_PER_LITRE_HS; the boiler type chooses the efficiency, or CUSTOM an own
+# value.
+COMPARISON_BOILER_TYPES = (CONDENSING, LOW_TEMPERATURE, CONSTANT_TEMPERATURE, CUSTOM)
 OIL_PRICE_SCALE = 1 / (100 * KWH_PER_LITRE_HS)  # €/100 l -> €/kWh (Hs)
 
 
-def comparison_efficiency(boiler_type: str | None) -> float:
-    """Efficiency on Hs of the boiler the heat pump is compared with
-    (condensing without a choice)."""
-    return BOILER_TYPES.get(boiler_type or CONDENSING, BOILER_TYPES[CONDENSING])
+def comparison_efficiency(boiler_type: str | None, own: float | None) -> float:
+    """Efficiency on Hs of the boiler the heat pump is compared with: as
+    `efficiency`, and condensing when nothing is chosen or the own value is
+    missing (the form refuses CUSTOM without a value)."""
+    value = efficiency(boiler_type, own)
+    return BOILER_TYPES[CONDENSING] if value is None else value
 
 
 def consumed(levels: Sequence[Reading], refills: Sequence[Reading]) -> list[Reading]:

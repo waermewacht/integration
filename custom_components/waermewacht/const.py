@@ -101,6 +101,9 @@ CONF_GAS_BASE_PRICE: Final = "gas_base_price"  # EUR per year
 # the gas price compares with oil; the boiler type gives the efficiency
 # (oil.BOILER_TYPES, default condensing).
 CONF_COMPARISON_BOILER: Final = "comparison_boiler"
+# Its efficiency on Hs for the boiler type "custom" (not boiler_efficiency:
+# that is the real boiler of a hybrid system).
+CONF_COMPARISON_EFFICIENCY: Final = "comparison_efficiency"
 # Price changes from a date on: [{"from": "YYYY-MM-DD", <price field>: value}]
 # (dated.py); the price fields above are the prices from the start.
 CONF_PRICE_CHANGES: Final = "price_changes"

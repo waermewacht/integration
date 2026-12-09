@@ -94,6 +94,7 @@ from .const import (
     CONF_BATTERY_DISCHARGED_ENTITY,
     CONF_BOILER_EFFICIENCY,
     CONF_COMPARISON_BOILER,
+    CONF_COMPARISON_EFFICIENCY,
     CONF_CRITICAL_RUN,
     CONF_DESIGN_TEMP,
     CONF_DISINFECTION_TEMP,
@@ -454,7 +455,8 @@ class HeatPumpRuntime:
             None if self.comparison_oil else dated_option(CONF_GAS_BASE_PRICE)
         )
         self.comparison_efficiency = comparison_efficiency(
-            options.get(CONF_COMPARISON_BOILER)
+            options.get(CONF_COMPARISON_BOILER),
+            options.get(CONF_COMPARISON_EFFICIENCY),
         )
         price_changes = any(
             isinstance(p, Dated)

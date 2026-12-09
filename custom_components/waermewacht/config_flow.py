@@ -53,6 +53,7 @@ from .const import (
     CONF_BOILER_TYPE,
     CONF_CALORIFIC_VALUE,
     CONF_COMPARISON_BOILER,
+    CONF_COMPARISON_EFFICIENCY,
     CONF_CRITICAL_RUN,
     CONF_DESIGN_TEMP,
     CONF_DISINFECTION_TEMP,
@@ -1140,6 +1141,7 @@ OPTIONAL_SECTIONS: dict[str, tuple[str, ...]] = {
         CONF_GAS_BASE_PRICE,
         CONF_OIL_PRICE,
         CONF_COMPARISON_BOILER,
+        CONF_COMPARISON_EFFICIENCY,
     ),
     "pv": (
         CONF_GRID_IMPORT_ENTITY,
@@ -1187,6 +1189,7 @@ OPTION_DEFAULTS: dict[str, Any] = {
 ERROR_SECTIONS = {
     "price_unit": "costs",
     "gas_and_oil": "costs",
+    "boiler_efficiency_missing": "costs",
     "battery_both": "pv",
     "meter_unit": "pv",
     "meter_no_statistics": "pv",
@@ -1344,6 +1347,11 @@ class WaermewachtOptionsFlow(OptionsFlow):
             if gas_and_oil(data):
                 # One old boiler: the comparison is with gas or with oil.
                 errors["base"] = "gas_and_oil"
+            elif (
+                data.get(CONF_COMPARISON_BOILER) == CUSTOM
+                and data.get(CONF_COMPARISON_EFFICIENCY) is None
+            ):
+                errors["base"] = "boiler_efficiency_missing"
             elif price_entity and price_factor(unit) is None:
                 # Prices in other units (currencies, per MWh of gas…) are not
                 # guessed.
@@ -1472,6 +1480,7 @@ class WaermewachtOptionsFlow(OptionsFlow):
                     mode=selector.SelectSelectorMode.DROPDOWN,
                 )
             ),
+            CONF_COMPARISON_EFFICIENCY: number(0.5, 1.0, 0.01, ""),
             **dict.fromkeys(
                 HOUSE_METERS,
                 selector.EntitySelector(

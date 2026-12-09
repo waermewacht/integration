@@ -478,16 +478,31 @@ async def test_options_oil_comparison_and_not_both(hass: HomeAssistant) -> None:
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "gas_and_oil"}
+    # "Custom value" needs the efficiency.
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
         {
             "electricity_price": 27.75,
-            "costs": {"oil_price": 95.0, "comparison_boiler": "low_temperature"},
+            "costs": {"oil_price": 95.0, "comparison_boiler": "custom"},
+        },
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "boiler_efficiency_missing"}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            "electricity_price": 27.75,
+            "costs": {
+                "oil_price": 95.0,
+                "comparison_boiler": "custom",
+                "comparison_efficiency": 0.62,
+            },
         },
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options["oil_price"] == 95.0
-    assert entry.options["comparison_boiler"] == "low_temperature"
+    assert entry.options["comparison_boiler"] == "custom"
+    assert entry.options["comparison_efficiency"] == 0.62
     assert "gas_price" not in entry.options
 
 

@@ -13,6 +13,7 @@ import pytest
 from custom_components.waermewacht.config_flow import gas_and_oil
 from custom_components.waermewacht.const import (
     CONF_COMPARISON_BOILER,
+    CONF_COMPARISON_EFFICIENCY,
     CONF_GAS_PRICE,
     CONF_OIL_PRICE,
     CONF_PRICE_CHANGES,
@@ -31,12 +32,21 @@ T0 = datetime(2026, 1, 10, 0, tzinfo=UTC)
 
 
 def test_boiler_type_gives_the_efficiency() -> None:
-    assert comparison_efficiency(None) == 0.87
-    assert comparison_efficiency("condensing") == 0.87
-    assert comparison_efficiency("low_temperature") == 0.79
-    assert comparison_efficiency("constant_temperature") == 0.70
-    # Unknown (an older option value): condensing, as before.
-    assert comparison_efficiency("custom") == 0.87
+    assert comparison_efficiency(None, None) == 0.87
+    assert comparison_efficiency("condensing", None) == 0.87
+    assert comparison_efficiency("low_temperature", None) == 0.79
+    assert comparison_efficiency("constant_temperature", None) == 0.70
+    # A level wins over an own value left in the field.
+    assert comparison_efficiency("low_temperature", 0.6) == 0.79
+
+
+def test_own_efficiency_of_the_old_boiler() -> None:
+    assert comparison_efficiency("custom", 0.62) == 0.62
+    # No type but a value: the value, as in the oil boiler's form.
+    assert comparison_efficiency(None, 0.62) == 0.62
+    # The form refuses "custom" without a value; should it slip through:
+    # condensing, the default.
+    assert comparison_efficiency("custom", None) == 0.87
 
 
 def test_oil_price_per_100_litres_in_euro_per_kwh() -> None:
@@ -114,3 +124,11 @@ def test_overview_names_the_old_boiler() -> None:
     assert comparison_text(
         {CONF_OIL_PRICE: 95.0, CONF_COMPARISON_BOILER: "constant_temperature"}, 0
     ) == ("oil, 95 €/100 l, constant temperature boiler")
+    assert comparison_text(
+        {
+            CONF_OIL_PRICE: 95.0,
+            CONF_COMPARISON_BOILER: "custom",
+            CONF_COMPARISON_EFFICIENCY: 0.62,
+        },
+        1,
+    ) == ("Öl, 95 €/100 l, Nutzungsgrad 0,62")

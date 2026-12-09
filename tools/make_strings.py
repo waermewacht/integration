@@ -707,6 +707,10 @@ OPTION_LABELS = {
     "gas_base_price": ("Gas base price", "Gas-Grundpreis"),
     "oil_price": ("Oil price", "Ölpreis"),
     "comparison_boiler": ("Kind of the old boiler", "Art des alten Kessels"),
+    "comparison_efficiency": (
+        "Custom efficiency of the old boiler (Hs)",
+        "Eigener Nutzungsgrad des alten Kessels (Hs)",
+    ),
     "grid_import_entity": (
         "Grid import meter (own PV and battery)",
         "Netzbezug-Zähler (eigene PV und Batterie)",
@@ -803,8 +807,12 @@ OPTION_HELP = {
         "Statt des Gaspreises: vergleicht mit einem Ölkessel. Brutto je 100 Liter, wie beim Händler; ein Liter Heizöl EL zählt 10,66 kWh auf den Brennwert.",
     ),
     "comparison_boiler": (
-        "Empty: condensing boiler. An older boiler needs more fuel for the same heat: low temperature boiler (about 1987–1994) 0.79, constant temperature boiler (mostly before 1990) 0.70 on the gross calorific value (DIN V 4701-10, IWU 2005).",
-        "Leer: Brennwertkessel. Ein älterer Kessel braucht für dieselbe Wärme mehr Brennstoff: Niedertemperaturkessel (etwa 1987–1994) 0,79, Konstanttemperaturkessel (meist vor 1990) 0,70 auf den Brennwert (DIN V 4701-10, IWU 2005).",
+        'Empty: condensing boiler. An older boiler needs more fuel for the same heat: low temperature boiler (about 1987–1994) 0.79, constant temperature boiler (mostly before 1990) 0.70 on the gross calorific value (DIN V 4701-10, IWU 2005). These are standard values; if you know your boiler\'s, choose "Custom value".',
+        "Leer: Brennwertkessel. Ein älterer Kessel braucht für dieselbe Wärme mehr Brennstoff: Niedertemperaturkessel (etwa 1987–1994) 0,79, Konstanttemperaturkessel (meist vor 1990) 0,70 auf den Brennwert (DIN V 4701-10, IWU 2005). Das sind Normwerte; kennst du den deines Kessels, „Eigener Wert“ wählen.",
+    ),
+    "comparison_efficiency": (
+        'Only for "Custom value": the share of the fuel that becomes heat over the year, on the gross calorific value.',
+        "Nur für „Eigener Wert“: Anteil des Brennstoffs, der übers Jahr zu Wärme wird, bezogen auf den Brennwert.",
     ),
     "grid_import_entity": (
         "Optional: the meter of the grid connection the heat pump is behind. With it, heat pump electricity from own PV or battery costs the feed-in tariff instead of the grid price (only the costs change, not the performance factors). Not for a separate heat pump tariff meter.",
@@ -913,6 +921,7 @@ OPTION_SECTIONS = {
             "gas_base_price",
             "oil_price",
             "comparison_boiler",
+            "comparison_efficiency",
         ),
     ),
     "pv": (
@@ -1260,9 +1269,7 @@ def _build(lang: int) -> dict:
                 }
             },
             "comparison_boiler": {
-                "options": {
-                    k: v[lang] for k, v in BOILER_TYPE_OPTIONS.items() if k != "custom"
-                }
+                "options": {k: v[lang] for k, v in BOILER_TYPE_OPTIONS.items()}
             },
         },
         "entity": {

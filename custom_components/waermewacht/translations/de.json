@@ -513,7 +513,8 @@
               "gas_price": "Gas-Arbeitspreis",
               "gas_base_price": "Gas-Grundpreis",
               "oil_price": "Ölpreis",
-              "comparison_boiler": "Art des alten Kessels"
+              "comparison_boiler": "Art des alten Kessels",
+              "comparison_efficiency": "Eigener Nutzungsgrad des alten Kessels (Hs)"
             },
             "data_description": {
               "electricity_price_entity": "Für dynamische Tarife (Tibber, Nordpool, EPEX Spot …) oder ein Template: Jede Stunde wird mit dem Mittel des Sensors in dieser Stunde aus der Langzeitstatistik bewertet (braucht die Zustandsklasse measurement), auch der Rückblick vor der Einrichtung. Einheit ct/kWh, €/kWh oder €/MWh.",
@@ -521,7 +522,8 @@
               "gas_price": "Brutto je kWh Brennwert (wie auf der Gasrechnung). Bei einer alten Ölheizung stattdessen den Ölpreis eintragen.",
               "gas_base_price": "Brutto je Jahr; wird auf die Tage eines Zeitraums verteilt. Nur zum Gaspreis.",
               "oil_price": "Statt des Gaspreises: vergleicht mit einem Ölkessel. Brutto je 100 Liter, wie beim Händler; ein Liter Heizöl EL zählt 10,66 kWh auf den Brennwert.",
-              "comparison_boiler": "Leer: Brennwertkessel. Ein älterer Kessel braucht für dieselbe Wärme mehr Brennstoff: Niedertemperaturkessel (etwa 1987–1994) 0,79, Konstanttemperaturkessel (meist vor 1990) 0,70 auf den Brennwert (DIN V 4701-10, IWU 2005)."
+              "comparison_boiler": "Leer: Brennwertkessel. Ein älterer Kessel braucht für dieselbe Wärme mehr Brennstoff: Niedertemperaturkessel (etwa 1987–1994) 0,79, Konstanttemperaturkessel (meist vor 1990) 0,70 auf den Brennwert (DIN V 4701-10, IWU 2005). Das sind Normwerte; kennst du den deines Kessels, „Eigener Wert“ wählen.",
+              "comparison_efficiency": "Nur für „Eigener Wert“: Anteil des Brennstoffs, der übers Jahr zu Wärme wird, bezogen auf den Brennwert."
             },
             "description": "Jedes Feld darf leer bleiben. Ohne Strompreis (fest oben oder als Sensor) gibt es keine Kosten, ohne Gas- oder Ölpreis keinen Vergleich mit dem alten Kessel, ohne Grundpreis nur die Arbeitspreise."
           },
@@ -680,7 +682,8 @@
               "gas_price": "Gas-Arbeitspreis",
               "gas_base_price": "Gas-Grundpreis",
               "oil_price": "Ölpreis",
-              "comparison_boiler": "Art des alten Kessels"
+              "comparison_boiler": "Art des alten Kessels",
+              "comparison_efficiency": "Eigener Nutzungsgrad des alten Kessels (Hs)"
             },
             "data_description": {
               "electricity_price_entity": "Für dynamische Tarife (Tibber, Nordpool, EPEX Spot …) oder ein Template: Jede Stunde wird mit dem Mittel des Sensors in dieser Stunde aus der Langzeitstatistik bewertet (braucht die Zustandsklasse measurement), auch der Rückblick vor der Einrichtung. Einheit ct/kWh, €/kWh oder €/MWh.",
@@ -688,7 +691,8 @@
               "gas_price": "Brutto je kWh Brennwert (wie auf der Gasrechnung). Bei einer alten Ölheizung stattdessen den Ölpreis eintragen.",
               "gas_base_price": "Brutto je Jahr; wird auf die Tage eines Zeitraums verteilt. Nur zum Gaspreis.",
               "oil_price": "Statt des Gaspreises: vergleicht mit einem Ölkessel. Brutto je 100 Liter, wie beim Händler; ein Liter Heizöl EL zählt 10,66 kWh auf den Brennwert.",
-              "comparison_boiler": "Leer: Brennwertkessel. Ein älterer Kessel braucht für dieselbe Wärme mehr Brennstoff: Niedertemperaturkessel (etwa 1987–1994) 0,79, Konstanttemperaturkessel (meist vor 1990) 0,70 auf den Brennwert (DIN V 4701-10, IWU 2005)."
+              "comparison_boiler": "Leer: Brennwertkessel. Ein älterer Kessel braucht für dieselbe Wärme mehr Brennstoff: Niedertemperaturkessel (etwa 1987–1994) 0,79, Konstanttemperaturkessel (meist vor 1990) 0,70 auf den Brennwert (DIN V 4701-10, IWU 2005). Das sind Normwerte; kennst du den deines Kessels, „Eigener Wert“ wählen.",
+              "comparison_efficiency": "Nur für „Eigener Wert“: Anteil des Brennstoffs, der übers Jahr zu Wärme wird, bezogen auf den Brennwert."
             },
             "description": "Jedes Feld darf leer bleiben. Ohne Strompreis (fest oben oder als Sensor) gibt es keine Kosten, ohne Gas- oder Ölpreis keinen Vergleich mit dem alten Kessel, ohne Grundpreis nur die Arbeitspreise."
           },
@@ -819,7 +823,8 @@
               "gas_price": "Gas-Arbeitspreis",
               "gas_base_price": "Gas-Grundpreis",
               "oil_price": "Ölpreis",
-              "comparison_boiler": "Art des alten Kessels"
+              "comparison_boiler": "Art des alten Kessels",
+              "comparison_efficiency": "Eigener Nutzungsgrad des alten Kessels (Hs)"
             },
             "data_description": {
               "electricity_price_entity": "Für dynamische Tarife (Tibber, Nordpool, EPEX Spot …) oder ein Template: Jede Stunde wird mit dem Mittel des Sensors in dieser Stunde aus der Langzeitstatistik bewertet (braucht die Zustandsklasse measurement), auch der Rückblick vor der Einrichtung. Einheit ct/kWh, €/kWh oder €/MWh.",
@@ -827,7 +832,8 @@
               "gas_price": "Brutto je kWh Brennwert (wie auf der Gasrechnung). Bei einer alten Ölheizung stattdessen den Ölpreis eintragen.",
               "gas_base_price": "Brutto je Jahr; wird auf die Tage eines Zeitraums verteilt. Nur zum Gaspreis.",
               "oil_price": "Statt des Gaspreises: vergleicht mit einem Ölkessel. Brutto je 100 Liter, wie beim Händler; ein Liter Heizöl EL zählt 10,66 kWh auf den Brennwert.",
-              "comparison_boiler": "Leer: Brennwertkessel. Ein älterer Kessel braucht für dieselbe Wärme mehr Brennstoff: Niedertemperaturkessel (etwa 1987–1994) 0,79, Konstanttemperaturkessel (meist vor 1990) 0,70 auf den Brennwert (DIN V 4701-10, IWU 2005)."
+              "comparison_boiler": "Leer: Brennwertkessel. Ein älterer Kessel braucht für dieselbe Wärme mehr Brennstoff: Niedertemperaturkessel (etwa 1987–1994) 0,79, Konstanttemperaturkessel (meist vor 1990) 0,70 auf den Brennwert (DIN V 4701-10, IWU 2005). Das sind Normwerte; kennst du den deines Kessels, „Eigener Wert“ wählen.",
+              "comparison_efficiency": "Nur für „Eigener Wert“: Anteil des Brennstoffs, der übers Jahr zu Wärme wird, bezogen auf den Brennwert."
             },
             "description": "Jedes Feld darf leer bleiben. Ohne Strompreis (fest oben oder als Sensor) gibt es keine Kosten, ohne Gas- oder Ölpreis keinen Vergleich mit dem alten Kessel, ohne Grundpreis nur die Arbeitspreise."
           },
@@ -958,7 +964,8 @@
               "gas_price": "Gas-Arbeitspreis",
               "gas_base_price": "Gas-Grundpreis",
               "oil_price": "Ölpreis",
-              "comparison_boiler": "Art des alten Kessels"
+              "comparison_boiler": "Art des alten Kessels",
+              "comparison_efficiency": "Eigener Nutzungsgrad des alten Kessels (Hs)"
             },
             "data_description": {
               "electricity_price_entity": "Für dynamische Tarife (Tibber, Nordpool, EPEX Spot …) oder ein Template: Jede Stunde wird mit dem Mittel des Sensors in dieser Stunde aus der Langzeitstatistik bewertet (braucht die Zustandsklasse measurement), auch der Rückblick vor der Einrichtung. Einheit ct/kWh, €/kWh oder €/MWh.",
@@ -966,7 +973,8 @@
               "gas_price": "Brutto je kWh Brennwert (wie auf der Gasrechnung). Bei einer alten Ölheizung stattdessen den Ölpreis eintragen.",
               "gas_base_price": "Brutto je Jahr; wird auf die Tage eines Zeitraums verteilt. Nur zum Gaspreis.",
               "oil_price": "Statt des Gaspreises: vergleicht mit einem Ölkessel. Brutto je 100 Liter, wie beim Händler; ein Liter Heizöl EL zählt 10,66 kWh auf den Brennwert.",
-              "comparison_boiler": "Leer: Brennwertkessel. Ein älterer Kessel braucht für dieselbe Wärme mehr Brennstoff: Niedertemperaturkessel (etwa 1987–1994) 0,79, Konstanttemperaturkessel (meist vor 1990) 0,70 auf den Brennwert (DIN V 4701-10, IWU 2005)."
+              "comparison_boiler": "Leer: Brennwertkessel. Ein älterer Kessel braucht für dieselbe Wärme mehr Brennstoff: Niedertemperaturkessel (etwa 1987–1994) 0,79, Konstanttemperaturkessel (meist vor 1990) 0,70 auf den Brennwert (DIN V 4701-10, IWU 2005). Das sind Normwerte; kennst du den deines Kessels, „Eigener Wert“ wählen.",
+              "comparison_efficiency": "Nur für „Eigener Wert“: Anteil des Brennstoffs, der übers Jahr zu Wärme wird, bezogen auf den Brennwert."
             },
             "description": "Jedes Feld darf leer bleiben. Ohne Strompreis (fest oben oder als Sensor) gibt es keine Kosten, ohne Gas- oder Ölpreis keinen Vergleich mit dem alten Kessel, ohne Grundpreis nur die Arbeitspreise."
           },
@@ -1130,7 +1138,8 @@
       "options": {
         "condensing": "Brennwertkessel (0,87)",
         "low_temperature": "Niedertemperaturkessel (0,79)",
-        "constant_temperature": "Konstanttemperaturkessel (0,70)"
+        "constant_temperature": "Konstanttemperaturkessel (0,70)",
+        "custom": "Eigener Wert"
       }
     },
     "manual_unit": {

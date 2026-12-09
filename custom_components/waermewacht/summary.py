@@ -21,6 +21,7 @@ from .const import (
     CONF_BOILER_EFFICIENCY,
     CONF_BOILER_TYPE,
     CONF_COMPARISON_BOILER,
+    CONF_COMPARISON_EFFICIENCY,
     CONF_CRITICAL_RUN,
     CONF_DESIGN_TEMP,
     CONF_ELECTRICITY_BASE_PRICE,
@@ -165,6 +166,7 @@ T = {
     "comparison": ("Comparison", "Vergleich"),
     "cmp_gas": ("gas", "Gas"),
     "cmp_oil": ("oil", "Öl"),
+    "cmp_efficiency": ("efficiency", "Nutzungsgrad"),
     "condensing": ("condensing boiler", "Brennwertkessel"),
     "low_temperature": ("low temperature boiler", "Niedertemperaturkessel"),
     "constant_temperature": ("constant temperature boiler", "Konstanttemperaturkessel"),
@@ -338,6 +340,9 @@ def comparison_text(options: Mapping[str, Any], lang: int) -> str | None:
     else:
         return None
     boiler = options.get(CONF_COMPARISON_BOILER) or "condensing"
+    own = options.get(CONF_COMPARISON_EFFICIENCY)
+    if boiler == "custom" and own is not None:
+        return f"{fuel}, {price}, {T['cmp_efficiency'][lang]} {_num(own, lang)}"
     return f"{fuel}, {price}, {T.get(boiler, T['condensing'])[lang]}"
 
 

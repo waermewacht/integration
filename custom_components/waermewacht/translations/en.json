@@ -513,7 +513,8 @@
               "gas_price": "Gas working price",
               "gas_base_price": "Gas base price",
               "oil_price": "Oil price",
-              "comparison_boiler": "Kind of the old boiler"
+              "comparison_boiler": "Kind of the old boiler",
+              "comparison_efficiency": "Custom efficiency of the old boiler (Hs)"
             },
             "data_description": {
               "electricity_price_entity": "For a dynamic tariff (Tibber, Nordpool, EPEX Spot …) or a template: each hour is priced with the sensor's mean of that hour from the long-term statistics (needs state class measurement), also the look-back before the setup. Unit ct/kWh, €/kWh or €/MWh.",
@@ -521,7 +522,8 @@
               "gas_price": "Gross, per kWh on the gross calorific value (as on the gas bill). For an old oil boiler enter the oil price instead.",
               "gas_base_price": "Gross per year; spread over the days of a period. Only with the gas price.",
               "oil_price": "Instead of the gas price: compares with an oil boiler. Gross per 100 litres, as the dealer quotes it; a litre of heating oil EL counts as 10.66 kWh on the gross calorific value.",
-              "comparison_boiler": "Empty: condensing boiler. An older boiler needs more fuel for the same heat: low temperature boiler (about 1987–1994) 0.79, constant temperature boiler (mostly before 1990) 0.70 on the gross calorific value (DIN V 4701-10, IWU 2005)."
+              "comparison_boiler": "Empty: condensing boiler. An older boiler needs more fuel for the same heat: low temperature boiler (about 1987–1994) 0.79, constant temperature boiler (mostly before 1990) 0.70 on the gross calorific value (DIN V 4701-10, IWU 2005). These are standard values; if you know your boiler's, choose \"Custom value\".",
+              "comparison_efficiency": "Only for \"Custom value\": the share of the fuel that becomes heat over the year, on the gross calorific value."
             },
             "description": "Every field may stay empty. Without an electricity price (fixed above or a sensor) there are no costs; without a gas or oil price no comparison with the old boiler; without a base price only the working prices are compared."
           },
@@ -680,7 +682,8 @@
               "gas_price": "Gas working price",
               "gas_base_price": "Gas base price",
               "oil_price": "Oil price",
-              "comparison_boiler": "Kind of the old boiler"
+              "comparison_boiler": "Kind of the old boiler",
+              "comparison_efficiency": "Custom efficiency of the old boiler (Hs)"
             },
             "data_description": {
               "electricity_price_entity": "For a dynamic tariff (Tibber, Nordpool, EPEX Spot …) or a template: each hour is priced with the sensor's mean of that hour from the long-term statistics (needs state class measurement), also the look-back before the setup. Unit ct/kWh, €/kWh or €/MWh.",
@@ -688,7 +691,8 @@
               "gas_price": "Gross, per kWh on the gross calorific value (as on the gas bill). For an old oil boiler enter the oil price instead.",
               "gas_base_price": "Gross per year; spread over the days of a period. Only with the gas price.",
               "oil_price": "Instead of the gas price: compares with an oil boiler. Gross per 100 litres, as the dealer quotes it; a litre of heating oil EL counts as 10.66 kWh on the gross calorific value.",
-              "comparison_boiler": "Empty: condensing boiler. An older boiler needs more fuel for the same heat: low temperature boiler (about 1987–1994) 0.79, constant temperature boiler (mostly before 1990) 0.70 on the gross calorific value (DIN V 4701-10, IWU 2005)."
+              "comparison_boiler": "Empty: condensing boiler. An older boiler needs more fuel for the same heat: low temperature boiler (about 1987–1994) 0.79, constant temperature boiler (mostly before 1990) 0.70 on the gross calorific value (DIN V 4701-10, IWU 2005). These are standard values; if you know your boiler's, choose \"Custom value\".",
+              "comparison_efficiency": "Only for \"Custom value\": the share of the fuel that becomes heat over the year, on the gross calorific value."
             },
             "description": "Every field may stay empty. Without an electricity price (fixed above or a sensor) there are no costs; without a gas or oil price no comparison with the old boiler; without a base price only the working prices are compared."
           },
@@ -819,7 +823,8 @@
               "gas_price": "Gas working price",
               "gas_base_price": "Gas base price",
               "oil_price": "Oil price",
-              "comparison_boiler": "Kind of the old boiler"
+              "comparison_boiler": "Kind of the old boiler",
+              "comparison_efficiency": "Custom efficiency of the old boiler (Hs)"
             },
             "data_description": {
               "electricity_price_entity": "For a dynamic tariff (Tibber, Nordpool, EPEX Spot …) or a template: each hour is priced with the sensor's mean of that hour from the long-term statistics (needs state class measurement), also the look-back before the setup. Unit ct/kWh, €/kWh or €/MWh.",
@@ -827,7 +832,8 @@
               "gas_price": "Gross, per kWh on the gross calorific value (as on the gas bill). For an old oil boiler enter the oil price instead.",
               "gas_base_price": "Gross per year; spread over the days of a period. Only with the gas price.",
               "oil_price": "Instead of the gas price: compares with an oil boiler. Gross per 100 litres, as the dealer quotes it; a litre of heating oil EL counts as 10.66 kWh on the gross calorific value.",
-              "comparison_boiler": "Empty: condensing boiler. An older boiler needs more fuel for the same heat: low temperature boiler (about 1987–1994) 0.79, constant temperature boiler (mostly before 1990) 0.70 on the gross calorific value (DIN V 4701-10, IWU 2005)."
+              "comparison_boiler": "Empty: condensing boiler. An older boiler needs more fuel for the same heat: low temperature boiler (about 1987–1994) 0.79, constant temperature boiler (mostly before 1990) 0.70 on the gross calorific value (DIN V 4701-10, IWU 2005). These are standard values; if you know your boiler's, choose \"Custom value\".",
+              "comparison_efficiency": "Only for \"Custom value\": the share of the fuel that becomes heat over the year, on the gross calorific value."
             },
             "description": "Every field may stay empty. Without an electricity price (fixed above or a sensor) there are no costs; without a gas or oil price no comparison with the old boiler; without a base price only the working prices are compared."
           },
@@ -958,7 +964,8 @@
               "gas_price": "Gas working price",
               "gas_base_price": "Gas base price",
               "oil_price": "Oil price",
-              "comparison_boiler": "Kind of the old boiler"
+              "comparison_boiler": "Kind of the old boiler",
+              "comparison_efficiency": "Custom efficiency of the old boiler (Hs)"
             },
             "data_description": {
               "electricity_price_entity": "For a dynamic tariff (Tibber, Nordpool, EPEX Spot …) or a template: each hour is priced with the sensor's mean of that hour from the long-term statistics (needs state class measurement), also the look-back before the setup. Unit ct/kWh, €/kWh or €/MWh.",
@@ -966,7 +973,8 @@
               "gas_price": "Gross, per kWh on the gross calorific value (as on the gas bill). For an old oil boiler enter the oil price instead.",
               "gas_base_price": "Gross per year; spread over the days of a period. Only with the gas price.",
               "oil_price": "Instead of the gas price: compares with an oil boiler. Gross per 100 litres, as the dealer quotes it; a litre of heating oil EL counts as 10.66 kWh on the gross calorific value.",
-              "comparison_boiler": "Empty: condensing boiler. An older boiler needs more fuel for the same heat: low temperature boiler (about 1987–1994) 0.79, constant temperature boiler (mostly before 1990) 0.70 on the gross calorific value (DIN V 4701-10, IWU 2005)."
+              "comparison_boiler": "Empty: condensing boiler. An older boiler needs more fuel for the same heat: low temperature boiler (about 1987–1994) 0.79, constant temperature boiler (mostly before 1990) 0.70 on the gross calorific value (DIN V 4701-10, IWU 2005). These are standard values; if you know your boiler's, choose \"Custom value\".",
+              "comparison_efficiency": "Only for \"Custom value\": the share of the fuel that becomes heat over the year, on the gross calorific value."
             },
             "description": "Every field may stay empty. Without an electricity price (fixed above or a sensor) there are no costs; without a gas or oil price no comparison with the old boiler; without a base price only the working prices are compared."
           },
@@ -1130,7 +1138,8 @@
       "options": {
         "condensing": "Condensing boiler (0.87)",
         "low_temperature": "Low temperature boiler (0.79)",
-        "constant_temperature": "Constant temperature boiler (0.70)"
+        "constant_temperature": "Constant temperature boiler (0.70)",
+        "custom": "Custom value"
       }
     },
     "manual_unit": {
