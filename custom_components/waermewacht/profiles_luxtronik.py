@@ -2,8 +2,11 @@
 
 alpha innotec, Novelan and older Buderus/Bosch heat pumps. Derived from the
 source code of BenPru/luxtronik 2026.10.18 (custom_components/luxtronik2) on
-2026-10-27, not from a real installation: experimental until a recorded
-fixture exists.
+2026-10-27. Checked on 2026-12-10 against the Wärmewacht report of a real
+installation (Novelan Helox, luxtronik2, Home Assistant 2026.12.1): every
+signal of the template found, with the units, device and state classes of
+tests/fixtures/luxtronik_lwd70a.json, electricity per mode included. Not
+experimental since then.
 
 Unique ids are the entity id the integration assigned at creation,
 "<domain>.<prefix>_<key>" (sensor.py, binary_sensor.py: `self.entity_id =
@@ -46,7 +49,7 @@ LUXTRONIK_ACTIVITY: dict[str, Activity] = {
 # current_heat_output, current_power_consumption.
 _S, _B = "sensor", "binary_sensor"
 LUXTRONIK = Template(
-    experimental=True,
+    experimental=False,
     key="luxtronik",
     label="Luxtronik",
     platform="luxtronik2",

@@ -11,7 +11,7 @@
     "made_up": "the gateway id and every state value."
   },
   "luxtronik_lwd70a.json": {
-    "source": "Derived from the source code of luxtronik2 (BenPru/luxtronik) 2026.10.18 on 2026-10-27 (sensor.py, binary_sensor.py, sensor_entities_predefined.py, binary_sensor_entities_predefined.py, const.py, config_flow.py); not read from a real installation.",
+    "source": "Derived from the source code of luxtronik2 (BenPru/luxtronik) 2026.10.18 on 2026-10-27 (sensor.py, binary_sensor.py, sensor_entities_predefined.py, binary_sensor_entities_predefined.py, const.py, config_flow.py). Confirmed on 2026-12-10 by the Wärmewacht report of a real installation (Novelan Helox, luxtronik2, Home Assistant 2026.12.1): every signal of the template found, with the units, device and state classes of this file (energy counters kWh/energy/total_increasing incl. electricity per mode, flow L/h volume_flow_rate, starts '∑' total_increasing, status an enum with 'heating'). Values made up.",
     "real": "unique id format '<domain>.<prefix>_<key>' (unique id = original entity id, platform luxtronik2), prefix pattern 'luxtronik_<serial>', keys, entity domains, units incl. 'L/h' and '∑', device and state classes, entities disabled by default, the options of the status enum.",
     "made_up": "the serial in the prefix, the model and every state value."
   },

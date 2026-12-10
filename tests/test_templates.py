@@ -68,6 +68,7 @@ def test_confirmed_templates() -> None:
         "lambda",
         "vicare",
         "heishamon",
+        "luxtronik",
     }
 
 
