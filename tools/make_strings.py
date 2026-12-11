@@ -851,15 +851,15 @@ OPTION_HELP = {
     "room_entities": (
         "Thermostats or heating groups (climate) and/or room thermometers, one or "
         "more per room. Some also report the valve opening (e.g. Homematic IP "
-        "heating groups via the HCU integration, Netatmo valves, Uponor); others "
-        "only whether they heat, then their heating share counts. After OK "
+        "heating groups via the HCU integration, Netatmo valves, Uponor, Versatile "
+        "Thermostat with valve regulation); others only whether they heat, then their heating share counts. After OK "
         "you see per room what was found. Assign each entity (or its device) to the "
         "room's area. Whole areas or floors also work: then all thermostats in them "
         "count.",
         "Thermostate bzw. Heizgruppen (climate) und/oder Raumthermometer, je Raum "
         "eines oder mehrere. Manche melden die Ventilöffnung mit (z. B. Heizgruppen "
-        "von Homematic IP über die HCU-Integration, Netatmo-Ventile, Uponor), andere "
-        "nur, ob sie heizen: Dann zählt ihr Heizanteil. Nach OK "
+        "von Homematic IP über die HCU-Integration, Netatmo-Ventile, Uponor, "
+        "Versatile Thermostat mit Ventil-Regelung), andere nur, ob sie heizen: Dann zählt ihr Heizanteil. Nach OK "
         "siehst du je Raum, was gefunden wurde. Jede Entität (oder ihr Gerät) dem "
         "Bereich des Raums zuordnen. Ganze Bereiche oder Etagen gehen auch: Dann "
         "zählen alle Thermostate darin.",

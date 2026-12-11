@@ -10,7 +10,11 @@ entity gives the room temperature (`current_temperature`), the target
 hcu_integration, the widest channel of its floor heating controllers or
 radiator thermostats; `heating_power_request` of a Netatmo valve room, 0-100;
 `pulse_width_modulation` of an Uponor room, the actuators' PWM share in %;
-research 16.11.). Valve entities are sensors or numbers in %, numbers 0-99
+research 16.11.; `valve_open_percent` of a Versatile Thermostat that drives
+the valve itself, "over_valve" or "over_climate" with valve regulation such
+as a Sonoff TRVZB, 0-100, absent without valve regulation; research 11.12.,
+thermostat_valve.py and thermostat_climate_valve.py, simon42 95035 #427).
+Valve entities are sensors or numbers in %, numbers 0-99
 without a unit (Z-Wave "Valve control") or entities of the valve domain
 (`current_position`, 0-100; Bosch Smart Home). They need an
 area of their own where their device sits elsewhere (the channels of a floor
@@ -33,7 +37,12 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 # Climate attributes with the valve opening (or the heating demand) in %.
-VALVE_ATTRIBUTES = ("valve_position", "heating_power_request", "pulse_width_modulation")
+VALVE_ATTRIBUTES = (
+    "valve_position",
+    "heating_power_request",
+    "pulse_width_modulation",
+    "valve_open_percent",
+)
 # The position of an entity of the valve domain (0-100).
 VALVE_POSITION = "current_position"
 # Without any valve opening: the climate's action (heating or not) gives the
