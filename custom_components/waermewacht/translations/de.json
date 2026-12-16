@@ -446,7 +446,7 @@
     },
     "error": {
       "no_mode": "Für mindestens einen Modus einen Wärme- und einen Stromzähler wählen oder wenigstens den Kompressor (dann nur Takte und Strom, keine Arbeitszahlen).",
-      "energy_unit": "„{entity}“ ist kein Energiezähler in Wh, kWh oder MWh (Einheit: {unit}). „–“ heißt: Der Sensor meldet noch keine Einheit, etwa weil er noch keinen Wert hatte.",
+      "energy_unit": "„{entity}“ ist kein Energiezähler in Wh, kWh oder MWh (Einheit: {unit}; „–“ heißt: keine).",
       "compressor_text": "Der Kompressor meldet einen Text statt an/aus oder einer Zahl. Wähle eine Entität, die beim Lauf an ist oder über 0 liegt (Drehzahl, Frequenz, Leistung in %); ein Status-Text reicht nicht.",
       "aux_twice": "Heizstab entweder je Modus oder gesamt, nicht beides.",
       "elec_twice": "Strom Kompressor entweder je Modus oder gesamt, nicht beides.",

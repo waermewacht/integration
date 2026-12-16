@@ -365,7 +365,7 @@ async def test_wrong_energy_unit_names_the_counter(hass: HomeAssistant) -> None:
     hass.states.async_set(
         "sensor.power", "800", {"unit_of_measurement": "W", "friendly_name": "Power"}
     )
-    hass.states.async_set("sensor.total", "unknown", {"friendly_name": "Total"})
+    hass.states.async_set("sensor.total", "5", {"friendly_name": "Total"})
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
@@ -386,6 +386,29 @@ async def test_wrong_energy_unit_names_the_counter(hass: HomeAssistant) -> None:
         assert result["errors"] == {"base": "energy_unit"}
         assert result["description_placeholders"]["entity"] == name
         assert result["description_placeholders"]["unit"] == unit
+
+
+async def test_counter_without_a_value_yet_is_accepted(hass: HomeAssistant) -> None:
+    """A Riemann sum that never had a value has no unit yet (issue #13: the
+    HeishaMon cooling totals of a heat pump that never cooled)."""
+    hass.states.async_set("sensor.heat", "1.0", ENERGY)
+    hass.states.async_set("sensor.elec", "1.0", ENERGY)
+    hass.states.async_set("sensor.cool_heat", "unknown", {"friendly_name": "Cool"})
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"name": "WP", "source": "manual"}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {
+            **EMPTY_SECTIONS,
+            "heating": {"heat_heating": "sensor.heat", "elec_heating": "sensor.elec"},
+            "cooling": {"heat_cooling": "sensor.cool_heat"},
+        },
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
 
 
 async def test_manual_compressor_only_is_cycling(hass: HomeAssistant) -> None:

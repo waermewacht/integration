@@ -137,7 +137,7 @@ from .const import (
     STORAGE_VERSION,
 )
 from .costs import BOILER_EFFICIENCY_HS
-from .counter import UNIT_FACTORS, Counter, CounterEvent, to_kwh
+from .counter import Counter, CounterEvent, to_kwh
 from .curve import curve_as_dicts, daily_samples, performance_curve
 from .cycling import (
     PROJECTION_DAYS,
@@ -170,7 +170,7 @@ from .duty import (
     statistics_classes,
 )
 from .energy import Kind, Totals, building_hours, replace_boiler
-from .entity import own_entities
+from .entity import own_entities, unusable_energy_unit
 from .health import (
     AUX_KWH,
     BASIS_LIFT,
@@ -3428,10 +3428,7 @@ class HeatPumpRuntime:
             state = self.hass.states.get(entity_id)
             if state is None:
                 missing.append(entity_id)
-            elif (
-                signal in self.counters
-                and state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) not in UNIT_FACTORS
-            ):
+            elif signal in self.counters and unusable_energy_unit(state):
                 wrong_unit.append(entity_id)
         self._set_issue("missing_entity", missing)
         self._set_issue("own_entity", self._own)

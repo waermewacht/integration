@@ -121,7 +121,7 @@ from .dated import CHANGE_FROM as DATED_FROM
 from .dated import analysis_day
 from .day_counters import async_wrong_counters, wrong_kind
 from .duty import MINUTE_FACTORS
-from .entity import own_entities
+from .entity import own_entities, unusable_energy_unit
 from .health import DROP_PERCENT, MILD_FROM
 from .health_extra import LPH_FACTORS
 from .model import (
@@ -445,11 +445,10 @@ def wrong_energy_unit(
         if (entity_id := entities.get(signal.value)) is None:
             continue
         state = hass.states.get(entity_id)
-        if state is None:
+        if state is None or not unusable_energy_unit(state):
             continue
         unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
-        if unit not in UNIT_FACTORS:
-            return f"{state.name} ({entity_id})", str(unit) if unit else "–"
+        return f"{state.name} ({entity_id})", str(unit) if unit else "–"
     return None
 
 

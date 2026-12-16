@@ -5,18 +5,36 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.const import (
+    ATTR_UNIT_OF_MEASUREMENT,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+)
+from homeassistant.core import HomeAssistant, State, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity import Entity
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, VERSION
+from .counter import UNIT_FACTORS
 from .write_gate import WriteGate, shown
 
 if TYPE_CHECKING:
     from . import WaermewachtConfigEntry
     from .runtime import HeatPumpRuntime
+
+
+def unusable_energy_unit(state: State) -> bool:
+    """An energy counter whose unit is not Wh, kWh or MWh. One that never had
+    a value (unknown or unavailable, no unit yet) is not: a Riemann sum such
+    as the cooling totals of HeishaMon takes its unit from its source only
+    with the first value (issue #13: a heat pump that never cooled). It is
+    counted once it reports one; non-numeric states are not read anyway."""
+    unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
+    if unit is None and state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE):
+        return False
+    return unit not in UNIT_FACTORS
 
 
 def own_entities(hass: HomeAssistant, entity_ids: Iterable[str]) -> list[str]:
