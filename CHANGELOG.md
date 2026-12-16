@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### Geändert
+
+- **Einrichtung: Die Meldung zur Einheit nennt den Zähler:** Statt „Ein Energiezähler hat nicht die Einheit Wh, kWh oder MWh“ steht jetzt da, welcher Zähler gemeint ist und welche Einheit er meldet, etwa „Aquarea DHW Power Consumed (sensor.…) … (Einheit: W)“. Bisher musste man alle Felder durchsuchen. (danke an @hgehrts und @zeror)
+
 ## 0.24.1 – 2026-12-16
 
 ### Behoben

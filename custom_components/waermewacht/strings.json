@@ -446,7 +446,7 @@
     },
     "error": {
       "no_mode": "Choose a heat and an electricity meter for at least one mode, or at least the compressor (then cycling and electricity only, no ratios).",
-      "energy_unit": "An energy meter has no unit Wh, kWh or MWh.",
+      "energy_unit": "“{entity}” is not an energy counter in Wh, kWh or MWh (unit: {unit}). “–” means the sensor reports no unit yet, for example because it has had no value.",
       "compressor_text": "The compressor reports a text instead of on/off or a number. Choose an entity that is on while it runs or above 0 (speed, frequency, capacity in %); a status text is not enough.",
       "aux_twice": "Backup heater either per mode or as total, not both.",
       "elec_twice": "Compressor electricity either per mode or as total, not both.",

@@ -1124,8 +1124,12 @@ def _build(lang: int) -> dict:
                 ),
                 "energy_unit": t(
                     (
-                        "An energy meter has no unit Wh, kWh or MWh.",
-                        "Ein Energiezähler hat nicht die Einheit Wh, kWh oder MWh.",
+                        "“{entity}” is not an energy counter in Wh, kWh or MWh "
+                        "(unit: {unit}). “–” means the sensor reports no unit "
+                        "yet, for example because it has had no value.",
+                        "„{entity}“ ist kein Energiezähler in Wh, kWh oder MWh "
+                        "(Einheit: {unit}). „–“ heißt: Der Sensor meldet noch "
+                        "keine Einheit, etwa weil er noch keinen Wert hatte.",
                     )
                 ),
                 "compressor_text": t(

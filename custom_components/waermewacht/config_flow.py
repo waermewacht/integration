@@ -429,15 +429,27 @@ def validate(hass: HomeAssistant, entities: dict[str, str]) -> str | None:
             and parse_compressor(state.state) is None
         ):
             return "compressor_text"
+    if wrong_energy_unit(hass, entities) is not None:
+        return "energy_unit"
+    return None
+
+
+def wrong_energy_unit(
+    hass: HomeAssistant, entities: dict[str, str]
+) -> tuple[str, str] | None:
+    """The first energy counter without Wh, kWh or MWh, for the message:
+    (name and entity id, its unit or a dash). The error alone did not say
+    which of up to a dozen fields it meant (issue #13: the chosen heating
+    totals were fine)."""
     for signal in ENERGY_SIGNALS:
         if (entity_id := entities.get(signal.value)) is None:
             continue
         state = hass.states.get(entity_id)
-        if (
-            state is not None
-            and state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) not in UNIT_FACTORS
-        ):
-            return "energy_unit"
+        if state is None:
+            continue
+        unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
+        if unit not in UNIT_FACTORS:
+            return f"{state.name} ({entity_id})", str(unit) if unit else "–"
     return None
 
 
@@ -811,7 +823,11 @@ class WaermewachtConfigFlow(ConfigFlow, domain=DOMAIN):
             if error is None:
                 return await self._async_finish(values)
             errors["base"] = error
-        placeholders = {"issues_url": ISSUES_URL}
+        placeholders = {"issues_url": ISSUES_URL, "entity": "", "unit": ""}
+        if errors.get("base") == "energy_unit" and (
+            wrong := wrong_energy_unit(self.hass, values)
+        ):
+            placeholders["entity"], placeholders["unit"] = wrong
         if self._moved:
             placeholders["moved"] = ", ".join(
                 f"{old} → {new}" for old, new in sorted(self._moved.items())
