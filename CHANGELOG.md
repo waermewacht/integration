@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+## 0.24.2 – 2026-12-16
+
 ### Behoben
 
 - **HeishaMon ohne Kühlbetrieb ließ sich nicht einrichten:** Die Vorlage trägt die Kühl-Summen ein, und solange die Wärmepumpe nie gekühlt hat, haben sie noch keine Einheit. Die Einrichtung meldete deshalb „kein Energiezähler“. Ein Zähler, der noch nie einen Wert hatte, hält die Einrichtung jetzt nicht mehr auf und erzeugt keinen Reparaturhinweis; er zählt, sobald er den ersten Wert meldet. (danke an @zeror)
