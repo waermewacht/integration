@@ -77,7 +77,8 @@ async def test_comparison_with_an_old_oil_boiler(
     )
     hass.states.async_set(COMPRESSOR, "on")
     hass.states.async_set(ACTIVITY, "Heizen")
-    await tick(hass, freezer, 30)
+    # Two hours: 100 kWh in half an hour would be above MAX_POWER_KW, a glitch.
+    await tick(hass, freezer, 120)
     set_counters(hass, 1100.0, 325.0)  # 100 kWh heat for 25 kWh electricity
     await tick(hass, freezer, 1)
 

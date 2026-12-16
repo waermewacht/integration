@@ -495,16 +495,29 @@ async def test_status_messages_entered_again_and_again(
 async def test_status_messages_before_a_defrost(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory
 ) -> None:
-    """The flow monitor directly before each defrost (compressor running) is
-    part of the defrost; the same text amid a cycle counts."""
+    """The flow monitor while the compressor runs through is normal (simon42
+    95035 #362); with a stop, directly before a defrost it is part of the
+    defrost; the same text amid a cycle without a defrost counts."""
     entry = await setup(hass)
     problem = entity_id(hass, entry, "binary_sensor", "status_messages")
     hass.states.async_set(COMPRESSOR, "on")
+    hass.states.async_set(ACTIVITY, "Heizen")
+    await tick(hass, freezer, 20)
+    # Running through: neither counted nor dropped before a defrost.
+    hass.states.async_set(ACTIVITY, "Durchflussüberwachung")
+    await tick(hass, freezer, 1)
+    hass.states.async_set(ACTIVITY, "Heizen")
+    await tick(hass, freezer, 15)
+    assert hass.states.get(problem).attributes["entries_7d"] == 0
+
+    # The compressor stops during the text, a defrost follows: part of it.
     for _ in range(4):
         hass.states.async_set(ACTIVITY, "Heizen")
         await tick(hass, freezer, 20)
         hass.states.async_set(ACTIVITY, "Durchflussüberwachung")
+        hass.states.async_set(COMPRESSOR, "off")
         await tick(hass, freezer, 2)
+        hass.states.async_set(COMPRESSOR, "on")
         hass.states.async_set(ACTIVITY, "Abtauen")
         await tick(hass, freezer, 4)
     hass.states.async_set(ACTIVITY, "Heizen")
@@ -514,9 +527,11 @@ async def test_status_messages_before_a_defrost(
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
     assert diagnostics["events"]["status:before_defrost"] == 4
 
-    # Amid the cycle, no defrost within ten minutes: counted.
+    # Amid the cycle with a stop, no defrost within ten minutes: counted.
     hass.states.async_set(ACTIVITY, "Durchflussüberwachung")
+    hass.states.async_set(COMPRESSOR, "off")
     await tick(hass, freezer, 1)
+    hass.states.async_set(COMPRESSOR, "on")
     hass.states.async_set(ACTIVITY, "Heizen")
     await tick(hass, freezer, 15)
     hass.states.async_set(ACTIVITY, "Abtauen")
