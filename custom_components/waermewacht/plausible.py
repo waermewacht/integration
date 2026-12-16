@@ -4,7 +4,7 @@ Pure Python, no Home Assistant imports. The live counters (counter.py) check
 every reading; changes read back from the statistics (look-back before the
 setup, hourly booking, gas counters, house meters for the allocation) are
 checked here (rule in plausible_hours, same as in Tarifwacht and
-Einspeisewacht).
+Einspeisewacht; only the small step backs of `dip_kwh` are Wärmewacht's).
 
 Left-out hours are missing hours for the caller, never 0.
 """
@@ -18,7 +18,9 @@ HOUR = timedelta(hours=1)
 
 
 def plausible_hours(
-    rows: Iterable[tuple[datetime, float, float | None]], max_kwh: float
+    rows: Iterable[tuple[datetime, float, float | None]],
+    max_kwh: float,
+    dip_kwh: float = 0.0,
 ) -> tuple[dict[datetime, float], list[datetime]]:
     """Hourly changes of a meter (start, change in kWh, state of the row;
     in order) split into the plausible ones and the hours left out.
@@ -42,20 +44,41 @@ def plausible_hours(
     rule in Tarifwacht (lookback.plausible_hours), Wärmewacht
     (plausible.plausible_hours) and Einspeisewacht (report.plausible_hours);
     only the bound per hour differs.
+
+    `dip_kwh` (heat pump counters only): a step back of at most this much in
+    all is no restarted sum but a dip, as in the live counter (counter.py,
+    CounterEvent.DIP). Heat counters subtract the heat a defrost takes from
+    the house, and an hour that ends a run with a defrost is negative in all
+    (a few tenths of a kWh). The hour stays with 0, and the following hours
+    book only what rises above the level before the dip: the net heat. The
+    electricity of the hour is no longer dropped with it (drop_together); with
+    no heat left it counts as standby (by_hour), a few hours a week at most.
+    A larger step back in all is left out as before, and so is the fall back
+    after a jump.
     """
     kept: dict[datetime, float] = {}
     left_out: list[datetime] = []
     jump_state: float | None = None
     previous: datetime | None = None
+    # Below the level before a dip (≤ 0): taken from the next rises.
+    dip = 0.0
     for hour, change, state in rows:
         hours = 1.0 if previous is None else (hour - previous) / HOUR
         previous = hour
         bound = max_kwh * max(hours, 1.0)
         back = jump_state is not None and state is not None and state < jump_state
-        if change < 0 or change > bound or back:
+        if (change < 0 and dip + change < -dip_kwh) or change > bound or back:
             left_out.append(hour)
             jump_state = state if change > bound else None
+            dip = 0.0
         else:
+            if change < 0:
+                dip += change
+                change = 0.0
+            elif dip < 0:
+                taken = min(change, -dip)
+                dip += taken
+                change -= taken
             kept[hour] = change
             # A wrong reading may last a few hours: the fall back comes later.
             if state is None:

@@ -137,7 +137,7 @@ from .const import (
     STORAGE_VERSION,
 )
 from .costs import BOILER_EFFICIENCY_HS
-from .counter import Counter, CounterEvent, to_kwh
+from .counter import RESET_MIN_KWH, Counter, CounterEvent, to_kwh
 from .curve import curve_as_dicts, daily_samples, performance_curve
 from .cycling import (
     PROJECTION_DAYS,
@@ -324,6 +324,10 @@ HOURLY_STALE = timedelta(hours=30)
 HOURLY_MARGIN = 1.5
 # Hours left out of the statistics kept per counter for the report.
 REJECTED_KEPT = 3
+# A step back of a counter in the statistics up to this much in all is a dip
+# (defrost), as in the live counter without its 10 % part: the sum of the
+# statistics may restart by any amount (plausible_hours, dip_kwh).
+STATISTICS_DIP_KWH = RESET_MIN_KWH
 DAY = timedelta(days=1)
 # Flow and return swapped (docs/GESUNDHEITSCHECK.md 4.10 d): the daily mean
 # spread while heating below this, after at least an hour of heating.
@@ -705,10 +709,11 @@ class HeatPumpRuntime:
         self._legacy_unshifted = False
         self._adjusting = False
         self.events: dict[str, int] = {}  # counter events, unknown units (diagnostics)
-        # Latest hours left out of the statistics per counter (report): the
-        # count in `events` grows with each read, not with each hour. Not
+        # Latest hours left out of the statistics per counter (report). Not
         # stored; the next read of the statistics finds them again.
         self.rejected_hours: dict[str, list[datetime]] = {}
+        # Every hour left out so far per counter (events count each once).
+        self.rejected_seen: dict[str, set[datetime]] = {}
         # Readings around the last jumps: show whether a source caught up or
         # glitched (diagnostics).
         self.jumps: list[dict[str, Any]] = []
@@ -2623,7 +2628,9 @@ class HeatPumpRuntime:
             rejected: set[datetime] = set()
             for entity_id in (*older, primary):
                 kept, left_out = plausible_hours(
-                    rows.get(entity_id, []), MAX_POWER_KW * HOURLY_MARGIN
+                    rows.get(entity_id, []),
+                    MAX_POWER_KW * HOURLY_MARGIN,
+                    STATISTICS_DIP_KWH,
                 )
                 merged.update(kept)
                 for hour in left_out:
@@ -2631,7 +2638,6 @@ class HeatPumpRuntime:
                         merged.pop(hour, None)  # not filled in from an older id
                 rejected.update(left_out)
             if rejected:
-                self._count(f"hour_rejected:{signal}")
                 self._note_rejected(signal, rejected)
                 # An older id may fill in an hour the primary has no row for.
                 missing[signal] = {h for h in rejected if h not in merged}
@@ -3289,7 +3295,12 @@ class HeatPumpRuntime:
         self.events[key] = self.events.get(key, 0) + 1
 
     def _note_rejected(self, signal: Signal, hours: Collection[datetime]) -> None:
-        """Keep the latest REJECTED_KEPT hours left out for `signal`."""
+        """Keep the latest REJECTED_KEPT hours left out for `signal` and count
+        each hour once: every read of the statistics (cards, analysis, hourly
+        booking) finds the same hours again."""
+        seen = self.rejected_seen.setdefault(signal.value, set())
+        seen.update(hours)
+        self.events[f"hour_rejected:{signal.value}"] = len(seen)
         found = {*self.rejected_hours.get(signal.value, []), *hours}
         self.rejected_hours[signal.value] = sorted(found)[-REJECTED_KEPT:]
 

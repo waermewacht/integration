@@ -101,3 +101,63 @@ def test_a_day_counter_reset_stays() -> None:
     kept, left_out = plausible_hours(data[1:], 75.0)
     assert left_out == []
     assert sum(kept.values()) == pytest.approx(1.0 + 0.4 + 1.0)
+
+
+def test_a_defrost_dip_is_netted_with_the_next_hours() -> None:
+    """A heat counter (EMS-ESP) subtracts the heat of a defrost: the hour
+    ending a run with a defrost is negative in all. It stays with 0, and the
+    next rises book only what lies above the level before (as the live
+    counter), so the sum is the net heat."""
+    data = [
+        (H0, 1.2, 100.0),
+        (H0 + timedelta(hours=1), -0.35, 99.65),  # defrost at the end
+        (H0 + timedelta(hours=2), 0.0, 99.65),
+        (H0 + timedelta(hours=3), 0.2, 99.85),
+        (H0 + timedelta(hours=4), 1.5, 101.35),
+    ]
+    kept, left_out = plausible_hours(data, 75.0, 1.0)
+    assert left_out == []
+    assert kept == {
+        H0: 1.2,
+        H0 + timedelta(hours=1): 0.0,
+        H0 + timedelta(hours=2): 0.0,
+        H0 + timedelta(hours=3): 0.0,
+        H0 + timedelta(hours=4): pytest.approx(1.35),
+    }
+    assert sum(kept.values()) == pytest.approx(1.2 - 0.35 + 0.2 + 1.5)
+    # Without dip_kwh (gas, house meters): left out as before.
+    assert plausible_hours(data, 75.0)[1] == [H0 + timedelta(hours=1)]
+
+
+def test_dips_beyond_the_limit_in_all_are_left_out() -> None:
+    """Step backs add up: beyond dip_kwh in all, the sum restarted. After an
+    hour left out, the level starts anew."""
+    data = [
+        (H0, 1.0, 100.0),
+        (H0 + timedelta(hours=1), -0.6, 99.4),
+        (H0 + timedelta(hours=2), -0.6, 98.8),  # -1.2 in all: left out
+        (H0 + timedelta(hours=3), 0.5, 99.3),
+        (H0 + timedelta(hours=4), -5.0, None),  # sum restarted
+        (H0 + timedelta(hours=5), 0.7, None),
+    ]
+    kept, left_out = plausible_hours(data, 75.0, 1.0)
+    assert left_out == [H0 + timedelta(hours=2), H0 + timedelta(hours=4)]
+    assert kept == {
+        H0: 1.0,
+        H0 + timedelta(hours=1): 0.0,
+        H0 + timedelta(hours=3): 0.5,
+        H0 + timedelta(hours=5): 0.7,
+    }
+
+
+def test_the_fall_back_after_a_jump_stays_left_out_with_dips() -> None:
+    """A small fall back after a jump is no dip: the jump rule comes first."""
+    data = [
+        (H0, 0.5, 7.5),
+        (H0 + timedelta(hours=1), 7492.5, 7500.0),
+        (H0 + timedelta(hours=2), -0.2, 7.9),
+        (H0 + timedelta(hours=3), 0.3, 8.2),
+    ]
+    kept, left_out = plausible_hours(data, 75.0, 1.0)
+    assert left_out == [H0 + timedelta(hours=1), H0 + timedelta(hours=2)]
+    assert kept == {H0: 0.5, H0 + timedelta(hours=3): 0.3}
