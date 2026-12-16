@@ -2,6 +2,12 @@
 
 ## Unveröffentlicht
 
+## 0.24.0 – 2026-12-16
+
+### Bitte prüfen
+
+- **EMS-ESP (Bosch, Buderus): Steht unter „Durchfluss“ der Sensor PC1 (Heizkreis)? Dann auf PC0 umstellen.** Unter *Neu konfigurieren* `sensor.boiler_pc0flow` eintragen: Wärmewacht misst die Spreizung an der Wärmepumpe, der Durchfluss muss dazu passen. Wer das Feld leer gelassen hat, weil PC0 beim Einrichten nicht verfügbar war, trägt es dort ebenso ein. Mehr unter „Behoben“.
+
 ### Neu
 
 - **Stromkosten heute und gestern:** zwei neue Sensoren wie „Stromkosten Monat“, mit denselben Attributen zum Strom aus dem Netz und aus PV oder Akku. Beide sind ab Werk deaktiviert; aktivieren kannst du sie beim Wärmewacht-Gerät. Deaktiviert rechnen und schreiben sie nichts. „Heute“ steigt wie der Monat in Schritten von 10 Cent, „gestern“ ändert sich einmal am Tag und ist auf den Cent genau. Den eigenen Anteil kennt Wärmewacht erst, wenn Home Assistant die Stunde in der Statistik geschrieben hat; bis dahin zählt die laufende Stunde als Netzstrom. (danke an MelleD, simon42-Forum)
@@ -18,7 +24,7 @@
 
 ### Geändert
 
-- **Luxtronik (alpha innotec, Novelan) nicht mehr Beta.** An einer echten Anlage geprüft: Die Vorlage findet alle Zähler, auch Strom je Betriebsart, mit den richtigen Einheiten und Zustandsklassen. In der Einrichtung steht sie deshalb jetzt ohne „(beta)“.
+- **Luxtronik (alpha innotec, Novelan) nicht mehr Beta.** An einer echten Anlage geprüft: Die Vorlage findet alle Zähler, auch Strom je Betriebsart, mit den richtigen Einheiten und Zustandsklassen. In der Einrichtung steht sie deshalb jetzt ohne „(beta)“. (danke an Tialk, simon42-Forum)
 - **Heizkurve prüfen: realistischere Ventil-Schwellen für motorische Stellantriebe:** Bei motorischen Stellantrieben am Verteiler oder an voreingestellten Heizkörperventilen kommt ab etwa 50 % Öffnung kaum noch mehr Durchfluss nach, und Proportionalregler fahren bei einer kleinen Untertemperatur im Tagesmittel selten an 90 % heran, während wöchentliche Entkalkungsfahrten den beobachteten Höchstwert auf 100 % setzen. „Höher als nötig“ verlangt beim weitesten Ventil deshalb jetzt höchstens 35 % statt 50 % im Tagesmittel, und „zu tief“ greift bei echten Ventilöffnungen schon ab 60 % (beim reinen Heizanteil ohne Ventil bleibt es bei 90 %). Die Karte „Gesundheit“ nennt bei „zu tief“ jetzt den betroffenen Raum (neues Attribut `cold_room` je Band) und rät, den Durchfluss zum Raum (hydraulischer Abgleich) oder die Kurve zu prüfen.
 - **Heizkurve prüfen: „Heizanteil“ statt „Ventil“:** Meldet ein Thermostat keine Ventilöffnung, nimmt Wärmewacht den Anteil der Zeit, in der es heizt. Die Karte schreibt dann „höchster Heizanteil“ statt „weitestes Ventil“; neues Attribut `lead_share` je Band. (danke an ottokar, simon42-Forum)
 - **Hinweis am Feld „Durchfluss“:** gemeint ist der Durchfluss durch die Wärmepumpe, dort, wo Vor- und Rücklauf gemessen werden, nicht der eines Heizkreises; bei Bosch/Buderus über EMS-ESP also PC0, nicht PC1. Bisher stand dort „Durchfluss im Heizkreis“. (danke an LoQue, simon42-Forum)
