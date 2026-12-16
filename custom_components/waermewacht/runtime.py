@@ -634,8 +634,11 @@ class HeatPumpRuntime:
         self.degree_days_same_period: DegreeDays | None = None
         self.analysed_at: datetime | None = None
         # First hour with data since the previous season (daily analysis):
-        # base prices count from there (costs.compare_costs).
+        # base prices count from there (costs.compare_costs). Stored, so a
+        # restart does not count them from the period start until the
+        # analysis has run again (waermewacht/integration#14).
         self.data_from: datetime | None = None
+        self._data_from_known = False
         self._analysis_day: date | None = None
         self._counter_check_day: date | None = None  # last check of counter kinds
         self._analysing = False
@@ -1712,7 +1715,11 @@ class HeatPumpRuntime:
                 previous.astimezone(self.tz).date(),
                 max(previous.astimezone(self.tz).date(), year_before(today)),
             )
-            self.data_from = min(hours) if hours else None
+            data_from = min(hours) if hours else None
+            if not self._data_from_known or data_from != self.data_from:
+                self._dirty = True  # stored only when it changes
+            self.data_from = data_from
+            self._data_from_known = True
             self.analysed_at = now
             self.starts_baseline = await self._async_starts_baseline(current, now)
             self.starts_year_ago = await self._async_starts_year_ago(now)
@@ -2439,12 +2446,27 @@ class HeatPumpRuntime:
         self._flow_verdict = found.evidence if found.problem else None
         self._dirty = True
 
+    def _analysis_possible(self) -> bool:
+        return (
+            Signal.OUTDOOR_TEMP in self.entities
+            and "recorder" in self.hass.config.components
+        )
+
+    @property
+    def base_prices_pending(self) -> bool:
+        """Whether the first hour with data (`data_from`, where the base
+        prices start) is still to come from the first analysis after the
+        setup: costs with base prices wait for it instead of counting them
+        from the period start for a few minutes (waermewacht/integration#14).
+        Once the analysis has run, even failed, they count as before."""
+        return (
+            not self._data_from_known
+            and self._analysis_day is None
+            and self._analysis_possible()
+        )
+
     def _analysis_due(self, now: datetime) -> bool:
-        if (
-            self._analysing
-            or Signal.OUTDOOR_TEMP not in self.entities
-            or "recorder" not in self.hass.config.components
-        ):
+        if self._analysing or not self._analysis_possible():
             return False
         if self._analysis_day is None:
             return now - self._started_at >= ANALYSIS_DELAY
@@ -3753,6 +3775,17 @@ class HeatPumpRuntime:
             "verdict_entities": self._verdict_entities(),
             "backfill_until": _iso(self.backfill_until),
             "booked_until": _iso(self.booked_until),
+            # Only once an analysis found it, with the option it depends on.
+            **(
+                {
+                    "data_from": {
+                        "at": _iso(self.data_from),
+                        "analysis_from": _iso(self.analysis_from),
+                    }
+                }
+                if self._data_from_known
+                else {}
+            ),
             "flow_rate": self.flow_rate.as_dict(),
             "flow_verdict": self._flow_verdict,
             "zero_flow_seconds": round(self._zero_flow.seconds),
@@ -3864,6 +3897,14 @@ class HeatPumpRuntime:
                 self._zero_flow.seconds = 0.0
         booked = data.get("booked_until")
         self.booked_until = datetime.fromisoformat(booked) if booked else None
+        # Found with another "analysis from": the analysis finds it anew.
+        stored_from = data.get("data_from")
+        if isinstance(stored_from, dict) and stored_from.get("analysis_from") == _iso(
+            self.analysis_from
+        ):
+            at = stored_from.get("at")
+            self.data_from = datetime.fromisoformat(at) if at else None
+            self._data_from_known = True
 
     def history_dict(self) -> dict[str, Any]:
         return {

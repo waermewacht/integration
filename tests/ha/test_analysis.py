@@ -711,3 +711,63 @@ async def test_analysis_from_cuts_the_seasons_and_the_diary(
     assert current == datetime(2026, 6, 30, 22, tzinfo=UTC)
     assert previous == datetime(2025, 6, 30, 22, tzinfo=UTC)
     assert runtime.analysis_diary() is runtime.diary
+
+
+@pytest.mark.freeze_time(NOW)
+async def test_base_prices_from_the_first_hour_with_data(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """Issue #14: the savings jumped once after every restart. The base
+    prices count from the first hour with data, which only the analysis
+    finds; until it had run, they counted from the season start. Now the
+    costs wait for the first analysis, and the hour is kept over restarts."""
+    for statistic_id, mean in (
+        (HEAT_HEATING, False),
+        (ELEC_HEATING, False),
+        (OUTDOOR, True),
+    ):
+        import_series(hass, statistic_id, mean=mean)
+    await async_wait_recording_done(hass)
+    await hass.config.async_set_time_zone("Europe/Berlin")
+    hass.states.async_set(HEAT_HEATING, f"{HOURS:.1f}", ENERGY)
+    hass.states.async_set(ELEC_HEATING, f"{HOURS / 4:.1f}", ENERGY)
+    hass.states.async_set(OUTDOOR, "1.0", TEMPERATURE)
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="WP",
+        data=entry_data(
+            entities={
+                "heat_heating": HEAT_HEATING,
+                "elec_heating": ELEC_HEATING,
+                "outdoor_temp": OUTDOOR,
+            }
+        ),
+        # 365 € a year: 1 € a day.
+        options={"electricity_price": 30.0, "gas_price": 10.0, "gas_base_price": 365.0},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    savings = er.async_get(hass).async_get_entity_id(
+        "sensor", DOMAIN, f"{entry.entry_id}_gas_savings_season"
+    )
+    # Before the first analysis: unknown, not the base price since July.
+    assert hass.states.get(savings).state == "unknown"
+
+    freezer.tick(timedelta(minutes=3))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    data_from = entry.runtime_data.data_from
+    assert FIRST_HOUR <= data_from <= FIRST_HOUR + timedelta(hours=1)
+    state = hass.states.get(savings)
+    assert state.state != "unknown"
+    # About three and a half days at 1 € (from July it would be about 195 €).
+    base = state.attributes["gas_base_cost_eur"]
+    assert 2 < base < 5
+
+    # After a restart at once, before the analysis has run again.
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.runtime_data.data_from == data_from
+    assert entry.runtime_data.analysed_at is None
+    assert hass.states.get(savings).attributes["gas_base_cost_eur"] == base

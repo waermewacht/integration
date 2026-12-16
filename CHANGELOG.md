@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### Behoben
+
+- **Ersparnis und Kosten der Saison springen nach einem Neustart nicht mehr kurz nach oben:** Die Grundpreise zählen ab der ersten Stunde mit Daten. Diese Stunde kannte Wärmewacht nach einem Neustart erst wieder nach ein paar Minuten, bis dahin zählten die Grundpreise ab Saisonbeginn. Fingen deine Daten erst nach dem Saisonbeginn an, etwa bei einer neuen Wärmepumpe, stand die Ersparnis kurz um den Gas-Grundpreis dieser Zeit zu hoch und fiel dann zurück. Jetzt merkt sich Wärmewacht die Stunde. Direkt nach dem Einrichten bleiben die Kosten die ersten Minuten unbekannt, bis sie feststeht. (danke an @obert99)
+
 ## 0.24.0 – 2026-12-16
 
 ### Bitte prüfen

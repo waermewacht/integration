@@ -577,7 +577,10 @@ def _bounds(
 
 def _comparison(runtime: HeatPumpRuntime, period: Period) -> CostComparison | None:
     """Costs of the period: with the fixed price of the options, or hour by
-    hour with the prices of the price sensor (price_feed.py)."""
+    hour with the prices of the price sensor (price_feed.py). Unknown until
+    the first hour with data is known: the base prices start there."""
+    if runtime.base_prices_pending:
+        return None
     if (bounds := _bounds(runtime, period)) is None:
         return None
     totals, start, end = bounds
