@@ -666,11 +666,11 @@ def _allocation_attributes(runtime: HeatPumpRuntime, period: Period) -> dict[str
     feed = runtime.prices
     if feed is None or feed.rule is None:
         return {"allocation": NONE}
-    bounds = _bounds(runtime, period)
-    found = None if bounds is None else feed.allocation(*bounds)
-    if bounds is None or found is None:
+    if (bounds := _bounds(runtime, period)) is None:
         return {"allocation": feed.rule}
-    _, start, end = bounds
+    totals, start, end = bounds
+    if (found := feed.allocation(start, totals, end)) is None:
+        return {"allocation": feed.rule}
     share = found.grid_share
     return {
         "allocation": feed.rule,
