@@ -378,7 +378,7 @@ All entities belong to a separate device per heat pump. Which ones are created d
 | COP heating+DHW *period* | heating or hot water complete |
 | EER cooling *period* | heat and electricity cooling |
 
-*Period* is **today**, **yesterday**, **month**, **season** or **total**: up to 20 sensors without a unit. Today and yesterday swing a lot and are therefore disabled by default. The season of cooling is the calendar year: cooling runs from spring to autumn, and a heating season starting in July would split it. "Total" goes as far back as the long-term statistics of your meters at the time of setup.
+*Period* is **today**, **yesterday**, **month**, **season** or **total**: up to 20 sensors without a unit. Today and yesterday swing a lot and are therefore disabled by default. **To enable one:** *Settings → Devices & services → Wärmewacht*, open your device, under "Sensors" at the bottom tap "+… disabled entities", tap the sensor, then the gear in the dialog and "Enable" next to "This entity is disabled.". After about 30 seconds it is there. The season of cooling is the calendar year: cooling runs from spring to autumn, and a heating season starting in July would split it. "Total" goes as far back as the long-term statistics of your meters at the time of setup.
 
 - Factor per mode = heat / electricity (compressor plus backup heater), **without** standby.
 - Heating + hot water = heat of both / (electricity of both + standby). This corresponds to a seasonal performance factor.
@@ -527,7 +527,7 @@ With an electricity price or an electricity price sensor in the [settings](#sett
 | Entity | Unit | Meaning | Needs |
 | --- | --- | --- | --- |
 | Electricity cost month, season | € | all electricity of the heat pump (all modes, standby, backup heater) × electricity price, plus the prorated electricity base price; in steps of 10 cents | electricity price and an electricity meter |
-| Electricity cost today, yesterday | € | as above, for the running or the previous day; disabled by default. "Today" in steps of 10 cents, "yesterday" to the cent, once a day. The own share (PV, battery) counts only once the hour is in the statistics | electricity price and an electricity meter |
+| Electricity cost today, yesterday | € | as above, for the running or the previous day; disabled by default (enable as for the [performance factors](#performance-factors)). "Today" in steps of 10 cents, "yesterday" to the cent, once a day. The own share (PV, battery) counts only once the hour is in the statistics | electricity price and an electricity meter |
 | Heat cost per kWh season | €/kWh | cost of heating and hot water (electricity with standby, prorated electricity base price) per kWh of heat; unknown below 0.5 kWh of heat | electricity price, heating or hot water complete |
 | Savings vs. old boiler season | € | cost of the old boiler for the same heat (gas with the prorated gas base price, or oil) minus the heat pump's cost of heating and hot water (electricity with standby, prorated electricity base price); in whole euros. Up to version 0.23 the sensor was called "Savings vs. gas boiler season", the entity ID stays | electricity price, gas working price or oil price, heating or hot water complete |
 

@@ -378,7 +378,7 @@ Alle Entitäten hängen an einem eigenen Gerät je Wärmepumpe. Welche entstehen
 | AZ Heizen+WW *Zeitraum* | Heizen oder Warmwasser vollständig |
 | EER Kühlen *Zeitraum* (Leistungszahl) | Wärme und Strom Kühlen |
 
-*Zeitraum* ist **heute**, **gestern**, **Monat**, **Saison** oder **gesamt**. Das sind zusammen bis zu 20 Sensoren ohne Einheit („AZ“ = Arbeitszahl). Heute und gestern schwanken stark und sind deshalb standardmäßig deaktiviert. Die Saison des Kühlens ist das Kalenderjahr: Gekühlt wird von Frühjahr bis Herbst, eine Heizsaison ab Juli würde das teilen. „Gesamt“ reicht so weit zurück wie die Langzeitstatistik deiner Zähler bei der Einrichtung.
+*Zeitraum* ist **heute**, **gestern**, **Monat**, **Saison** oder **gesamt**. Das sind zusammen bis zu 20 Sensoren ohne Einheit („AZ“ = Arbeitszahl). Heute und gestern schwanken stark und sind deshalb standardmäßig deaktiviert. **Einschalten:** *Einstellungen → Geräte & Dienste → Wärmewacht*, dein Gerät öffnen, unter „Sensoren“ ganz unten auf „+… deaktivierte Entitäten“, den Sensor antippen, im Fenster aufs Zahnrad und bei „Diese Entität ist deaktiviert.“ auf „Aktivieren“. Nach etwa 30 Sekunden ist er da. Die Saison des Kühlens ist das Kalenderjahr: Gekühlt wird von Frühjahr bis Herbst, eine Heizsaison ab Juli würde das teilen. „Gesamt“ reicht so weit zurück wie die Langzeitstatistik deiner Zähler bei der Einrichtung.
 
 - Arbeitszahl je Betriebsart = Wärme / Strom (Kompressor plus Heizstab), **ohne** Stillstand.
 - Heizen + Warmwasser = Wärme beider / (Strom beider + Stillstand). Das entspricht einer Jahresarbeitszahl.
@@ -527,7 +527,7 @@ Mit einem Strompreis oder Strompreis-Sensor in den [Einstellungen](#einstellunge
 | Entität | Einheit | Bedeutung | Braucht |
 | --- | --- | --- | --- |
 | Stromkosten Monat, Saison | € | aller Strom der Wärmepumpe (alle Betriebsarten, Stillstand, Heizstab) × Strompreis, plus anteiliger Strom-Grundpreis; in Schritten von 10 Cent | Strompreis und ein Stromzähler |
-| Stromkosten heute, gestern | € | wie oben, für den laufenden bzw. den vorigen Tag; standardmäßig deaktiviert. „Heute“ in Schritten von 10 Cent, „gestern“ auf den Cent genau, einmal am Tag. Der eigene Anteil (PV, Akku) zählt erst, wenn die Stunde in der Statistik steht | Strompreis und ein Stromzähler |
+| Stromkosten heute, gestern | € | wie oben, für den laufenden bzw. den vorigen Tag; standardmäßig deaktiviert (einschalten wie bei den [Arbeitszahlen](#arbeitszahlen)). „Heute“ in Schritten von 10 Cent, „gestern“ auf den Cent genau, einmal am Tag. Der eigene Anteil (PV, Akku) zählt erst, wenn die Stunde in der Statistik steht | Strompreis und ein Stromzähler |
 | Wärmekosten je kWh Saison | €/kWh | Kosten für Heizen und Warmwasser (Strom mit Stillstand, anteiliger Strom-Grundpreis) je kWh Wärme; unter 0,5 kWh Wärme unbekannt | Strompreis, Heizen oder Warmwasser vollständig |
 | Ersparnis ggü. altem Kessel Saison | € | Kosten des alten Kessels für dieselbe Wärme (Gas mit anteiligem Gas-Grundpreis, oder Öl) minus die Kosten der Wärmepumpe für Heizen und Warmwasser (Strom mit Stillstand, anteiliger Strom-Grundpreis); in ganzen Euro. Bis Version 0.23 hieß der Sensor „Ersparnis ggü. Gaskessel Saison“, die Entity-ID bleibt | Strompreis, Gas-Arbeitspreis oder Ölpreis, Heizen oder Warmwasser vollständig |
 
