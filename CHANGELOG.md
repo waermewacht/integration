@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+## 0.24.3 – 2026-12-17
+
 ### Behoben
 
 - **Abtauungen am Ende eines Laufs werden im Rückblick richtig verrechnet:** Manche Wärmezähler (etwa EMS-ESP) ziehen die Wärme einer Abtauung wieder ab. Endet ein Lauf mit einer Abtauung, ist die Stunde insgesamt leicht negativ. Wärmewacht hielt das beim Lesen der Statistik (Rückblick, Kennlinie, Nachtragen) für einen neu gestarteten Zähler und ließ die Stunde samt Strom weg; die Arbeitszahl lag dadurch etwas zu hoch. Jetzt wird so ein kleiner Rücksprung (bis 1 kWh) mit den folgenden Stunden verrechnet wie beim laufenden Zählen. Der Bericht für Fehlermeldungen zählt verworfene Stunden jetzt je Stunde statt je Lesung der Statistik.
