@@ -102,6 +102,7 @@ def test_every_tile_has_a_tooltip_in_both_languages() -> None:
     # Built from a variable (gas or oil, the ratio table).
     used |= {"gas_consumption_year", "oil_consumption_year"}
     used |= {"gas_cost_year", "oil_cost_year", "cost_month", "cost_season"}
+    used |= {"cost_today", "cost_yesterday"}
     used |= {"gas_savings_season", "heat_pump_share_month", "heat_pump_share_season"}
     used |= {f"scope_{s}" for s in ("heating", "dhw", "combined", "cooling")}
     used |= {f"period_{p}" for p in ("today", "month", "season", "total")}

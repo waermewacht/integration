@@ -786,7 +786,7 @@ Wärmewacht bringt eigene Karten mit, ganz ohne Zusatzkarten aus dem Marketplace
 | Wärmewacht Gesundheit (`…-health-card`) | jede Prüfung mit Punkt (grün, rot, grau), Befund in Worten und der entscheidenden Zahl |
 | Wärmewacht Takte (`…-cycling-card`) | Starts, Laufzeiten, kürzeste Pause, Kurzläufe, Abtauungen, Spreizung, Stillstand, Starts pro Jahr hochgerechnet (mit Fraunhofer-Feldtest) |
 | Wärmewacht Warmwasser (`…-dhw-card`) | letzte Ladung (Dauer, Temperaturhub) und die Ladungen der letzten 30 Tage |
-| Wärmewacht Kosten (`…-costs-card`) | Strom Monat und Saison (mit Netzbezug-Zähler auch der Anteil eigener Strom je Betriebsart), Kosten je kWh Wärme, Ersparnis gegenüber Gas |
+| Wärmewacht Kosten (`…-costs-card`) | Strom Monat und Saison, eingeschaltet auch heute und gestern (mit Netzbezug-Zähler auch der Anteil eigener Strom je Betriebsart), Kosten je kWh Wärme, Ersparnis gegenüber Gas |
 | Wärmewacht Hybridanlage (`…-hybrid-card`) | Anteil der Wärmepumpe, Wärme des Kessels |
 | Wärmewacht Kennlinie und Heizlast (`…-analysis-card`) | AZ-Kennlinie, Energiesignatur und gemessene Heizkurve (Vorlauf je Heiztag über der Außentemperatur, mit Heizkurven-Check farbig je Temperaturbereich) als Diagramm, Heizlast, Heizgrenze, Wärme je Gradtag, Vorlauf bei 0 °C; fehlt die Heizlast noch, was den Daten fehlt (etwa „2 von 8 Wochen“) |
 | Wärmewacht Wärme und Strom je Monat (`…-months-card`) | Säulen der letzten zwölf Monate aus der Langzeitstatistik, mit Arbeitszahl; Monate der laufenden Saison in voller Farbe, die davor blasser, eine Linie markiert den Saisonbeginn; dazu die Außentemperatur je Monat (Mittel als Linie, Min bis Max als Band, eigene Achse in °C), wenn der Außenfühler eine Langzeitstatistik hat (`state_class: measurement`) |

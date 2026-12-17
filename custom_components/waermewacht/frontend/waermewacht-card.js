@@ -98,6 +98,8 @@ const TEXT = {
       standby_power_7d: "Stillstand 7 Tage",
       ratio_dhw_last_charge: "Letzte Ladung",
       ratio_dhw_charges_30d: "Ladungen 30 Tage",
+      cost_today: "Strom heute",
+      cost_yesterday: "Strom gestern",
       cost_month: "Strom Monat",
       cost_season: "Strom Saison",
       heat_cost_season: "Wärme je kWh Saison",
@@ -135,6 +137,8 @@ const TEXT = {
       flow_temp: "Temperatur am Austritt der Wärmepumpe.",
       return_temp: "Temperatur am Eintritt der Wärmepumpe.",
       dhw_temp: "Temperatur im Warmwasserspeicher.",
+      cost_today: "Aller Strom der Wärmepumpe heute mal Strompreis, mit Stillstand und Heizstab. „eigen“: Strom aus PV oder Akku; die laufende Stunde zählt als Netzstrom, bis Home Assistant sie in die Statistik geschrieben hat.",
+      cost_yesterday: "Aller Strom der Wärmepumpe gestern mal Strompreis, mit Stillstand und Heizstab. „eigen“: Strom aus PV oder Akku, die Prozente sind der eigene Anteil je Betriebsart.",
       cost_month: "Aller Strom der Wärmepumpe mal Strompreis, mit Stillstand und Heizstab. „eigen“: Strom aus PV oder Akku, die Prozente sind der eigene Anteil je Betriebsart.",
       cost_season: "Aller Strom der Wärmepumpe mal Strompreis, mit Stillstand und Heizstab. „eigen“: Strom aus PV oder Akku, die Prozente sind der eigene Anteil je Betriebsart.",
       heat_cost_season: "Was eine kWh Wärme für Heizen und Warmwasser in dieser Saison gekostet hat.",
@@ -402,6 +406,8 @@ const TEXT = {
       standby_power_7d: "Standby 7 days",
       ratio_dhw_last_charge: "Last charge",
       ratio_dhw_charges_30d: "Charges 30 days",
+      cost_today: "Electricity today",
+      cost_yesterday: "Electricity yesterday",
       cost_month: "Electricity month",
       cost_season: "Electricity season",
       heat_cost_season: "Heat cost/kWh season",
@@ -439,6 +445,8 @@ const TEXT = {
       flow_temp: "Temperature at the heat pump's outlet.",
       return_temp: "Temperature at the heat pump's inlet.",
       dhw_temp: "Temperature in the hot water tank.",
+      cost_today: "All electricity of the heat pump today times the price, with standby and backup heater. \"own\": electricity from PV or battery; the running hour counts as grid electricity until Home Assistant has written it to the statistics.",
+      cost_yesterday: "All electricity of the heat pump yesterday times the price, with standby and backup heater. \"own\": electricity from PV or battery, the percentages are the own share per mode.",
       cost_month: "All electricity of the heat pump times the price, with standby and backup heater. \"own\": electricity from PV or battery, the percentages are the own share per mode.",
       cost_season: "All electricity of the heat pump times the price, with standby and backup heater. \"own\": electricity from PV or battery, the percentages are the own share per mode.",
       heat_cost_season: "What one kWh of heat for heating and hot water cost this season.",
@@ -1389,7 +1397,8 @@ class WaermewachtCard extends HTMLElement {
   }
 
   _costs(t) {
-    return this._grid(["cost_month", "cost_season", "heat_cost_season", "gas_savings_season"]
+    // "today" and "yesterday" are off by default: without a state no tile.
+    return this._grid(["cost_today", "cost_yesterday", "cost_month", "cost_season", "heat_cost_season", "gas_savings_season"]
       .map((key) => (key === "heat_cost_season" ? this._heatCost(t)
         : this._own(key, t.tiles[key], key.startsWith("cost_") ? this._ownShare(t, key) : ""))));
   }
