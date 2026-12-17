@@ -287,7 +287,7 @@ Folge für den Kern: Erkennung als Daten verallgemeinern (Muster mit `prefix`/`k
 - Flow-Methoden `async_show_form/menu/progress` und `async_external_step` mit `step_id` aufrufen (Pflicht ab 2027.5, [Blog](https://contributors.home-assistant.io/blog/2026/10/23/flow-results-require-step-id/)).
 - **Manifest `categories`:** für Custom-Integrationen optional; hassfest warnt nur bei unbekannter Kategorie, die HACS-Action warnt ohne Schlüssel und scheitert bei unbekannter ([Blog 2026-10-20](https://contributors.home-assistant.io/blog/2026/10/20/integration-categories/), Liste unter [Integration categories](https://contributors.home-assistant.io/core/integrations/categories/)). hassfest `latest` lehnte den Schlüssel bis HA 2026.11.0 ab (Einspeisewacht 2026-10-26). Seit 2026-11-05 eingetragen: `climate.heat_pumps_air_conditioning` und `energy.meters_monitoring`.
 - Brand-Bilder in `custom_components/waermewacht/brand/` (ab HA 2026.3).
-- `pytest-homeassistant-custom-component` 0.13.375 = HA 2026.10.4, **Python ≥ 3.14**.
+- Testbibliothek: `pytest-homeassistant` (von HA selbst, Version = HA-Version, ab 2026.12; **Python ≥ 3.14.2**). Der Vorgänger `pytest-homeassistant-custom-component` ist seit 2026-11-03 eingestellt (letzte 0.13.375 = HA 2026.10.4); nur der Job `compat` (HA 2026.4) nutzt noch dessen 0.13.321.
 - Quality Scale: Ziel Bronze (Selbstprüfung; hassfest prüft `quality_scale.yaml` bei Custom-Integrationen nicht). Bronze hat 2026 20 Regeln (neu: `docs-conditions`, `docs-triggers`).
 
 ## 6. Entscheidungen
