@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+## 0.25.0 – 2026-12-17
+
 ### Neu
 
 - **Stromkosten heute und gestern in der Karte:** Hast du die beiden Sensoren beim Wärmewacht-Gerät eingeschaltet, zeigt die Karte sie unter „Kosten“ neben „Strom Monat“, mit Netz- und PV-Anteil. Ausgeschaltet bleibt die Karte wie bisher. (danke an MelleD, simon42-Forum)
