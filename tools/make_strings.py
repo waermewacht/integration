@@ -263,6 +263,27 @@ SENSORS = {
     ),
     "gas_consumption_year": ("Gas 365 days", "Gas 365 Tage", "mdi:fire"),
     "gas_cost_year": ("Gas cost 365 days", "Gaskosten 365 Tage", "mdi:cash"),
+    # Burner counters (burner.py), gas and oil.
+    "gas_burner_starts_per_day": (
+        "Burner starts per day",
+        "Brennerstarts je Tag",
+        "mdi:counter",
+    ),
+    "gas_burner_hours_per_day": (
+        "Burner run time per day",
+        "Brennerlaufzeit je Tag",
+        "mdi:timer-outline",
+    ),
+    "gas_burner_minutes_per_start": (
+        "Run time per burner start",
+        "Laufzeit je Brennerstart",
+        "mdi:timer-sand",
+    ),
+    "gas_burner_starts_per_hour": (
+        "Starts per burner hour",
+        "Starts je Brennerstunde",
+        "mdi:repeat",
+    ),
 }
 # Sensors of a hybrid system (boiler next to the heat pump).
 HYBRID_SENSORS = {
@@ -1887,6 +1908,51 @@ NOT_FOR_GAS = (
     "This action is for heat pumps; a gas or oil boiler has the heat load only.",
     "Diese Aktion gilt für Wärmepumpen; eine Gas- oder Ölheizung hat nur die Heizlast.",
 )
+# Burner counters in the gas and oil form (collapsed section).
+BURNER_SECTION = {
+    "name": ("Burner (optional)", "Brenner (optional)"),
+    "description": (
+        "How often the burner starts and how long it runs per start, also by outdoor temperature. Counters found on the device of the gas or oil counter are entered by Wärmewacht itself.",
+        "Wie oft der Brenner startet und wie lange er je Start läuft, auch nach Außentemperatur. Zähler, die am Gerät des Gas- oder Ölzählers stehen, trägt Wärmewacht selbst ein.",
+    ),
+    "data": {
+        "burner_starts": ("Burner starts", "Brennerstarts"),
+        "burner_hours": ("Burner run time", "Brennerlaufzeit"),
+    },
+    "data_description": {
+        "burner_starts": (
+            "Counter of the burner starts with long-term statistics (state class total_increasing), e.g. from EMS-ESP or ViCare.",
+            "Zähler der Brennerstarts mit Langzeitstatistik (Zustandsklasse total_increasing), z. B. von EMS-ESP oder ViCare.",
+        ),
+        "burner_hours": (
+            "Counter of the burner's operating time in h, min or s, with long-term statistics. With both counters also the run time per start and the starts per burner hour.",
+            "Zähler der Betriebszeit des Brenners in h, min oder s, mit Langzeitstatistik. Mit beiden Zählern auch Laufzeit je Start und Starts je Brennerstunde.",
+        ),
+    },
+}
+BURNER_ERRORS = {
+    "burner_no_statistics": (
+        "A burner counter has no long-term statistics (state class total or total_increasing).",
+        "Ein Brennerzähler hat keine Langzeitstatistik (Zustandsklasse total oder total_increasing).",
+    ),
+    "burner_hours_unit": (
+        "The burner run time needs a unit of time (h, min or s).",
+        "Die Brennerlaufzeit braucht eine Zeiteinheit (h, min oder s).",
+    ),
+}
+
+
+def _burner_section(lang: int) -> dict:
+    return {
+        "name": BURNER_SECTION["name"][lang],
+        "description": BURNER_SECTION["description"][lang],
+        "data": {k: v[lang] for k, v in BURNER_SECTION["data"].items()},
+        "data_description": {
+            k: v[lang] for k, v in BURNER_SECTION["data_description"].items()
+        },
+    }
+
+
 HEAT_LOAD_START = (
     "Without: the window of the heat load sensors (the last complete season, without a usable one the current season so far; gas or oil boiler: the last 365 days).",
     "Ohne: der Zeitraum der Heizlast-Sensoren (die letzte vollständige Saison, ohne verwertbare die laufende bis jetzt; Gas- oder Ölheizung: die letzten 365 Tage).",
@@ -1900,8 +1966,10 @@ def _add_gas(data: dict, lang: int) -> None:
         "description": GAS_STEP["description"][lang],
         "data": {k: v[lang] for k, v in GAS_FIELDS.items()},
         "data_description": {k: v[lang] for k, v in GAS_FIELD_HELP.items()},
+        "sections": {"burner": _burner_section(lang)},
     }
     data["config"]["error"].update({k: v[lang] for k, v in GAS_ERRORS.items()})
+    data["config"]["error"].update({k: v[lang] for k, v in BURNER_ERRORS.items()})
     data["options"]["step"]["gas"] = {
         "title": ("Settings", "Einstellungen")[lang],
         "data": {k: v[0][lang] for k, v in GAS_OPTIONS.items()},
@@ -2164,6 +2232,7 @@ def _add_oil(data: dict, lang: int) -> None:
         "description": OIL_STEP["description"][lang],
         "data": {k: v[lang] for k, v in OIL_FIELDS.items()},
         "data_description": {k: v[lang] for k, v in OIL_FIELD_HELP.items()},
+        "sections": {"burner": _burner_section(lang)},
     }
     data["config"]["error"].update({k: v[lang] for k, v in OIL_ERRORS.items()})
     data["config"]["error"]["boiler_efficiency_missing"] = EFFICIENCY_MISSING[lang]

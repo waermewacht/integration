@@ -162,6 +162,7 @@ def test_gas_entry() -> None:
         "- **Art:** Gasheizung\n"
         "- **Zähler:** gesamt (Heizen und Warmwasser)\n"
         "- **Messwerte:** außen ✓, Vorlauf ✓\n"
+        "- **Brenner:** Starts –, Laufzeit –\n"
         "- **Gaspreis:** 11,5 ct/kWh · Nutzungsgrad 0,87 · Normaußentemperatur –\n"
         "\n"
         "**Was fehlt**\n"
@@ -179,6 +180,20 @@ def test_gas_entry() -> None:
     )
     assert "Vorlauf ✓ (im Heizkreis)" in circuit
     assert "Was fehlt" not in circuit
+    # Burner counters (burner.py) show in their own line.
+    burner = boiler_summary(
+        {},
+        {
+            "gas_total": "g",
+            "outdoor_temp": "o",
+            "burner_starts": "s",
+            "burner_hours": "h",
+        },
+        {},
+        oil=False,
+        language="de",
+    )
+    assert "- **Brenner:** Starts ✓, Laufzeit ✓\n" in burner
 
 
 def test_oil_tank_by_hand() -> None:

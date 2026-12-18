@@ -428,7 +428,7 @@
               : []),
           ],
           plantGas: (d) => [
-            `Beispiel-Gasheizung (Brennwertkessel), ein Gaszähler für Heizen und Warmwasser, Nutzungsgrad ${num(d.options.boiler_efficiency, 2)}.`,
+            `Beispiel-Gasheizung (Brennwertkessel), ein Gaszähler für Heizen und Warmwasser, Nutzungsgrad ${num(d.options.boiler_efficiency, 2)}. Kleinste Brennerleistung 5 kW: darunter taktet der Brenner (Läufe von etwa 8 Minuten, höchstens 4 Starts je Stunde).`,
             `Haus: Wärmeverlust ${d.house.ua_w_per_k} W/K in der Simulation, Heizgrenze ${num(d.house.heating_limit, 1)} °C, Nachtabsenkung.`,
             `Einstellungen: Normaußentemperatur ${num(d.options.design_temp, 0)} °C, Gas ${num(d.options.gas_price_ct, 0)} ct/kWh und ${num(d.options.gas_base_price, 0)} € im Jahr (erfunden).`,
           ],
@@ -585,7 +585,7 @@
               : []),
           ],
           plantGas: (d) => [
-            `Example gas boiler (condensing), one gas meter for heating and hot water, efficiency ${num(d.options.boiler_efficiency, 2)}.`,
+            `Example gas boiler (condensing), one gas meter for heating and hot water, efficiency ${num(d.options.boiler_efficiency, 2)}. Smallest burner output 5 kW: below it the burner cycles (runs of about 8 minutes, at most 4 starts an hour).`,
             `House: heat loss ${d.house.ua_w_per_k} W/K in the simulation, heating limit ${num(d.house.heating_limit, 1)} °C, night setback.`,
             `Options: design temperature ${num(d.options.design_temp, 0)} °C, gas ${num(d.options.gas_price_ct, 0)} ct/kWh and ${num(d.options.gas_base_price, 0)} € a year (made up).`,
           ],

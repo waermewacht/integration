@@ -46,7 +46,7 @@ The user interface is available in German and English and follows the language o
 - **Check the heating curve** (optional, with room thermostats or thermometers and ideally the valve openings): shows per outdoor temperature whether all rooms stay warm while even the most open valve is throttling, or whether all rooms are too warm. Then the heating curve could be lower. If a thermostat reports only whether it heats, its heating share counts; "Heating curve 2 K lower" shows what that saves ([more](#heating-curve-higher-than-needed)).
 - **Costs and comparison with the old boiler** (optional, with a fixed price or a price sensor for dynamic tariffs): electricity cost, heat cost per kWh and the savings against the old gas or oil boiler, also an older low or constant temperature boiler; with a grid import meter, electricity from own PV or battery counts at the feed-in tariff, with its share per mode.
 - **Performance curve and heat load:** heating performance factor over the outdoor temperature and heat load from the energy signature. As sensors and via actions for any period. Plus figures such as degree days, flow temperature at 0 °C (the heating curve, in the card also as a chart), spread on cold days, power per heat load and the **Carnot efficiency** (how well the heat pump works, independent of weather and heating curve), and what a heating curve 2 K lower or hot water 2 K colder would save per year.
-- **Gas or oil boiler before switching:** heat load, heating limit and hot water share from the gas or oil consumption of the last 365 days, as an entry of its own ([more](#gas-boiler-before-switching)).
+- **Gas or oil boiler before switching:** heat load, heating limit and hot water share from the gas or oil consumption of the last 365 days, as an entry of its own ([more](#gas-boiler-before-switching)). With burner counters also burner starts and run time per start, by outdoor temperature ([more](#burner-starts)).
 - **Report for any period** via an action, broken down by month. Also **before the setup**, as far back as the long-term statistics of your meters go.
 - **Templates for many makes:** find the heat pump on their own and fill in the entities. Tested on real systems: EMS-ESP and Bosch HomeCom (Bosch/Buderus), Daikin Altherma (P1P2MQTT), Lambda, Luxtronik (alpha innotec, Novelan), Panasonic Aquarea (HeishaMon) and Viessmann (ViCare, E3 controllers). As beta also Stiebel Eltron/Tecalor (ISG), iDM, Mitsubishi Ecodan (MELCloud, F1p bridge or ESPHome), Vaillant (myVAILLANT), Waterkotte, Buderus via the MX300/MX400 gateway (integration `buderus`), Bosch/Buderus Home Comfort (`bosch_buderus_heating`) and EMS-ESP hybrid systems (HM200). Other heat pumps are mapped by hand.
 - **Own dashboard cards** for performance factors, cycling, health check and more, without extra cards from the Marketplace ([Cards](#cards)).
@@ -302,6 +302,7 @@ If you still heat with gas and think about a heat pump, the key figure is the **
 | Flow sensor sits in the heating circuit | tick it when the sensor measures the flow of the heating circuit (after a buffer tank or mixing valve), not the boiler outlet, see **Flow temperature** below |
 | Readings by hand | instead of a counter: the unit of your gas meter (m³ or kWh), see [Readings by hand](#readings-by-hand) |
 | Calorific value, Z-number | only for counters in m³, from the gas bill (kWh = m³ × calorific value × Z-number) |
+| Burner (optional, collapsed): burner starts, burner run time | counters of the burner starts and of the burner's operating time (h, min or s), with long-term statistics. If they sit on the device of the gas counter, Wärmewacht enters them itself, see [Burner starts](#burner-starts) |
 
 The counters need long-term statistics (state class `total` or `total_increasing`). Wärmewacht reads only those, for the **last 365 days**: if your gas meter's statistics already reach back that far (for example from the energy dashboard), the results appear 2 minutes after the setup. After that Wärmewacht recomputes daily at 3:00. It listens to no states and stores nothing.
 
@@ -325,6 +326,19 @@ The counters need long-term statistics (state class `total` or `total_increasing
 | Gas cost 365 days | € | only with a gas price in the settings; with base price |
 | Flow temperature at 0 °C | °C | only with the flow temperature: the flow the heating runs at a daily mean of 0 °C. Attributes `slope` (K flow per K outdoor), `r_squared`, `days`, `outliers`, `spread`, `coldest_day`, `dhw_method`, `flow_selection` (`heating_heat`: hours with heating heat, `heating_circuit`: hours the heating circuit ran) |
 | Flow temperature at design temperature | °C | with the design outdoor temperature set as well: the line extended to it, attribute `design_temp` |
+| Burner starts per day | – | only with burner starts: mean of the last 7 days, see [Burner starts](#burner-starts) |
+| Burner run time per day | h | only with burner run time: mean of the last 7 days |
+| Run time per burner start | min | with both counters: burner run time over starts, last 7 days |
+| Starts per burner hour | – | with both counters: starts over burner run time, last 7 days |
+
+### Burner starts
+
+"Does my boiler cycle too often?" For that Wärmewacht counts the burner starts and the burner's run time. You enter the counters under *Reconfigure* in the collapsed section **Burner**: burner starts (a counter without a unit) and burner run time (in h, min or s), both with long-term statistics (state class `total_increasing`). EMS-ESP (`burnstarts`, `burnworkmin`) and ViCare (`burner_starts`, `burner_hours`) provide both. If they sit on the same device as the gas counter, Wärmewacht enters them itself during the setup. With Wolf via the cloud only the run time has statistics, the starts do not; with ism7mqtt the starts lack them as well.
+
+- **The four sensors** show the mean of the last 7 complete days, from 4 days with data. They change once a day and have long-term statistics: so you see over the weeks what a changed setting at the boiler did.
+- **By outdoor temperature:** the attribute `by_outdoor` sorts the days of the last 365 days by their daily outdoor mean (below −5 °C, −5 to 0 °C … from 15 °C), with days, starts per day, run time per day, run time per start and starts per burner hour. The card **Wärmewacht gas and oil boiler** shows it as a table.
+- **No verdict:** Wärmewacht does not say "too many". The published guide values range from about 1 to 10 starts per burner hour and rest on no measurements. On mild days every boiler cycles whose smallest output is above the house's demand; the table shows whether it is only then. Many starts in frost as well rather point to a setting, such as a short burner lock time, a high heating curve or a missing balancing.
+- **Hot water counts too:** a burner start is a start, for heating or for hot water. From 15 °C it is mostly the hot water charges.
 
 ### Readings by hand
 

@@ -415,6 +415,20 @@
           "manual_unit": "Statt eines Zählers: die Einheit deines Gaszählers. Den Stand trägst du über die Entität „Zählerstand eintragen“ oder die Aktion „Zählerstand eintragen (Gas, Öl)“ ein (auch ältere Stände, z. B. aus Rechnungen). Jeder Zeitraum zwischen zwei Ablesungen von 5 bis 35 Tagen ist ein Punkt der Energiesignatur.",
           "calorific_value": "Nur für Zähler in m³: aus der Gasrechnung (kWh je m³, Brennwert Hs).",
           "z_number": "Nur für Zähler in m³: aus der Gasrechnung."
+        },
+        "sections": {
+          "burner": {
+            "name": "Brenner (optional)",
+            "description": "Wie oft der Brenner startet und wie lange er je Start läuft, auch nach Außentemperatur. Zähler, die am Gerät des Gas- oder Ölzählers stehen, trägt Wärmewacht selbst ein.",
+            "data": {
+              "burner_starts": "Brennerstarts",
+              "burner_hours": "Brennerlaufzeit"
+            },
+            "data_description": {
+              "burner_starts": "Zähler der Brennerstarts mit Langzeitstatistik (Zustandsklasse total_increasing), z. B. von EMS-ESP oder ViCare.",
+              "burner_hours": "Zähler der Betriebszeit des Brenners in h, min oder s, mit Langzeitstatistik. Mit beiden Zählern auch Laufzeit je Start und Starts je Brennerstunde."
+            }
+          }
         }
       },
       "oil": {
@@ -441,6 +455,20 @@
           "manual_unit": "Statt eines Zählers: Ölzähler (Liter, zählt aufwärts), Tankstand (Liter, zählt abwärts) oder ein Zähler in kWh. Den Stand trägst du über die Entität „Zählerstand eintragen“ bzw. „Tankstand eintragen“ oder die Aktion „Zählerstand eintragen (Gas, Öl)“ ein. Beim Tankstand nach dem Tanken zuerst „Nachfüllen eintragen“, dann den neuen Stand. Jeder Zeitraum zwischen zwei Ablesungen von 5 bis 35 Tagen ist ein Punkt der Energiesignatur.",
           "boiler_type": "Ergibt den Nutzungsgrad bezogen auf den Brennwert: Brennwertkessel 0,87, Niedertemperaturkessel 0,79, Konstanttemperaturkessel (meist vor 1990) 0,70, abgeleitet aus den Aufwandszahlen nach DIN V 4701-10 (IWU 2005). Die Heizlast ändert sich im selben Verhältnis.",
           "boiler_efficiency": "Nur für „Eigener Wert“: Anteil des Öls, der zu Wärme wird, bezogen auf den Brennwert."
+        },
+        "sections": {
+          "burner": {
+            "name": "Brenner (optional)",
+            "description": "Wie oft der Brenner startet und wie lange er je Start läuft, auch nach Außentemperatur. Zähler, die am Gerät des Gas- oder Ölzählers stehen, trägt Wärmewacht selbst ein.",
+            "data": {
+              "burner_starts": "Brennerstarts",
+              "burner_hours": "Brennerlaufzeit"
+            },
+            "data_description": {
+              "burner_starts": "Zähler der Brennerstarts mit Langzeitstatistik (Zustandsklasse total_increasing), z. B. von EMS-ESP oder ViCare.",
+              "burner_hours": "Zähler der Betriebszeit des Brenners in h, min oder s, mit Langzeitstatistik. Mit beiden Zählern auch Laufzeit je Start und Starts je Brennerstunde."
+            }
+          }
         }
       }
     },
@@ -461,6 +489,8 @@
       "gas_no_statistics": "Ein Gaszähler hat keine Langzeitstatistik (Zustandsklasse total oder total_increasing).",
       "gas_calorific_value": "Zähler in m³ brauchen Brennwert und Zustandszahl aus der Gasrechnung.",
       "gas_flow_no_statistics": "Die Vorlauftemperatur hat keine Langzeitstatistik (Zustandsklasse measurement).",
+      "burner_no_statistics": "Ein Brennerzähler hat keine Langzeitstatistik (Zustandsklasse total oder total_increasing).",
+      "burner_hours_unit": "Die Brennerlaufzeit braucht eine Zeiteinheit (h, min oder s).",
       "own_entity": "Als Quelle ist ein Sensor von Wärmewacht selbst gewählt: Der Eintrag würde seine eigenen Ergebnisse lesen. Bitte die Entitäten der Wärmepumpe bzw. der Therme wählen.",
       "boiler_without_heat_pump": "Der Kessel braucht den Wärmezähler Heizen der Wärmepumpe: Seine Wärme wird mit der der Wärmepumpe verglichen.",
       "oil_none": "Wähle einen Ölzähler (gesamt oder nur Heizen) oder die Ablesung von Hand.",
@@ -1437,6 +1467,18 @@
       },
       "gas_cost_year": {
         "name": "Gaskosten 365 Tage"
+      },
+      "gas_burner_starts_per_day": {
+        "name": "Brennerstarts je Tag"
+      },
+      "gas_burner_hours_per_day": {
+        "name": "Brennerlaufzeit je Tag"
+      },
+      "gas_burner_minutes_per_start": {
+        "name": "Laufzeit je Brennerstart"
+      },
+      "gas_burner_starts_per_hour": {
+        "name": "Starts je Brennerstunde"
       },
       "boiler_heat_heating": {
         "name": "Wärme Kessel Heizen"

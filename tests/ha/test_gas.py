@@ -17,6 +17,7 @@ from homeassistant.config_entries import SOURCE_RECONFIGURE, SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import MockConfigEntry
@@ -740,4 +741,171 @@ async def test_gas_counter_glitch_is_left_out(hass: HomeAssistant) -> None:
     gas = sum(gas_kwh(mean) * 24 for _, mean in [*SUMMER, *WINTER])
     year = state(hass, entry, "gas_consumption_year")
     assert float(year.state) == pytest.approx(gas - 2 * gas_kwh(20.0), abs=0.05)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+STARTS = "sensor.boiler_burnstarts"
+BURNER_MIN = "sensor.boiler_burnworkmin"
+STARTS_ATTRS = {"state_class": "total_increasing"}
+MINUTES_ATTRS = {
+    "unit_of_measurement": "min",
+    "device_class": "duration",
+    "state_class": "total_increasing",
+}
+# Two weeks before NOW: a cold one (-2 °C, 12 starts and 12 h a day: an
+# hour per start), then a mild one (12 °C, 72 starts and 6 h: 5 minutes).
+BURNER_DAYS = [
+    (date(2026, 2, 15) + timedelta(days=n), -2.0 if n < 7 else 12.0) for n in range(14)
+]
+
+
+def import_burner_statistics(hass: HomeAssistant) -> None:
+    tz = dt_util.get_default_time_zone()
+    starts: list[StatisticData] = []
+    minutes: list[StatisticData] = []
+    total_starts = total_minutes = 0.0
+    for day, mean in BURNER_DAYS:
+        start = datetime.combine(day, datetime.min.time(), tzinfo=tz).astimezone(UTC)
+        for hour in range(24):
+            at = start + timedelta(hours=hour)
+            total_starts += 0.5 if mean < 0 else 3.0
+            total_minutes += 30.0 if mean < 0 else 15.0
+            starts.append(StatisticData(start=at, state=total_starts, sum=total_starts))
+            minutes.append(
+                StatisticData(start=at, state=total_minutes, sum=total_minutes)
+            )
+    for statistic_id, unit_class, unit, rows in (
+        (STARTS, None, None, starts),
+        (BURNER_MIN, "duration", "min", minutes),
+    ):
+        async_import_statistics(
+            hass,
+            StatisticMetaData(
+                mean_type=StatisticMeanType.NONE,
+                has_sum=True,
+                name=None,
+                source="recorder",
+                statistic_id=statistic_id,
+                unit_class=unit_class,
+                unit_of_measurement=unit,
+            ),
+            rows,
+        )
+
+
+def boiler_device(hass: HomeAssistant) -> None:
+    """The gas counter and the burner counters on one device (EMS-ESP)."""
+    source = MockConfigEntry(domain="mqtt")
+    source.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=source.entry_id, identifiers={("mqtt", "ems-esp-boiler")}
+    )
+    registry = er.async_get(hass)
+    for unique_id, object_id in (
+        ("boiler_gasmeter", "gas_meter"),
+        ("boiler_burnstarts", "boiler_burnstarts"),
+        ("boiler_burnworkmin", "boiler_burnworkmin"),
+    ):
+        registry.async_get_or_create(
+            "sensor",
+            "mqtt",
+            unique_id,
+            suggested_object_id=object_id,
+            device_id=device.id,
+            config_entry=source,
+        )
+
+
+@pytest.mark.freeze_time(NOW)
+async def test_gas_burner_starts_and_run_time(hass: HomeAssistant) -> None:
+    await hass.config.async_set_time_zone("Europe/Berlin")
+    import_statistics(hass, [*SUMMER, *WINTER, *BURNER_DAYS])
+    import_burner_statistics(hass)
+    await async_wait_recording_done(hass)
+    boiler_device(hass)
+    hass.states.async_set(GAS, "1234.5", VOLUME)
+    hass.states.async_set(OUTDOOR, "3.0", TEMPERATURE)
+    hass.states.async_set(STARTS, "5000", STARTS_ATTRS)
+    hass.states.async_set(BURNER_MIN, "90000", MINUTES_ATTRS)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"name": "Wärmepumpe", "source": "gas"}
+    )
+    gas_form = {
+        "gas_total": GAS,
+        "outdoor_temp": OUTDOOR,
+        "calorific_value": HS,
+        "z_number": 1.0,
+    }
+    # A counter without statistics or a run time without a unit of time.
+    hass.states.async_set("sensor.starts_now", "12", {})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {**gas_form, "burner": {"burner_starts": "sensor.starts_now"}},
+    )
+    assert result["errors"] == {"base": "burner_no_statistics"}
+    hass.states.async_set(
+        "sensor.burner_percent",
+        "40",
+        {"state_class": "total", "unit_of_measurement": "%"},
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {**gas_form, "burner": {"burner_hours": "sensor.burner_percent"}},
+    )
+    assert result["errors"] == {"base": "burner_hours_unit"}
+    # Left empty: found on the device of the gas counter.
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {**gas_form, "burner": {}}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_ENTITIES] == {
+        "gas_total": GAS,
+        "outdoor_temp": OUTDOOR,
+        "burner_starts": STARTS,
+        "burner_hours": BURNER_MIN,
+    }
+    entry = result["result"]
+    await hass.async_block_till_done()
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+
+    # The last 7 days are the mild week: 72 starts a day, 6 h, 5 minutes.
+    per_day = state(hass, entry, "gas_burner_starts_per_day")
+    assert float(per_day.state) == pytest.approx(72)
+    assert per_day.attributes["reason"] is None
+    assert per_day.attributes["days"] == 7
+    assert float(state(hass, entry, "gas_burner_hours_per_day").state) == pytest.approx(
+        6
+    )
+    assert float(
+        state(hass, entry, "gas_burner_minutes_per_start").state
+    ) == pytest.approx(5)
+    assert float(
+        state(hass, entry, "gas_burner_starts_per_hour").state
+    ) == pytest.approx(12)
+    bands = per_day.attributes["by_outdoor"]
+    assert [(b["from"], b["to"], b["days"]) for b in bands] == [
+        (-5, 0, 7),
+        (10, 15, 7),
+    ]
+    assert bands[0]["minutes_per_start"] == pytest.approx(60)
+
+    # Reconfigure shows them and can take them out.
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_RECONFIGURE, "entry_id": entry.entry_id}
+    )
+    assert result["step_id"] == "gas"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {**gas_form, "burner": {"burner_starts": STARTS}}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert entry.data[CONF_ENTITIES] == {
+        "gas_total": GAS,
+        "outdoor_temp": OUTDOOR,
+        "burner_starts": STARTS,
+    }
+    await hass.async_block_till_done()
     assert await hass.config_entries.async_unload(entry.entry_id)

@@ -16,6 +16,8 @@ from typing import Any
 
 from .allocation import PROPORTIONAL, rule_for
 from .const import (
+    BURNER_HOURS,
+    BURNER_STARTS,
     CONF_ANALYSIS_FROM,
     CONF_BATTERY_CHARGED_ENTITY,
     CONF_BOILER_EFFICIENCY,
@@ -148,6 +150,9 @@ T = {
     ),
     "heating_runtime": ("run time counter heating", "Laufzeitzähler Heizen"),
     "measurements": ("Measurements", "Messwerte"),
+    "burner": ("Burner", "Brenner"),
+    "burner_starts": ("starts", "Starts"),
+    "burner_hours": ("run time", "Laufzeit"),
     "outdoor": ("outdoor", "außen"),
     "flow": ("flow", "Vorlauf"),
     "return": ("return", "Rücklauf"),
@@ -694,6 +699,12 @@ def boiler_summary(
     lines.append(
         f"**{t('measurements')}:** "
         f"{t('outdoor')} {_flag(Signal.OUTDOOR_TEMP.value in entities)}, {flow_text}"
+    )
+    # Burner counters (Reconfigure, section "Burner"): starts and run time.
+    lines.append(
+        f"**{t('burner')}:** "
+        f"{t('burner_starts')} {_flag(BURNER_STARTS in entities)}, "
+        f"{t('burner_hours')} {_flag(BURNER_HOURS in entities)}"
     )
     if oil:
         eff = boiler_type_efficiency(

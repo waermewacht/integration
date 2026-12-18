@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### Neu
+
+- **Gas- und Ölheizung: Brennerstarts und Laufzeit je Start.** Unter *Neu konfigurieren* gibt es den eingeklappten Abschnitt „Brenner“ für die Zähler der Brennerstarts und der Brennerlaufzeit (etwa von EMS-ESP oder ViCare; stehen sie am Gerät des Gaszählers, trägt Wärmewacht sie bei der Einrichtung selbst ein). Vier neue Sensoren zeigen Brennerstarts je Tag, Brennerlaufzeit je Tag, Laufzeit je Brennerstart und Starts je Brennerstunde, jeweils als Mittel der letzten 7 Tage. Die Karte „Wärmewacht Gas- und Ölheizung“ zeigt sie zusammen mit einer Tabelle nach Außentemperatur: An milden Tagen taktet jeder Kessel, dessen kleinste Leistung über dem Bedarf liegt. Ein Urteil „zu viele“ gibt es bewusst nicht, weil sich die Richtwerte stark widersprechen ([mehr](https://github.com/waermewacht/integration#brennerstarts)). (danke an R2D2, 41564 und Sylar, simon42-Forum)
+
 ## 0.25.1 – 2026-12-18
 
 ### Geändert

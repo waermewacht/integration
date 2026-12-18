@@ -46,7 +46,7 @@ Die Oberfläche gibt es auf Deutsch und Englisch; sie folgt der Sprache deines H
 - **Heizkurve prüfen** (optional, mit Raumthermostaten oder -thermometern und am besten den Ventilöffnungen): zeigt je Außentemperatur, ob alle Räume warm bleiben, obwohl selbst das am weitesten offene Ventil drosselt, oder ob alle Räume zu warm sind. Dann könnte die Heizkurve tiefer. Meldet ein Thermostat nur, ob es heizt, zählt sein Heizanteil; was das spart, zeigt „Heizkurve 2 K tiefer“ ([mehr](#heizkurve-höher-als-nötig)).
 - **Kosten und Vergleich mit dem alten Kessel** (optional, mit festem Preis oder Strompreis-Sensor für dynamische Tarife): Stromkosten, Wärmekosten je kWh und die Ersparnis gegenüber dem alten Gas- oder Ölkessel, auch einem älteren Niedertemperatur- oder Konstanttemperaturkessel; mit Netzbezug-Zähler zählt Strom aus eigener PV oder Batterie zur Einspeisevergütung, mit seinem Anteil je Betriebsart.
 - **AZ-Kennlinie und Heizlast:** Arbeitszahl Heizen über der Außentemperatur und Heizlast aus der Energiesignatur. Als Sensoren und per Aktion für beliebige Zeiträume. Dazu Kennwerte wie Gradtage, Vorlauf bei 0 °C (die Heizkurve, in der Karte auch als Diagramm), Spreizung an kalten Tagen, Leistung je Heizlast und der **Gütegrad** (wie gut die Wärmepumpe arbeitet, unabhängig von Wetter und Heizkurve), dazu, was eine um 2 K tiefere Heizkurve oder 2 K kälteres Warmwasser im Jahr sparen würde.
-- **Gas- oder Ölheizung vor dem Umstieg:** Heizlast, Heizgrenze und Warmwasseranteil aus dem Gas- oder Ölverbrauch der letzten 365 Tage, als eigener Eintrag ([mehr](#gasheizung-vor-dem-umstieg)).
+- **Gas- oder Ölheizung vor dem Umstieg:** Heizlast, Heizgrenze und Warmwasseranteil aus dem Gas- oder Ölverbrauch der letzten 365 Tage, als eigener Eintrag ([mehr](#gasheizung-vor-dem-umstieg)). Mit Brennerzählern auch Brennerstarts und Laufzeit je Start, nach Außentemperatur ([mehr](#brennerstarts)).
 - **Bericht für einen beliebigen Zeitraum** per Aktion, je Monat aufgeschlüsselt. Auch **vor der Einrichtung**, so weit die Langzeitstatistik deiner Zähler zurückreicht.
 - **Vorlagen für viele Hersteller:** finden die Wärmepumpe selbst und füllen die Entitäten aus. An echten Anlagen erprobt: EMS-ESP und Bosch HomeCom (Bosch/Buderus), Daikin Altherma (P1P2MQTT), Lambda, Luxtronik (alpha innotec, Novelan), Panasonic Aquarea (HeishaMon) und Viessmann (ViCare, E3-Regler). Als Beta dazu Stiebel Eltron/Tecalor (ISG), iDM, Mitsubishi Ecodan (MELCloud, F1p-Brücke oder ESPHome), Vaillant (myVAILLANT), Waterkotte, Buderus über das Gateway MX300/MX400 (Integration `buderus`), Bosch/Buderus Home Comfort (`bosch_buderus_heating`) und EMS-ESP-Hybridanlagen (HM200). Andere Wärmepumpen ordnest du von Hand zu.
 - **Eigene Dashboard-Karten** für Arbeitszahlen, Takte, Gesundheits-Check und mehr, ohne Zusatzkarten aus dem Marketplace ([Karten](#karten)).
@@ -302,6 +302,7 @@ Wer noch mit Gas heizt und über eine Wärmepumpe nachdenkt, braucht vor allem d
 | Vorlauffühler sitzt im Heizkreis | anhaken, wenn der Fühler den Vorlauf des Heizkreises misst (hinter Pufferspeicher oder Mischer), nicht den Kesselaustritt, siehe **Vorlauf** unten |
 | Ablesung von Hand | statt eines Zählers: Einheit deines Gaszählers (m³ oder kWh), siehe [Ablesung von Hand](#ablesung-von-hand) |
 | Brennwert, Zustandszahl | nur für Zähler in m³, aus der Gasrechnung (kWh = m³ × Brennwert × Zustandszahl) |
+| Brenner (optional, eingeklappt): Brennerstarts, Brennerlaufzeit | Zähler der Brennerstarts und der Betriebszeit des Brenners (h, min oder s), mit Langzeitstatistik. Stehen sie am Gerät des Gaszählers, trägt Wärmewacht sie selbst ein, siehe [Brennerstarts](#brennerstarts) |
 
 Die Zähler brauchen eine Langzeitstatistik (Zustandsklasse `total` oder `total_increasing`). Wärmewacht liest nur sie, und zwar die **letzten 365 Tage**: Reicht die Statistik deines Gaszählers schon so weit zurück (etwa aus dem Energie-Dashboard), gibt es die Ergebnisse 2 Minuten nach der Einrichtung. Danach rechnet Wärmewacht täglich um 3 Uhr neu. Es hört keine Zustände ab und speichert nichts.
 
@@ -325,6 +326,19 @@ Die Zähler brauchen eine Langzeitstatistik (Zustandsklasse `total` oder `total_
 | Gaskosten 365 Tage | € | nur mit Gaspreis in den Einstellungen; mit Grundpreis |
 | Vorlauf bei 0 °C | °C | nur mit Vorlauftemperatur: Vorlauf, den die Heizung bei 0 °C Tagesmittel fährt. Attribute `slope` (K Vorlauf je K Außentemperatur), `r_squared`, `days`, `outliers`, `spread`, `coldest_day`, `dhw_method`, `flow_selection` (`heating_heat`: Stunden mit Heizwärme, `heating_circuit`: Stunden, in denen der Heizkreis lief) |
 | Vorlauf bei Normaußentemperatur | °C | dazu die Einstellung Normaußentemperatur: die Gerade bis dorthin verlängert, Attribut `design_temp` |
+| Brennerstarts je Tag | – | nur mit Brennerstarts: Mittel der letzten 7 Tage, siehe [Brennerstarts](#brennerstarts) |
+| Brennerlaufzeit je Tag | h | nur mit Brennerlaufzeit: Mittel der letzten 7 Tage |
+| Laufzeit je Brennerstart | min | mit beiden Zählern: Brennerlaufzeit durch Starts, letzte 7 Tage |
+| Starts je Brennerstunde | – | mit beiden Zählern: Starts durch Brennerlaufzeit, letzte 7 Tage |
+
+### Brennerstarts
+
+„Taktet mein Kessel zu oft?“ Dafür zählt Wärmewacht die Brennerstarts und die Laufzeit des Brenners. Die Zähler trägst du unter *Neu konfigurieren* im eingeklappten Abschnitt **Brenner** ein: Brennerstarts (ein Zähler ohne Einheit) und Brennerlaufzeit (in h, min oder s), beide mit Langzeitstatistik (Zustandsklasse `total_increasing`). EMS-ESP (`burnstarts`, `burnworkmin`) und ViCare (`burner_starts`, `burner_hours`) bringen beide mit. Stehen sie am selben Gerät wie der Gaszähler, trägt Wärmewacht sie bei der Einrichtung selbst ein. Bei Wolf über die Cloud hat nur die Laufzeit eine Statistik, die Starts nicht; mit ism7mqtt fehlt sie den Starts ebenso.
+
+- **Die vier Sensoren** zeigen das Mittel der letzten 7 vollständigen Tage, ab 4 Tagen mit Daten. Sie ändern sich einmal am Tag und haben eine Langzeitstatistik: So siehst du über die Wochen, was eine geänderte Einstellung am Kessel gebracht hat.
+- **Nach Außentemperatur:** Das Attribut `by_outdoor` teilt die Tage der letzten 365 Tage nach ihrem Tagesmittel draußen ein (unter −5 °C, −5 bis 0 °C … ab 15 °C), mit Tagen, Starts je Tag, Laufzeit je Tag, Laufzeit je Start und Starts je Brennerstunde. Die Karte **Wärmewacht Gas- und Ölheizung** zeigt es als Tabelle.
+- **Kein Urteil:** Wärmewacht sagt nicht „zu viele“. Die veröffentlichten Richtwerte reichen von etwa 1 bis 10 Starts je Brennerstunde und stützen sich nicht auf Messungen. An milden Tagen taktet außerdem jeder Kessel, dessen kleinste Leistung über dem Bedarf des Hauses liegt; die Tabelle zeigt, ob es nur dann so ist. Viele Starts auch bei Frost weisen eher auf eine Einstellung hin, etwa eine kurze Brennersperrzeit, eine hohe Heizkurve oder fehlenden Abgleich.
+- **Warmwasser zählt mit:** Ein Brennerstart ist ein Start, egal ob für Heizen oder Warmwasser. Ab 15 °C sind es meist nur noch die Warmwasserladungen.
 
 ### Ablesung von Hand
 

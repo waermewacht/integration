@@ -15,6 +15,7 @@ level, the efficiency by boiler type and a price per 100 l.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping
 from typing import Any, Literal
 from uuid import uuid4
@@ -44,6 +45,8 @@ from homeassistant.util import dt as dt_util
 from .adopt import known_signals, moved_match, replacements
 from .charges import DISINFECTION_TEMP_C
 from .const import (
+    BURNER_HOURS,
+    BURNER_STARTS,
     CONF_ANALYSIS_FROM,
     CONF_ANALYSIS_FROM_CLEAR,
     CONF_AUX_MILD_FROM,
@@ -109,6 +112,7 @@ from .const import (
     LITRE_UNIT,
     MANUAL_UNITS,
     OIL_MANUAL_UNITS,
+    SECTION_BURNER,
     SOURCE_GAS,
     SOURCE_MANUAL,
     SOURCE_OIL,
@@ -515,6 +519,63 @@ OIL_ERRORS = {
     "gas_no_statistics": "oil_no_statistics",
 }
 STATISTIC_CLASSES = ("total", "total_increasing")
+# Burner counters (burner.py): starts are a count, hours a time counter.
+BURNER_KEYS = (BURNER_STARTS, BURNER_HOURS)
+TIME_UNITS = ("d", "h", "min", "s")
+# Recognised on the device of the gas counter (EMS-ESP burnstarts and
+# burnworkmin, ViCare burner_starts and burner_hours, Wolf "burner hours
+# run"); matched against entity id, unique id and name.
+BURNER_PATTERNS = {
+    BURNER_STARTS: re.compile(r"burn(er)?[ _]?starts|brenner[ _]?starts", re.I),
+    BURNER_HOURS: re.compile(
+        r"burn(er)?[ _]?(work[ _]?min|hours|operating[ _]?time)|brenner[ _]?(stunden|laufzeit)",
+        re.I,
+    ),
+}
+
+
+def burner_counter_ok(hass: HomeAssistant, key: str, entity_id: str) -> str | None:
+    """Error key for a burner counter, None if it can be read."""
+    state = hass.states.get(entity_id)
+    if state is None:
+        return None  # not loaded yet: the analysis says so later
+    if state.attributes.get("state_class") not in STATISTIC_CLASSES:
+        return "burner_no_statistics"
+    if key == BURNER_HOURS and (
+        state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) not in TIME_UNITS
+    ):
+        return "burner_hours_unit"
+    return None
+
+
+def find_burner(hass: HomeAssistant, counter: str | None) -> dict[str, str]:
+    """Burner counters on the device of the gas counter, each only if exactly
+    one entity fits (as the templates: no guessing between two)."""
+    registry = er.async_get(hass)
+    if not counter or (entry := registry.async_get(counter)) is None:
+        return {}
+    if entry.device_id is None:
+        return {}
+    candidates = [
+        e
+        for e in er.async_entries_for_device(registry, entry.device_id)
+        if e.domain == "sensor" and e.entity_id != counter and not e.disabled_by
+    ]
+    found: dict[str, str] = {}
+    for key, pattern in BURNER_PATTERNS.items():
+        fits = [
+            e.entity_id
+            for e in candidates
+            if any(
+                pattern.search(text or "")
+                for text in (e.entity_id, e.unique_id, e.original_name, e.name)
+            )
+            and burner_counter_ok(hass, key, e.entity_id) is None
+            and hass.states.get(e.entity_id) is not None
+        ]
+        if len(fits) == 1:
+            found[key] = fits[0]
+    return found
 
 
 def _number(
@@ -566,6 +627,21 @@ def gas_schema(values: dict[str, Any], *, oil: bool = False) -> vol.Schema:
     def suggested(key: str) -> dict[str, Any]:
         return {"suggested_value": values.get(key)}
 
+    burner = {
+        vol.Optional(BURNER_STARTS, description=suggested(BURNER_STARTS)): (
+            selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor"))
+        ),
+        vol.Optional(BURNER_HOURS, description=suggested(BURNER_HOURS)): (
+            selector.EntitySelector(
+                # By unit, not device class: ViCare's burner_hours has none.
+                selector.EntitySelectorConfig(
+                    filter=selector.EntityFilterSelectorConfig(
+                        domain="sensor", unit_of_measurement=list(TIME_UNITS)
+                    )
+                )
+            )
+        ),
+    }
     return vol.Schema(
         {
             **{
@@ -614,6 +690,11 @@ def gas_schema(values: dict[str, Any], *, oil: bool = False) -> vol.Schema:
                     ): _number(0.8, 1.1, "any", ""),
                 }
             ),
+            # Collapsed unless a counter is set or was found.
+            vol.Optional(SECTION_BURNER): section(
+                vol.Schema(burner),
+                {"collapsed": not any(values.get(k) for k in BURNER_KEYS)},
+            ),
         }
     )
 
@@ -629,9 +710,19 @@ def validate_gas(
 def _validate_gas(
     hass: HomeAssistant, values: dict[str, Any], *, oil: bool
 ) -> str | None:
-    keys = (*GAS_COUNTERS, Signal.OUTDOOR_TEMP.value, Signal.FLOW_TEMP.value)
+    keys = (
+        *GAS_COUNTERS,
+        Signal.OUTDOOR_TEMP.value,
+        Signal.FLOW_TEMP.value,
+        *BURNER_KEYS,
+    )
     if own_entities(hass, (values[k] for k in keys if values.get(k))):
         return "own_entity"
+    for key in BURNER_KEYS:
+        if (entity_id := values.get(key)) and (
+            error := burner_counter_ok(hass, key, entity_id)
+        ):
+            return error
     if (
         oil
         and boiler_type_efficiency(
@@ -684,7 +775,12 @@ OIL_FORM_OPTIONS = (CONF_BOILER_TYPE, CONF_BOILER_EFFICIENCY)
 
 def split_gas(values: dict[str, Any]) -> tuple[dict[str, str], dict[str, Any]]:
     """Form values -> entities and options (conversion of m³)."""
-    keys = (*GAS_COUNTERS, Signal.OUTDOOR_TEMP.value, Signal.FLOW_TEMP.value)
+    keys = (
+        *GAS_COUNTERS,
+        Signal.OUTDOOR_TEMP.value,
+        Signal.FLOW_TEMP.value,
+        *BURNER_KEYS,
+    )
     entities = {k: values[k] for k in keys if values.get(k)}
     options = {
         k: values[k] for k in (*GAS_FORM_OPTIONS, *OIL_FORM_OPTIONS) if values.get(k)
@@ -954,8 +1050,15 @@ class WaermewachtConfigFlow(ConfigFlow, domain=DOMAIN):
                 values[CONF_MANUAL_UNIT] = manual
             if entry.data.get(CONF_FLOW_IN_CIRCUIT):
                 values[CONF_FLOW_IN_CIRCUIT] = True
+            if not any(values.get(k) for k in BURNER_KEYS):
+                values.update(find_burner(self.hass, _main_counter(values)))
         if user_input is not None:
-            values = {k: v for k, v in user_input.items() if v not in (None, "")}
+            burner = user_input.get(SECTION_BURNER) or {}
+            values = {
+                k: v
+                for k, v in {**user_input, **burner}.items()
+                if k != SECTION_BURNER and v not in (None, "")
+            }
             error = validate_gas(self.hass, values, oil=oil)
             if error is None and self.source == SOURCE_RECONFIGURE:
                 # Tank levels count down, meters up: the stored readings
@@ -1014,6 +1117,10 @@ class WaermewachtConfigFlow(ConfigFlow, domain=DOMAIN):
                 },
                 options={**options, **conversion},
             )
+        if not any(k in entities for k in BURNER_KEYS):
+            # Found on the device of the gas counter: taken without a field
+            # (Reconfigure shows them and can remove them).
+            entities.update(find_burner(self.hass, _main_counter(entities)))
         if manual:
             await self.async_set_unique_id(f"{KIND_GAS}:manual:{uuid4().hex}")
         else:
@@ -1129,6 +1236,10 @@ def _manual_unique_id(entities: dict[str, str]) -> str:
         )
         if s.value in entities
     )
+
+
+def _main_counter(values: Mapping[str, Any]) -> str | None:
+    return values.get(GAS_TOTAL) or values.get(GAS_HEATING)
 
 
 def _gas_unique_id(entities: dict[str, str]) -> str:

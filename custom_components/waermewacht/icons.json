@@ -286,6 +286,18 @@
       "gas_cost_year": {
         "default": "mdi:cash"
       },
+      "gas_burner_starts_per_day": {
+        "default": "mdi:counter"
+      },
+      "gas_burner_hours_per_day": {
+        "default": "mdi:timer-outline"
+      },
+      "gas_burner_minutes_per_start": {
+        "default": "mdi:timer-sand"
+      },
+      "gas_burner_starts_per_hour": {
+        "default": "mdi:repeat"
+      },
       "boiler_heat_heating": {
         "default": "mdi:fire"
       },

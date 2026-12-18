@@ -23,6 +23,11 @@ SOURCE_GAS: Final = "gas"  # setup choice
 GAS_TOTAL: Final = "gas_total"  # heating and hot water
 GAS_HEATING: Final = "gas_heating"  # heating only
 GAS_DHW: Final = "gas_dhw"
+# Burner counters of the boiler (burner.py), optional, in the gas form's
+# collapsed section SECTION_BURNER; stored with the entities.
+BURNER_STARTS: Final = "burner_starts"  # a count
+BURNER_HOURS: Final = "burner_hours"  # h, min or s
+SECTION_BURNER: Final = "burner"
 CONF_BOILER_EFFICIENCY: Final = "boiler_efficiency"  # η on Hs
 CONF_CALORIFIC_VALUE: Final = "calorific_value"  # kWh/m³ (Hs), from the bill
 CONF_Z_NUMBER: Final = "z_number"  # Zustandszahl, from the bill

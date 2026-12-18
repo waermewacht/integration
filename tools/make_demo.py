@@ -49,6 +49,10 @@ sys.path.insert(0, str(ROOT))
 from custom_components.waermewacht.activity import combine  # noqa: E402
 from custom_components.waermewacht.averages import Mean  # noqa: E402
 from custom_components.waermewacht.backfill import by_hour, energy_between  # noqa: E402
+from custom_components.waermewacht.burner import (  # noqa: E402
+    analyse_burner,
+    bands_as_list,
+)
 from custom_components.waermewacht.carnot import (  # noqa: E402
     COLDER_DHW_KELVIN,
     DhwCharge,
@@ -327,6 +331,12 @@ SCENARIOS = [
 GAS_MOMENT = datetime(2026, 10, 28, 18, 0, tzinfo=TZ)
 GAS_HOUSE = House(ua=0.19, limit=15.5, solar_kw=1.0, band_kwh=0, min_run=0, min_off=0)
 GAS_EFFICIENCY = 0.87
+# The demo boiler's burner (burner.py): below its smallest output (gas, kW)
+# it cycles with runs of about BURNER_RUN_MIN minutes, at most
+# BURNER_MAX_STARTS an hour (burner lock); above it it modulates and runs on.
+BURNER_MIN_KW = 5.0
+BURNER_RUN_MIN = 8.0
+BURNER_MAX_STARTS = 4.0
 
 
 # ---- Made-up weather -------------------------------------------------------------
@@ -1953,6 +1963,18 @@ def gas_scenario(w: Weather) -> dict[str, Any]:
     )
     load = analysis.heat_load
     ok = load.sufficient
+    # Burner counters from the same gas: invented, computed by burner.py.
+    starts: dict[datetime, float] = {}
+    burner_hours: dict[datetime, float] = {}
+    for at, kw in gas.items():
+        if kw <= 0:
+            starts[at], burner_hours[at] = 0.0, 0.0
+        elif kw >= BURNER_MIN_KW:
+            starts[at], burner_hours[at] = 0.1, 1.0
+        else:
+            burner_hours[at] = kw / BURNER_MIN_KW
+            starts[at] = min(BURNER_MAX_STARTS, burner_hours[at] * 60 / BURNER_RUN_MIN)
+    burner = analyse_burner(starts, burner_hours, w.temps, TZ, start, stop)
 
     def entry(
         state: Any, unit: str | None, precision: int, **attributes: Any
@@ -2013,6 +2035,29 @@ def gas_scenario(w: Weather) -> dict[str, Any]:
             base_cost_eur=_r(analysis.base_cost_eur, 2),
         ),
     }
+    burner_attributes = {
+        "reason": burner.recent_reason,
+        "days": burner.recent.days,
+        "days_in_window": burner.days,
+        "by_outdoor": bands_as_list(burner),
+    }
+    recent = burner.recent
+    result.update(
+        {
+            "gas_burner_starts_per_day": entry(
+                _r(recent.starts_per_day, 1), None, 0, **burner_attributes
+            ),
+            "gas_burner_hours_per_day": entry(
+                _r(recent.hours_per_day, 2), "h", 1, **burner_attributes
+            ),
+            "gas_burner_minutes_per_start": entry(
+                _r(recent.minutes_per_start, 1), "min", 0, **burner_attributes
+            ),
+            "gas_burner_starts_per_hour": entry(
+                _r(recent.starts_per_burner_hour, 2), None, 1, **burner_attributes
+            ),
+        }
+    )
     month_rows: dict[str, dict[str, float]] = {}
     for part, values in (("heating", split.heating), ("dhw", split.dhw)):
         for h, kwh in values.items():

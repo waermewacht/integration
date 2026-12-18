@@ -126,6 +126,10 @@ const TEXT = {
       oil_consumption_year: "Heizöl 365 Tage",
       gas_cost_year: "Gaskosten",
       oil_cost_year: "Ölkosten",
+      gas_burner_starts_per_day: "Starts je Tag",
+      gas_burner_hours_per_day: "Laufzeit je Tag",
+      gas_burner_minutes_per_start: "Laufzeit je Start",
+      gas_burner_starts_per_hour: "Starts je Stunde",
     },
     // Tooltips (title) of the tiles and the ratio table, one sentence each.
     hints: {
@@ -181,6 +185,10 @@ const TEXT = {
       oil_consumption_year: "Verbrauch der letzten 365 Tage.",
       gas_cost_year: "Kosten der letzten 365 Tage, mit Grundpreis.",
       oil_cost_year: "Kosten der letzten 365 Tage, mit Grundpreis.",
+      gas_burner_starts_per_day: "Wie oft der Brenner am Tag startet, fürs Heizen und Warmwasser; Mittel der letzten 7 Tage.",
+      gas_burner_hours_per_day: "Wie lange der Brenner am Tag läuft; Mittel der letzten 7 Tage.",
+      gas_burner_minutes_per_start: "Wie lange der Brenner je Start läuft, letzte 7 Tage. Kurze Läufe heißen: Der Kessel taktet.",
+      gas_burner_starts_per_hour: "Starts je Stunde Brennerlaufzeit, letzte 7 Tage. An milden Tagen taktet jeder Kessel, dessen kleinste Leistung über dem Bedarf liegt – die Tabelle darunter zeigt es nach Außentemperatur.",
       scope_heating: "Wärme fürs Heizen durch den Strom dafür, ohne Stillstand.",
       scope_dhw: "Wärme fürs Warmwasser durch den Strom dafür, ohne Stillstand.",
       scope_combined: "Heizen und Warmwasser zusammen, mit dem Strom im Stillstand – deshalb unter beiden Einzelwerten.",
@@ -199,6 +207,12 @@ const TEXT = {
     preliminaryValue: (v) => `vorläufig ${v}`,
     litres: (v) => `${v} Liter`,
     days: (n) => `erst ${n} Tage`,
+    burnerRecent: "Brenner (letzte 7 Tage)",
+    burnerBands: "Brenner nach Außentemperatur (Tagesmittel, letzte 365 Tage)",
+    burnerHead: { outdoor: "Außen", days: "Tage", starts_per_day: "Starts/Tag", minutes_per_start: "min/Start", starts_per_burner_hour: "Starts/h", hours_per_day: "h/Tag" },
+    bandBelow: (v) => `unter ${v} °C`,
+    bandFrom: (v) => `ab ${v} °C`,
+    band: (a, b) => `${a} bis ${b} °C`,
     // Starts per year: a projection from 7 days, placed in the Fraunhofer
     // field test (WP-QS 2024) - an orientation, not a check.
     projected: (days, cls) => `aus ${days} Tagen × 365, grob${cls ? ` · Feldtest: ${cls}` : ""}`,
@@ -329,6 +343,7 @@ const TEXT = {
       no_calorific_value: "Brennwert fehlt",
       too_few_periods: "Zu wenige Ablesungen",
       too_few_hours: "Zu wenig beobachtet",
+      no_burner_time: "Brenner lief kaum",
     },
     editor: {
       device_id: "Wärmepumpe (Wärmewacht-Gerät)",
@@ -434,6 +449,10 @@ const TEXT = {
       oil_consumption_year: "Heating oil 365 days",
       gas_cost_year: "Gas cost",
       oil_cost_year: "Oil cost",
+      gas_burner_starts_per_day: "Starts per day",
+      gas_burner_hours_per_day: "Run time per day",
+      gas_burner_minutes_per_start: "Run time per start",
+      gas_burner_starts_per_hour: "Starts per hour",
     },
     // Tooltips (title) of the tiles and the ratio table, one sentence each.
     hints: {
@@ -489,6 +508,10 @@ const TEXT = {
       oil_consumption_year: "Consumption of the last 365 days.",
       gas_cost_year: "Cost of the last 365 days, with the standing charge.",
       oil_cost_year: "Cost of the last 365 days, with the standing charge.",
+      gas_burner_starts_per_day: "How often the burner starts a day, for heating and hot water; mean of the last 7 days.",
+      gas_burner_hours_per_day: "How long the burner runs a day; mean of the last 7 days.",
+      gas_burner_minutes_per_start: "How long the burner runs per start, last 7 days. Short runs mean: the boiler cycles.",
+      gas_burner_starts_per_hour: "Starts per hour of burner run time, last 7 days. On mild days every boiler cycles whose smallest output is above the demand – the table below shows it by outdoor temperature.",
       scope_heating: "Heat for heating over the electricity for it, without standby.",
       scope_dhw: "Heat for hot water over the electricity for it, without standby.",
       scope_combined: "Heating and hot water together, with the standby electricity – hence below both single values.",
@@ -507,6 +530,12 @@ const TEXT = {
     preliminaryValue: (v) => `preliminary ${v}`,
     litres: (v) => `${v} litres`,
     days: (n) => `only ${n} days`,
+    burnerRecent: "Burner (last 7 days)",
+    burnerBands: "Burner by outdoor temperature (daily mean, last 365 days)",
+    burnerHead: { outdoor: "Outdoor", days: "Days", starts_per_day: "Starts/day", minutes_per_start: "min/start", starts_per_burner_hour: "Starts/h", hours_per_day: "h/day" },
+    bandBelow: (v) => `below ${v} °C`,
+    bandFrom: (v) => `from ${v} °C`,
+    band: (a, b) => `${a} to ${b} °C`,
     projected: (days, cls) => `${days} days × 365, rough${cls ? ` · field test: ${cls}` : ""}`,
     projectedHeatingDays: (days, cls) => `projected with ${days} heating days${cls ? ` · field test: ${cls}` : ""}`,
     lastTwelveMonths: (cls) => `last 12 months${cls ? ` · field test: ${cls}` : ""}`,
@@ -628,6 +657,7 @@ const TEXT = {
       no_calorific_value: "Calorific value missing",
       too_few_periods: "Too few readings",
       too_few_hours: "Too little observed",
+      no_burner_time: "Burner hardly ran",
     },
     editor: {
       device_id: "Heat pump (Wärmewacht device)",
@@ -733,6 +763,8 @@ const STYLE = `
   .legend span.ring::before { background: none; box-sizing: border-box; border: 2px solid var(--c); }
   svg text.tag { font-weight: 500; }
   .empty { color: var(--secondary-text-color); font-size: 14px; }
+  .block { margin-top: 16px; }
+  .block .caption { font-size: 13px; font-weight: 500; color: var(--primary-text-color); margin-bottom: 4px; }
 `;
 
 function escapeHtml(value) {
@@ -756,6 +788,10 @@ function stepDigits(step) {
 const INDEX = new WeakMap();
 const HEAT_PUMP_KEY = /^(ratio_|starts_|heat_heating$|electricity_heating$)/;
 const BOILER_KEY = /^(gas|oil)_consumption_year$/;
+// Burner figures of a boiler (gas_sensor.BURNER_DESCRIPTIONS) and the columns
+// of their table per outdoor band (field of by_outdoor, digits).
+const BURNER_KEYS = ["gas_burner_starts_per_day", "gas_burner_hours_per_day", "gas_burner_minutes_per_start", "gas_burner_starts_per_hour"];
+const BURNER_COLUMNS = [["starts_per_day", 1], ["hours_per_day", 1], ["minutes_per_start", 0], ["starts_per_burner_hour", 1]];
 function index(hass) {
   const entities = hass.entities || {};
   let found = INDEX.get(entities);
@@ -1662,7 +1698,29 @@ class WaermewachtCard extends HTMLElement {
       this._boilerTile(t, `${fuel}_consumption_year`, usedExtra),
       this._boilerTile(t, `${fuel}_cost_year`),
     ]);
-    return (signature ? `<div class="charts">${signature}</div>` : "") + tiles;
+    const burner = this._grid(BURNER_KEYS.map((key) => this._boilerTile(t, key)));
+    return (signature ? `<div class="charts">${signature}</div>` : "") + tiles
+      + (burner ? `<div class="block"><div class="caption">${escapeHtml(t.burnerRecent)}</div>${burner}</div>` : "")
+      + this._burnerBands(t);
+  }
+
+  /** Starts and run time per band of the daily outdoor mean (attribute
+   * by_outdoor of the burner sensors): on mild days a boiler cycles. */
+  _burnerBands(t) {
+    const key = BURNER_KEYS.find((k) => Array.isArray(this._state(k)?.attributes.by_outdoor));
+    const bands = key ? this._state(key).attributes.by_outdoor : [];
+    if (!bands.length) return "";
+    const n = (v, d) => this._num(v, d);
+    const label = (b) => (b.from === null ? t.bandBelow(n(b.to, 0))
+      : b.to === null ? t.bandFrom(n(b.from, 0)) : t.band(n(b.from, 0), n(b.to, 0)));
+    // Only the columns the counters give (starts and/or run time).
+    const cols = BURNER_COLUMNS.filter(([field]) => bands.some((b) => b[field] !== null && b[field] !== undefined));
+    const head = `<tr><th>${escapeHtml(t.burnerHead.outdoor)}</th><th>${escapeHtml(t.burnerHead.days)}</th>`
+      + cols.map(([field]) => `<th>${escapeHtml(t.burnerHead[field])}</th>`).join("") + "</tr>";
+    const rows = bands.map((b) => `<tr><td>${escapeHtml(label(b))}</td><td>${n(b.days, 0)}</td>`
+      + cols.map(([field, digits]) => `<td>${n(b[field], digits)}</td>`).join("") + "</tr>").join("");
+    return `<div class="block"><div class="caption">${escapeHtml(t.burnerBands)}</div>`
+      + `<div class="wrap"><table>${head}${rows}</table></div></div>`;
   }
 
   _months(t, deviceId) {

@@ -14,10 +14,18 @@ from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
     SensorEntityDescription,
+    SensorStateClass,
 )
-from homeassistant.const import PERCENTAGE, UnitOfEnergy, UnitOfPower, UnitOfTemperature
+from homeassistant.const import (
+    PERCENTAGE,
+    UnitOfEnergy,
+    UnitOfPower,
+    UnitOfTemperature,
+    UnitOfTime,
+)
 from homeassistant.helpers.typing import StateType
 
+from .burner import BurnerFigures, Ratios, bands_as_list
 from .entity import HeatPumpEntity
 from .gas import GasAnalysis
 from .heat_load import heat_load_as_dict
@@ -266,6 +274,104 @@ class GasSensor(HeatPumpEntity, SensorEntity):
         return None
 
 
-def gas_sensors(entry: GasConfigEntry) -> list[GasSensor]:
+@dataclass(frozen=True, kw_only=True)
+class BurnerSensorDescription(SensorEntityDescription):
+    """A figure of the burner counters (burner.py), last 7 days."""
+
+    value: Callable[[Ratios], float | None]
+    needs: Callable[[GasRuntime], bool]
+
+
+def _starts(runtime: GasRuntime) -> bool:
+    return bool(runtime.starts_entity)
+
+
+def _hours(runtime: GasRuntime) -> bool:
+    return bool(runtime.burner_hours_entity)
+
+
+def _both(runtime: GasRuntime) -> bool:
+    return _starts(runtime) and _hours(runtime)
+
+
+# Measurements: they change once a day, so the statistics show a tuning of
+# the boiler over the weeks.
+BURNER_DESCRIPTIONS: list[BurnerSensorDescription] = [
+    BurnerSensorDescription(
+        key="gas_burner_starts_per_day",
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+        value=lambda r: _round(r.starts_per_day, 1),
+        needs=_starts,
+    ),
+    BurnerSensorDescription(
+        key="gas_burner_hours_per_day",
+        device_class=SensorDeviceClass.DURATION,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfTime.HOURS,
+        suggested_display_precision=1,
+        value=lambda r: _round(r.hours_per_day, 2),
+        needs=_hours,
+    ),
+    BurnerSensorDescription(
+        key="gas_burner_minutes_per_start",
+        device_class=SensorDeviceClass.DURATION,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        suggested_display_precision=0,
+        value=lambda r: _round(r.minutes_per_start, 1),
+        needs=_both,
+    ),
+    BurnerSensorDescription(
+        key="gas_burner_starts_per_hour",
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        value=lambda r: _round(r.starts_per_burner_hour, 2),
+        needs=_both,
+    ),
+]
+
+
+class BurnerSensor(HeatPumpEntity, SensorEntity):
+    """Burner starts and run time of the boiler, last 7 days."""
+
+    # The bands per outdoor temperature: shown, not recorded.
+    _unrecorded_attributes = frozenset({"by_outdoor"})
+
+    entity_description: BurnerSensorDescription
+    runtime: GasRuntime  # type: ignore[assignment]
+
+    def __init__(
+        self, entry: GasConfigEntry, description: BurnerSensorDescription
+    ) -> None:
+        super().__init__(entry, description.key)  # type: ignore[arg-type]
+        self.entity_description = description
+
+    @property
+    def native_value(self) -> StateType:
+        if (figures := self.runtime.burner) is None:
+            return None
+        return self.entity_description.value(figures.recent)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        figures: BurnerFigures | None = self.runtime.burner
+        if figures is None:
+            return {"reason": self.runtime.problem or "not_analysed_yet"}
+        reason = figures.recent_reason
+        if reason is None and self.native_value is None:
+            reason = "no_burner_time"
+        return {
+            "reason": reason,
+            "days": figures.recent.days,
+            "days_in_window": figures.days,
+            "by_outdoor": bands_as_list(figures),
+        }
+
+
+def gas_sensors(entry: GasConfigEntry) -> list[SensorEntity]:
     runtime = entry.runtime_data
-    return [GasSensor(entry, d) for d in GAS_DESCRIPTIONS if d.needs(runtime)]
+    return [
+        *(GasSensor(entry, d) for d in GAS_DESCRIPTIONS if d.needs(runtime)),
+        *(BurnerSensor(entry, d) for d in BURNER_DESCRIPTIONS if d.needs(runtime)),
+    ]

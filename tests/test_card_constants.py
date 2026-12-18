@@ -108,3 +108,22 @@ def test_every_tile_has_a_tooltip_in_both_languages() -> None:
     used |= {f"period_{p}" for p in ("today", "month", "season", "total")}
     assert used <= de.keys(), used - de.keys()
     assert all(de.values()) and all(en.values())
+
+
+def test_boiler_card_knows_the_burner_figures() -> None:
+    """The boiler card lists the burner sensors and the fields of their
+    table per outdoor band (burner.ratios_as_dict), with a tile text each."""
+    from custom_components.waermewacht.burner import Ratios, ratios_as_dict
+    from custom_components.waermewacht.gas_sensor import BURNER_DESCRIPTIONS
+
+    keys = [d.key for d in BURNER_DESCRIPTIONS]
+    assert f"const BURNER_KEYS = {json.dumps(keys)};" in CARD
+    for key in keys:
+        assert CARD.count(f"{key}:") == 4, f"tile and hint texts for {key}"
+    fields = set(ratios_as_dict(Ratios(0, None, None, None, None))) - {"days"}
+    columns = re.search(r"const BURNER_COLUMNS = \[(.*)\];", CARD)
+    assert columns, "BURNER_COLUMNS not found in the card"
+    assert set(re.findall(r'\["(\w+)", \d\]', columns.group(1))) == fields
+    for field in fields:
+        heads = re.findall(rf"[{{ ]{field}: \"", CARD)
+        assert len(heads) == 2, f"table head for {field}"

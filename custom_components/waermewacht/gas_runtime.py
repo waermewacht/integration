@@ -18,14 +18,22 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.recorder import get_instance
 from homeassistant.components.recorder.statistics import statistics_during_period
-from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, UnitOfTemperature
+from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, UnitOfTemperature, UnitOfTime
 from homeassistant.core import CALLBACK_TYPE, HassJob, HomeAssistant, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.event import async_call_later, async_track_time_change
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .burner import (
+    MAX_HOURS_PER_HOUR,
+    MAX_STARTS_PER_HOUR,
+    BurnerFigures,
+    analyse_burner,
+)
 from .const import (
+    BURNER_HOURS,
+    BURNER_STARTS,
     CONF_BOILER_EFFICIENCY,
     CONF_BOILER_TYPE,
     CONF_CALORIFIC_VALUE,
@@ -130,6 +138,10 @@ class GasRuntime:
         self.dhw_entity = configured.get(GAS_DHW)
         self.flow_entity = configured.get(Signal.FLOW_TEMP.value)
         self.flow_in_circuit = bool(entry.data.get(CONF_FLOW_IN_CIRCUIT))
+        # Burner counters (burner.py), optional; also with readings by hand.
+        self.starts_entity = configured.get(BURNER_STARTS)
+        self.burner_hours_entity = configured.get(BURNER_HOURS)
+        self.burner: BurnerFigures | None = None
         # Keyed like the heat pump's for the shared actions.
         self.entities: dict[Signal, str] = {
             Signal.OUTDOOR_TEMP: configured[Signal.OUTDOOR_TEMP.value]
@@ -366,15 +378,18 @@ class GasRuntime:
             now = dt_util.utcnow()
             start, end = window(now, self.tz)
             first, last = local_midnight(start, self.tz), local_midnight(end, self.tz)
+            if "recorder" not in self.hass.config.components:
+                self.problem = NO_RECORDER
+                return
+            outdoor = await self.async_outdoor_hours(first, last)
+            if self.has_burner:
+                await self._async_burner(first, last, outdoor)
             if self.manual:
-                if "recorder" not in self.hass.config.components:
-                    self.problem = NO_RECORDER
-                    return
                 if (readings := self._readings_kwh()) is None:
                     return
                 self.analysis = analyse_readings(
                     readings,
-                    await self.async_outdoor_hours(first, last),
+                    outdoor,
                     self.tz,
                     start,
                     end,
@@ -390,7 +405,6 @@ class GasRuntime:
             if data is None:  # the last result stays (entity briefly away)
                 return
             gas, dhw = data
-            outdoor = await self.async_outdoor_hours(first, last)
             flow = (
                 await self._async_mean_hours(self.flow_entity, first, last)
                 if self.flow_entity
@@ -493,6 +507,61 @@ class GasRuntime:
         gas = hourly[self.gas_entity]
         dhw = hourly[self.dhw_entity] if self.dhw_entity else None
         return gas, dhw
+
+    async def _async_burner(
+        self, first: datetime, last: datetime, outdoor: dict[datetime, float]
+    ) -> None:
+        """Burner figures of the window; a failure keeps the last ones and
+        does not stop the gas analysis."""
+        start, end = first.astimezone(self.tz).date(), last.astimezone(self.tz).date()
+        try:
+            self.burner = analyse_burner(
+                await self._async_counter_hours(
+                    self.starts_entity, first, last, MAX_STARTS_PER_HOUR
+                ),
+                await self._async_counter_hours(
+                    self.burner_hours_entity, first, last, MAX_HOURS_PER_HOUR
+                ),
+                outdoor,
+                self.tz,
+                start,
+                end,
+            )
+        except Exception:
+            _LOGGER.exception("Analysing the burner counters failed")
+
+    @property
+    def has_burner(self) -> bool:
+        return bool(self.starts_entity or self.burner_hours_entity)
+
+    async def _async_counter_hours(
+        self, entity_id: str | None, start: datetime, end: datetime, bound: float
+    ) -> dict[datetime, float] | None:
+        """Hourly changes of a burner counter (starts, or hours converted to
+        h by the recorder); None without the counter. Changes above `bound`
+        per hour or below 0 are left out (plausible.py)."""
+        if not entity_id:
+            return None
+        rows = await get_instance(self.hass).async_add_executor_job(
+            statistics_during_period,
+            self.hass,
+            start,
+            end,
+            {entity_id},
+            "hour",
+            {"duration": UnitOfTime.HOURS},
+            {"change", "state"},
+        )
+        changes = []
+        for row in rows.get(entity_id, []):
+            change = row.get("change")
+            if change is None or change != change:  # NaN
+                continue
+            hour = row["start"]
+            if not isinstance(hour, datetime):
+                hour = dt_util.utc_from_timestamp(hour)
+            changes.append((hour, change, row.get("state")))
+        return plausible_hours(changes, bound)[0]
 
     def _unit(self, entity_id: str) -> str | None:
         """kWh for any energy unit, VOLUME_UNIT (gas) or LITRE_UNIT (oil),

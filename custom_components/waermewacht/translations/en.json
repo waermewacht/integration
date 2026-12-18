@@ -415,6 +415,20 @@
           "manual_unit": "Instead of a counter: the unit of your gas meter. You enter its reading with the entity \"Enter meter reading\" or the action \"Add meter reading (gas, oil)\" (also for older readings, e.g. from bills). Each period between two readings of 5 to 35 days is one point of the energy signature.",
           "calorific_value": "Only for counters in m³: from the gas bill (kWh per m³, gross calorific value Hs).",
           "z_number": "Only for counters in m³: from the gas bill (Zustandszahl)."
+        },
+        "sections": {
+          "burner": {
+            "name": "Burner (optional)",
+            "description": "How often the burner starts and how long it runs per start, also by outdoor temperature. Counters found on the device of the gas or oil counter are entered by Wärmewacht itself.",
+            "data": {
+              "burner_starts": "Burner starts",
+              "burner_hours": "Burner run time"
+            },
+            "data_description": {
+              "burner_starts": "Counter of the burner starts with long-term statistics (state class total_increasing), e.g. from EMS-ESP or ViCare.",
+              "burner_hours": "Counter of the burner's operating time in h, min or s, with long-term statistics. With both counters also the run time per start and the starts per burner hour."
+            }
+          }
         }
       },
       "oil": {
@@ -441,6 +455,20 @@
           "manual_unit": "Instead of a counter: an oil meter (litres, counts up), the tank level (litres, counts down) or a counter in kWh. You enter it with the entity \"Enter meter reading\" or \"Enter tank level\", or the action \"Add meter reading (gas, oil)\". With the tank level, after filling up first \"Enter refill\", then the new level. Each period between two readings of 5 to 35 days is one point of the energy signature.",
           "boiler_type": "Gives the efficiency on the gross calorific value: condensing 0.87, low temperature 0.79, constant temperature (mostly before 1990) 0.70, derived from the expenditure factors of DIN V 4701-10 (IWU 2005). The heat load changes in proportion.",
           "boiler_efficiency": "Only for \"Custom value\": the share of the oil that becomes heat, on the gross calorific value."
+        },
+        "sections": {
+          "burner": {
+            "name": "Burner (optional)",
+            "description": "How often the burner starts and how long it runs per start, also by outdoor temperature. Counters found on the device of the gas or oil counter are entered by Wärmewacht itself.",
+            "data": {
+              "burner_starts": "Burner starts",
+              "burner_hours": "Burner run time"
+            },
+            "data_description": {
+              "burner_starts": "Counter of the burner starts with long-term statistics (state class total_increasing), e.g. from EMS-ESP or ViCare.",
+              "burner_hours": "Counter of the burner's operating time in h, min or s, with long-term statistics. With both counters also the run time per start and the starts per burner hour."
+            }
+          }
         }
       }
     },
@@ -461,6 +489,8 @@
       "gas_no_statistics": "A gas counter has no long-term statistics (state class total or total_increasing).",
       "gas_calorific_value": "Counters in m³ need the calorific value and the Z-number from the gas bill.",
       "gas_flow_no_statistics": "The flow temperature has no long-term statistics (state class measurement).",
+      "burner_no_statistics": "A burner counter has no long-term statistics (state class total or total_increasing).",
+      "burner_hours_unit": "The burner run time needs a unit of time (h, min or s).",
       "own_entity": "A sensor of Wärmewacht itself is chosen as a source: the entry would read its own results. Choose the entities of the heat pump or the boiler.",
       "boiler_without_heat_pump": "The boiler needs the heat pump's heating meter (heat heating): its heat is compared with the heat pump's.",
       "oil_none": "Choose an oil counter (total, or heating) or readings by hand.",
@@ -1437,6 +1467,18 @@
       },
       "gas_cost_year": {
         "name": "Gas cost 365 days"
+      },
+      "gas_burner_starts_per_day": {
+        "name": "Burner starts per day"
+      },
+      "gas_burner_hours_per_day": {
+        "name": "Burner run time per day"
+      },
+      "gas_burner_minutes_per_start": {
+        "name": "Run time per burner start"
+      },
+      "gas_burner_starts_per_hour": {
+        "name": "Starts per burner hour"
       },
       "boiler_heat_heating": {
         "name": "Boiler heat heating"
