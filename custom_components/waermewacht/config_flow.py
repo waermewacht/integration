@@ -613,7 +613,10 @@ def gas_schema(values: dict[str, Any], *, oil: bool = False) -> vol.Schema:
                     device_class=device_class,
                     unit_of_measurement=OIL_UNITS if oil else GAS_UNITS,
                 )
-                for device_class in (("energy", "volume") if oil else ("gas", "energy"))
+                # Oil in litres also as "gas" (Fuel Ledger's consumption).
+                for device_class in (
+                    ("energy", "volume", "gas") if oil else ("gas", "energy")
+                )
             ]
         )
     )

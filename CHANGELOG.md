@@ -2,6 +2,12 @@
 
 ## Unveröffentlicht
 
+## 0.26.1 – 2026-12-18
+
+### Geändert
+
+- **Ölheizung: Literzähler mit der Geräteklasse „Gas“ wählbar.** Das Ölformular bietet jetzt auch Zähler in Litern an, die als Gas gekennzeichnet sind, etwa den Sensor „Verbrauch“ von [Fuel Ledger](https://github.com/benep/fuel_ledger). Wer seinen Ölverbrauch damit bucht, wählt ihn als „Öl gesamt“ ([mehr](https://github.com/waermewacht/integration#ölheizung)).
+
 ## 0.26.0 – 2026-12-18
 
 ### Neu
