@@ -2,8 +2,13 @@
 
 ## Unveröffentlicht
 
+### Bitte prüfen
+
+- **Luxtronik (alpha innotec, Novelan): einmal „Rückblick neu berechnen“ drücken.** Die Zeit vor der Einrichtung bucht Wärmewacht jetzt richtig, siehe „Behoben“. Die Schaltfläche steht auf der Geräteseite der Wärmepumpe unter *Konfiguration* und rechnet die Zeit vor der Einrichtung neu, ohne die Werte seit der Einrichtung zu ändern.
+
 ### Behoben
 
+- **Rückblick: Strom, den die Wärmepumpe erst später meldet, zählt nicht mehr als Stillstand.** Luxtronik meldet die eingesetzte Energie nur alle zwei Stunden, bis zu anderthalb Stunden nach der Wärme einer Warmwasserladung. Vor der Einrichtung entschied bisher nur die Wärme derselben Stunde, deshalb landete der Strom vieler Ladungen im Stillstand: An einer echten Anlage waren es in einer Woche 9,5 von 11,9 kWh, die Arbeitszahl Warmwasser dieser Woche lag bei 14 statt 2,85. Jetzt zählt ein Stromschritt als Lauf, wenn seit dem vorigen Schritt Wärme dieser Betriebsart kam (höchstens 2 Stunden zurück), wie schon beim laufenden Zählen. Zähler, die jede Stunde steigen (etwa EMS-ESP), bleiben, wie sie sind. Bestehende Einträge: einmal **Rückblick neu berechnen** drücken; die schon geschriebene Statistik der eigenen Sensoren ändert das nicht.
 - **Startzähler: Das Formular lehnt Sensoren ab, die keine Starts zählen.** Bisher ließ sich als Startzähler jeder Sensor wählen, auch eine Temperatur; „Starts gesamt“, „Starts Saison“ und „Starts pro Jahr“ zeigten dann falsche Werte. Jetzt nennt das Formular die Entität, wenn sie eine Temperatur, einen Druck, Energie oder Zeit misst. Dasselbe gilt für die Brennerstarts der Gas- und Ölheizung. Wer einen solchen Sensor schon eingetragen hat, wählt unter *Neu konfigurieren* den richtigen Zähler; bei Luxtronik ist das `compressor1_impulses`, den die Integration deaktiviert anlegt.
 
 ## 0.26.1 – 2026-12-18

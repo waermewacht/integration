@@ -16,6 +16,7 @@ from custom_components.waermewacht.backfill import (
     drop_together,
     energy_between,
     hour_totals,
+    late_steps,
 )
 from custom_components.waermewacht.curve import daily_samples
 from custom_components.waermewacht.energy import Kind, Totals
@@ -140,6 +141,34 @@ def test_fine_counters_keep_the_same_hour_rule() -> None:
     booked = by_hour(hourly)
     assert booked[hour(7)].get(Kind.STANDBY, Mode.HEATING) == pytest.approx(0.03)
     assert booked[hour(6)].get(Kind.ELEC, Mode.HEATING) == pytest.approx(0.74)
+
+
+def test_late_electricity_counter_keeps_runs_running() -> None:
+    """Luxtronik: heat in 0.1 kWh every 15 minutes, the energy input in
+    0.01 kWh only every two hours (at :50), up to 1.5 h after the heat of a
+    hot water charge. Same hour only, the charge's electricity was standby
+    (a real week: 9.5 of 11.9 kWh, hot water ratio 14 instead of 2.85)."""
+    hourly = {
+        # Charge 16:14-17:29, its electricity at 16:51 and 18:51; charge
+        # 07:59-08:29, its electricity at 08:51 (same hour).
+        Signal.HEAT_DHW: {hour(16): 1.6, hour(17): 1.9, hour(31): 0.4, hour(32): 1.4},
+        Signal.ELEC_DHW: {hour(16): 0.59, hour(18): 0.66, hour(32): 0.66},
+    }
+    total = energy_between(hourly, None, hour(48), (Mode.DHW,))
+    assert total.get(Kind.ELEC, Mode.DHW) == pytest.approx(1.91)
+    assert total.get(Kind.STANDBY, Mode.DHW) == 0
+    assert by_hour(hourly, (Mode.DHW,))[hour(18)].get(
+        Kind.ELEC, Mode.DHW
+    ) == pytest.approx(0.66)
+
+
+def test_late_electricity_looks_back_at_most_the_window() -> None:
+    """A step long after the last heat stays standby; a counter stepping
+    every hour keeps the same-hour rule (no hour in between)."""
+    assert late_steps({hour(1): 2.0}, {hour(0): 0.5, hour(5): 0.02}) == set()
+    assert late_steps({hour(3): 2.0}, {hour(0): 0.5, hour(5): 0.02}) == {hour(5)}
+    assert late_steps({hour(4): 2.0}, {hour(4): 0.6, hour(5): 0.03}) == set()
+    assert late_steps({hour(4): 2.0}, {hour(5): 0.6}) == set()  # no step before
 
 
 @pytest.mark.parametrize(

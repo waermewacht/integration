@@ -15,6 +15,11 @@ next to a heat meter in whole kWh (a separate heat meter, e.g. SensoStar).
 Standby of some 30 W makes such a counter step about once a day; hardly any
 of it is lost that way.
 
+Electricity counters that step only every few hours (Luxtronik: every two
+hours) report the electricity of a run in a later hour than its heat: a step
+counts as running when its mode delivered heat since the counter's previous
+step, at most COARSE_WINDOW hours back (late_steps), as live.
+
 One heat meter for heating and hot water (Signal.HEAT_TOTAL): live it goes
 to the mode running, but the long-term statistics hold no activity (the
 recorder keeps its states some 10 days, used for the runs only). Before the
@@ -174,7 +179,7 @@ def hour_totals(
     the source calculates heat as electricity plus environmental yield
     (Vaillant), when the heat does not exceed the electricity (no yield).
     `near_heat`: modes with heat in a neighbouring hour (counters in whole
-    kWh), their electricity is running.
+    kWh, electricity reported late), their electricity is running.
     """
     totals = Totals()
     heat_by_mode: dict[Mode, float] = {}
@@ -315,8 +320,13 @@ def coarse(values: Mapping[datetime, float]) -> bool:
 def near_heat_hours(
     hourly: HourlyChanges, heat_modes: Collection[Mode] = tuple(Mode)
 ) -> dict[Mode, set[datetime]]:
-    """Per mode with counters in whole kWh, the hours within COARSE_WINDOW
-    of an hour with heat."""
+    """Per mode, the hours whose electricity counts as running though the
+    mode delivered no heat in them:
+
+    - counters in whole kWh: the hours within COARSE_WINDOW of an hour with
+      heat;
+    - an electricity counter that steps only every few hours (late_steps).
+    """
     near: dict[Mode, set[datetime]] = {}
     for mode in heat_modes:
         heat = hourly.get(HEAT_SIGNALS[mode])
@@ -326,15 +336,46 @@ def near_heat_hours(
         elec = hourly.get(ELEC_SIGNALS[mode])
         if elec is None:
             elec = hourly.get(Signal.ELEC_TOTAL, {})
-        if not (coarse(heat) or coarse(elec)):
-            continue
-        near[mode] = {
-            hour + k * HOUR
-            for hour, kwh in heat.items()
-            if kwh > 0
-            for k in range(-COARSE_WINDOW, COARSE_WINDOW + 1)
-        }
+        hours = late_steps(heat, elec)
+        if coarse(heat) or coarse(elec):
+            hours |= {
+                hour + k * HOUR
+                for hour, kwh in heat.items()
+                if kwh > 0
+                for k in range(-COARSE_WINDOW, COARSE_WINDOW + 1)
+            }
+        if hours:
+            near[mode] = hours
     return near
+
+
+def late_steps(
+    heat: Mapping[datetime, float], elec: Mapping[datetime, float]
+) -> set[datetime]:
+    """Hours of electricity steps that report heat of earlier hours.
+
+    Some sources report the electricity only every few hours: Luxtronik
+    sends the energy input every two hours, up to some 1.5 h after the heat
+    of a hot water charge (verified on a history of 11.-18.12.2026, simon42
+    PN). A step then holds the electricity since the counter's previous
+    step, so it counts as running when an hour in between (at most
+    COARSE_WINDOW hours back) had heat. This is the rule of the live count
+    (runtime._running: heat since the previous reading). A counter that
+    steps every hour (0.01 kWh, a Bosch heat pump also in standby) has no
+    hour in between: the same hour decides, as before.
+    """
+    found: set[datetime] = set()
+    previous: datetime | None = None
+    for hour in sorted(h for h, kwh in elec.items() if kwh > 0):
+        if previous is not None:
+            at = max(previous + HOUR, hour - COARSE_WINDOW * HOUR)
+            while at < hour:
+                if heat.get(at, 0.0) > 0:
+                    found.add(hour)
+                    break
+                at += HOUR
+        previous = hour
+    return found
 
 
 def bookable_hours(
