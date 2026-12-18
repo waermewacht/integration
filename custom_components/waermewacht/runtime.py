@@ -3167,7 +3167,7 @@ class HeatPumpRuntime:
         signals = (heat_signal(self.entities, Mode.DHW), ELEC_SIGNALS[Mode.DHW])
         self.charge_tracker.late = late_window(
             self.resolution(Mode.DHW) >= 1,
-            (self._usual_gap(s.value) for s in (*signals, Signal.ELEC_TOTAL)),
+            (self._rise_gaps.get(s.value, []) for s in (*signals, Signal.ELEC_TOTAL)),
         )
 
     def _add(self, kind: Kind, mode: Mode, kwh: float, at: datetime) -> None:

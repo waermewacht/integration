@@ -42,6 +42,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from statistics import median
 from typing import Any
 
 from .energy import Kind, ratio
@@ -66,15 +67,21 @@ COARSE_LATE = timedelta(hours=2)
 # simon42 PN). Cloud sources polled every 5 minutes and counters in 0.01 kWh
 # (every few seconds to minutes) stay below it.
 SPARSE_GAP = timedelta(minutes=10)
+# Gaps a counter must have shown before it counts as sparse: one stall (a
+# source that hung once) is no habit.
+SPARSE_MIN_GAPS = 3
 
 
-def late_window(coarse: bool, usual_gaps: Iterable[float | None]) -> timedelta:
+def late_window(coarse: bool, gaps: Iterable[Sequence[float]]) -> timedelta:
     """How long an ended charge takes late energy: COARSE_LATE for counters
     in whole kWh and for counters that rise only every SPARSE_GAP or less
-    often while running (`usual_gaps`: usual running seconds between two
-    rises of the hot water counters, None while unknown), else LATE."""
+    often while running, else LATE. `gaps`: per hot water counter, the
+    running seconds between its last rises (at least SPARSE_MIN_GAPS, their
+    median counts)."""
     limit = SPARSE_GAP.total_seconds()
-    sparse = any(gap is not None and gap >= limit for gap in usual_gaps)
+    sparse = any(
+        len(values) >= SPARSE_MIN_GAPS and median(values) >= limit for values in gaps
+    )
     return COARSE_LATE if coarse or sparse else LATE
 
 
