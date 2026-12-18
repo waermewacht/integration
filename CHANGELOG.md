@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+## 0.27.0 – 2026-12-18
+
 ### Bitte prüfen
 
 - **Luxtronik (alpha innotec, Novelan): einmal „Rückblick neu berechnen“ drücken.** Die Zeit vor der Einrichtung bucht Wärmewacht jetzt richtig, siehe „Behoben“. Die Schaltfläche steht auf der Geräteseite der Wärmepumpe unter *Konfiguration* und rechnet die Zeit vor der Einrichtung neu, ohne die Werte seit der Einrichtung zu ändern.
