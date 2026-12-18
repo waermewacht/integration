@@ -433,7 +433,7 @@
       },
       "oil": {
         "title": "Ölheizung einrichten",
-        "description": "Vor dem Umstieg auf eine Wärmepumpe: Heizlast, Heizgrenze und Warmwasseranteil aus dem Ölverbrauch der letzten 365 Tage. Wärmewacht liest die Langzeitstatistik der Zähler; ein Zähler mit langer Statistik liefert sofort Ergebnisse. Wähle entweder einen Gesamtzähler (Heizen und Warmwasser) oder einen Zähler nur fürs Heizen. Kein Zähler in Home Assistant? Wähle „Ablesung von Hand“ (Ölzähler oder Tankstand) und trag den Stand ab und zu ein, am besten wöchentlich.",
+        "description": "Vor dem Umstieg auf eine Wärmepumpe: Heizlast, Heizgrenze und Warmwasseranteil aus dem Ölverbrauch der letzten 365 Tage. Wärmewacht liest die Langzeitstatistik der Zähler; ein Zähler mit langer Statistik liefert sofort Ergebnisse. Wähle entweder einen Gesamtzähler (Heizen und Warmwasser) oder einen Zähler nur fürs Heizen. Kein Zähler in Home Assistant? Wähle „Ablesung von Hand“ (Ölzähler oder Tankstand) und trag den Stand ab und zu ein, am besten wöchentlich. Oder, mit einem Zähler der Brennerlaufzeit: „Öl je Brennerstunde“ unter „Brenner“.",
         "data": {
           "gas_total": "Öl gesamt (Heizen und Warmwasser)",
           "gas_heating": "Öl nur Heizen",
@@ -462,11 +462,13 @@
             "description": "Wie oft der Brenner startet und wie lange er je Start läuft, auch nach Außentemperatur. Zähler, die am Gerät des Gas- oder Ölzählers stehen, trägt Wärmewacht selbst ein.",
             "data": {
               "burner_starts": "Brennerstarts",
-              "burner_hours": "Brennerlaufzeit"
+              "burner_hours": "Brennerlaufzeit",
+              "oil_per_burner_hour": "Öl je Brennerstunde"
             },
             "data_description": {
               "burner_starts": "Zähler der Brennerstarts mit Langzeitstatistik (Zustandsklasse total_increasing), z. B. von EMS-ESP oder ViCare.",
-              "burner_hours": "Zähler der Betriebszeit des Brenners in h, min oder s, mit Langzeitstatistik. Mit beiden Zählern auch Laufzeit je Start und Starts je Brennerstunde."
+              "burner_hours": "Zähler der Betriebszeit des Brenners in h, min oder s, mit Langzeitstatistik. Mit beiden Zählern auch Laufzeit je Start und Starts je Brennerstunde.",
+              "oil_per_burner_hour": "Kein Ölzähler? Die Zähler oben leer lassen und eintragen, wie viele Liter der Brenner je Betriebsstunde verbraucht; mit der Brennerlaufzeit schätzt Wärmewacht daraus den Ölverbrauch. Nur für einstufige Brenner. Steht oft im Wartungsprotokoll (Öldurchsatz in kg/h ÷ 0,84 = l/h). Genauer: getankte Liter ÷ Brennerstunden seit der Füllung davor."
             }
           }
         }
@@ -493,10 +495,12 @@
       "burner_hours_unit": "Die Brennerlaufzeit braucht eine Zeiteinheit (h, min oder s).",
       "own_entity": "Als Quelle ist ein Sensor von Wärmewacht selbst gewählt: Der Eintrag würde seine eigenen Ergebnisse lesen. Bitte die Entitäten der Wärmepumpe bzw. der Therme wählen.",
       "boiler_without_heat_pump": "Der Kessel braucht den Wärmezähler Heizen der Wärmepumpe: Seine Wärme wird mit der der Wärmepumpe verglichen.",
-      "oil_none": "Wähle einen Ölzähler (gesamt oder nur Heizen) oder die Ablesung von Hand.",
+      "oil_none": "Wähle einen Ölzähler (gesamt oder nur Heizen), die Ablesung von Hand oder „Öl je Brennerstunde“ mit der Brennerlaufzeit (Abschnitt „Brenner“).",
       "oil_twice": "Entweder „Öl gesamt“ oder „Öl nur Heizen“, nicht beides.",
       "oil_unit": "Ein Zähler hat keine Einheit Wh, kWh, MWh oder L.",
       "oil_no_statistics": "Ein Zähler hat keine Langzeitstatistik (Zustandsklasse total oder total_increasing).",
+      "oil_per_hour_and_meter": "„Öl je Brennerstunde“ ersetzt den Ölzähler: Ölzähler und „Ablesung von Hand“ leer lassen oder „Öl je Brennerstunde“ leeren.",
+      "oil_per_hour_needs_hours": "„Öl je Brennerstunde“ braucht auch die Brennerlaufzeit.",
       "boiler_efficiency_missing": "Für „Eigener Wert“ den Nutzungsgrad eintragen.",
       "tank_unit_change": "Tankstände zählen abwärts, Zähler aufwärts: Die bisher eingetragenen Stände passen nicht zur anderen Art. Behalte die Art oder lösche den Eintrag und richte ihn neu ein."
     },

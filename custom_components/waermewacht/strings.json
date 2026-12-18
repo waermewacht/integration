@@ -433,7 +433,7 @@
       },
       "oil": {
         "title": "Set up an oil boiler",
-        "description": "Before switching to a heat pump: heat load, heating limit and hot water share from the oil consumption of the last 365 days. Wärmewacht reads the long-term statistics of the counters, so a counter with a long history gives results at once. Choose either a total counter (heating and hot water) or a heating counter. No counter in Home Assistant? Choose \"Readings by hand\" (oil meter or tank level) and enter it now and then, weekly is best.",
+        "description": "Before switching to a heat pump: heat load, heating limit and hot water share from the oil consumption of the last 365 days. Wärmewacht reads the long-term statistics of the counters, so a counter with a long history gives results at once. Choose either a total counter (heating and hot water) or a heating counter. No counter in Home Assistant? Choose \"Readings by hand\" (oil meter or tank level) and enter it now and then, weekly is best. Or, with a burner run time counter: \"Oil per burner hour\" under \"Burner\".",
         "data": {
           "gas_total": "Oil total (heating and hot water)",
           "gas_heating": "Oil heating only",
@@ -462,11 +462,13 @@
             "description": "How often the burner starts and how long it runs per start, also by outdoor temperature. Counters found on the device of the gas or oil counter are entered by Wärmewacht itself.",
             "data": {
               "burner_starts": "Burner starts",
-              "burner_hours": "Burner run time"
+              "burner_hours": "Burner run time",
+              "oil_per_burner_hour": "Oil per burner hour"
             },
             "data_description": {
               "burner_starts": "Counter of the burner starts with long-term statistics (state class total_increasing), e.g. from EMS-ESP or ViCare.",
-              "burner_hours": "Counter of the burner's operating time in h, min or s, with long-term statistics. With both counters also the run time per start and the starts per burner hour."
+              "burner_hours": "Counter of the burner's operating time in h, min or s, with long-term statistics. With both counters also the run time per start and the starts per burner hour.",
+              "oil_per_burner_hour": "No oil counter? Leave the counters above empty and enter how many litres the burner uses per hour of run time; with the burner run time Wärmewacht then estimates the oil consumption. Only for a burner with one stage. Often in the maintenance report (oil throughput in kg/h ÷ 0.84 = l/h). More reliable: litres filled in ÷ burner hours since the previous refill."
             }
           }
         }
@@ -493,10 +495,12 @@
       "burner_hours_unit": "The burner run time needs a unit of time (h, min or s).",
       "own_entity": "A sensor of Wärmewacht itself is chosen as a source: the entry would read its own results. Choose the entities of the heat pump or the boiler.",
       "boiler_without_heat_pump": "The boiler needs the heat pump's heating meter (heat heating): its heat is compared with the heat pump's.",
-      "oil_none": "Choose an oil counter (total, or heating) or readings by hand.",
+      "oil_none": "Choose an oil counter (total, or heating), readings by hand, or \"Oil per burner hour\" with the burner run time (section \"Burner\").",
       "oil_twice": "Either \"Oil total\" or \"Oil heating only\", not both.",
       "oil_unit": "A counter has no unit Wh, kWh, MWh or L.",
       "oil_no_statistics": "A counter has no long-term statistics (state class total or total_increasing).",
+      "oil_per_hour_and_meter": "\"Oil per burner hour\" replaces the oil counter: leave the oil counters and \"Readings by hand\" empty, or clear \"Oil per burner hour\".",
+      "oil_per_hour_needs_hours": "\"Oil per burner hour\" needs the burner run time as well.",
       "boiler_efficiency_missing": "For \"Custom value\", enter the efficiency.",
       "tank_unit_change": "Tank levels count down, meters count up: the readings entered so far do not fit the other kind. Keep the kind, or delete the entry and set it up again."
     },

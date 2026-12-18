@@ -1942,14 +1942,37 @@ BURNER_ERRORS = {
 }
 
 
-def _burner_section(lang: int) -> dict:
+# Oil without a counter: litres per burner hour (oil form only).
+OIL_PER_HOUR = {
+    "name": ("Oil per burner hour", "Öl je Brennerstunde"),
+    "description": (
+        "No oil counter? Leave the counters above empty and enter how many litres the burner uses per hour of run time; with the burner run time Wärmewacht then estimates the oil consumption. Only for a burner with one stage. Often in the maintenance report (oil throughput in kg/h ÷ 0.84 = l/h). More reliable: litres filled in ÷ burner hours since the previous refill.",
+        "Kein Ölzähler? Die Zähler oben leer lassen und eintragen, wie viele Liter der Brenner je Betriebsstunde verbraucht; mit der Brennerlaufzeit schätzt Wärmewacht daraus den Ölverbrauch. Nur für einstufige Brenner. Steht oft im Wartungsprotokoll (Öldurchsatz in kg/h ÷ 0,84 = l/h). Genauer: getankte Liter ÷ Brennerstunden seit der Füllung davor.",
+    ),
+}
+OIL_PER_HOUR_ERRORS = {
+    "oil_per_hour_and_meter": (
+        '"Oil per burner hour" replaces the oil counter: leave the oil counters and "Readings by hand" empty, or clear "Oil per burner hour".',
+        "„Öl je Brennerstunde“ ersetzt den Ölzähler: Ölzähler und „Ablesung von Hand“ leer lassen oder „Öl je Brennerstunde“ leeren.",
+    ),
+    "oil_per_hour_needs_hours": (
+        '"Oil per burner hour" needs the burner run time as well.',
+        "„Öl je Brennerstunde“ braucht auch die Brennerlaufzeit.",
+    ),
+}
+
+
+def _burner_section(lang: int, *, oil: bool = False) -> dict:
+    data = {k: v[lang] for k, v in BURNER_SECTION["data"].items()}
+    help_ = {k: v[lang] for k, v in BURNER_SECTION["data_description"].items()}
+    if oil:
+        data["oil_per_burner_hour"] = OIL_PER_HOUR["name"][lang]
+        help_["oil_per_burner_hour"] = OIL_PER_HOUR["description"][lang]
     return {
         "name": BURNER_SECTION["name"][lang],
         "description": BURNER_SECTION["description"][lang],
-        "data": {k: v[lang] for k, v in BURNER_SECTION["data"].items()},
-        "data_description": {
-            k: v[lang] for k, v in BURNER_SECTION["data_description"].items()
-        },
+        "data": data,
+        "data_description": help_,
     }
 
 
@@ -2007,8 +2030,8 @@ def _add_gas(data: dict, lang: int) -> None:
 OIL_STEP = {
     "title": ("Set up an oil boiler", "Ölheizung einrichten"),
     "description": (
-        'Before switching to a heat pump: heat load, heating limit and hot water share from the oil consumption of the last 365 days. Wärmewacht reads the long-term statistics of the counters, so a counter with a long history gives results at once. Choose either a total counter (heating and hot water) or a heating counter. No counter in Home Assistant? Choose "Readings by hand" (oil meter or tank level) and enter it now and then, weekly is best.',
-        "Vor dem Umstieg auf eine Wärmepumpe: Heizlast, Heizgrenze und Warmwasseranteil aus dem Ölverbrauch der letzten 365 Tage. Wärmewacht liest die Langzeitstatistik der Zähler; ein Zähler mit langer Statistik liefert sofort Ergebnisse. Wähle entweder einen Gesamtzähler (Heizen und Warmwasser) oder einen Zähler nur fürs Heizen. Kein Zähler in Home Assistant? Wähle „Ablesung von Hand“ (Ölzähler oder Tankstand) und trag den Stand ab und zu ein, am besten wöchentlich.",
+        'Before switching to a heat pump: heat load, heating limit and hot water share from the oil consumption of the last 365 days. Wärmewacht reads the long-term statistics of the counters, so a counter with a long history gives results at once. Choose either a total counter (heating and hot water) or a heating counter. No counter in Home Assistant? Choose "Readings by hand" (oil meter or tank level) and enter it now and then, weekly is best. Or, with a burner run time counter: "Oil per burner hour" under "Burner".',
+        "Vor dem Umstieg auf eine Wärmepumpe: Heizlast, Heizgrenze und Warmwasseranteil aus dem Ölverbrauch der letzten 365 Tage. Wärmewacht liest die Langzeitstatistik der Zähler; ein Zähler mit langer Statistik liefert sofort Ergebnisse. Wähle entweder einen Gesamtzähler (Heizen und Warmwasser) oder einen Zähler nur fürs Heizen. Kein Zähler in Home Assistant? Wähle „Ablesung von Hand“ (Ölzähler oder Tankstand) und trag den Stand ab und zu ein, am besten wöchentlich. Oder, mit einem Zähler der Brennerlaufzeit: „Öl je Brennerstunde“ unter „Brenner“.",
     ),
 }
 OIL_FIELDS = {
@@ -2070,8 +2093,8 @@ OIL_FIELD_HELP = {
 }
 OIL_ERRORS = {
     "oil_none": (
-        "Choose an oil counter (total, or heating) or readings by hand.",
-        "Wähle einen Ölzähler (gesamt oder nur Heizen) oder die Ablesung von Hand.",
+        'Choose an oil counter (total, or heating), readings by hand, or "Oil per burner hour" with the burner run time (section "Burner").',
+        "Wähle einen Ölzähler (gesamt oder nur Heizen), die Ablesung von Hand oder „Öl je Brennerstunde“ mit der Brennerlaufzeit (Abschnitt „Brenner“).",
     ),
     "oil_twice": (
         'Either "Oil total" or "Oil heating only", not both.',
@@ -2232,9 +2255,10 @@ def _add_oil(data: dict, lang: int) -> None:
         "description": OIL_STEP["description"][lang],
         "data": {k: v[lang] for k, v in OIL_FIELDS.items()},
         "data_description": {k: v[lang] for k, v in OIL_FIELD_HELP.items()},
-        "sections": {"burner": _burner_section(lang)},
+        "sections": {"burner": _burner_section(lang, oil=True)},
     }
     data["config"]["error"].update({k: v[lang] for k, v in OIL_ERRORS.items()})
+    data["config"]["error"].update({k: v[lang] for k, v in OIL_PER_HOUR_ERRORS.items()})
     data["config"]["error"]["boiler_efficiency_missing"] = EFFICIENCY_MISSING[lang]
     data["config"]["error"]["tank_unit_change"] = TANK_UNIT_CHANGE[lang]
     data["config"]["abort"]["oil_already_configured"] = OIL_ABORT[lang]

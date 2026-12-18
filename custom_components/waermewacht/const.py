@@ -28,6 +28,9 @@ GAS_DHW: Final = "gas_dhw"
 BURNER_STARTS: Final = "burner_starts"  # a count
 BURNER_HOURS: Final = "burner_hours"  # h, min or s
 SECTION_BURNER: Final = "burner"
+# Oil without an oil counter: litres per burner hour (single-stage burner,
+# option of the oil form's burner section): the run time counter gives the oil.
+CONF_OIL_PER_HOUR: Final = "oil_per_burner_hour"  # l/h
 CONF_BOILER_EFFICIENCY: Final = "boiler_efficiency"  # η on Hs
 CONF_CALORIFIC_VALUE: Final = "calorific_value"  # kWh/m³ (Hs), from the bill
 CONF_Z_NUMBER: Final = "z_number"  # Zustandszahl, from the bill

@@ -108,6 +108,10 @@ def _gas_attributes(runtime: GasRuntime, analysis: GasAnalysis) -> dict[str, Any
             if runtime.oil
             else {}
         ),
+        # Oil estimated from the burner run time (no counter).
+        **(
+            {"oil_per_burner_hour": runtime.oil_per_hour} if runtime.from_burner else {}
+        ),
     }
 
 

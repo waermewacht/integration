@@ -211,6 +211,18 @@ def test_oil_tank_by_hand() -> None:
     assert "Missing" not in text
 
 
+def test_oil_from_burner_run_time() -> None:
+    text = boiler_summary(
+        {"fuel": "oil"},
+        {"outdoor_temp": "sensor.out", "burner_hours": "sensor.burner"},
+        {"boiler_type": "condensing", "oil_per_burner_hour": 2.3},
+        oil=True,
+        language="de",
+    )
+    assert "- **Zähler:** Brennerlaufzeit × 2,3 l/h\n" in text
+    assert "Laufzeit ✓" in text
+
+
 def test_whole_kwh_heat_meter_without_compressor() -> None:
     """Without a compressor a heat meter in whole kWh costs running
     electricity (standby until its first step); with one nothing is said."""

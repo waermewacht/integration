@@ -35,6 +35,7 @@ from .const import (
     CONF_GAS_PRICE,
     CONF_GRID_IMPORT_ENTITY,
     CONF_MANUAL_UNIT,
+    CONF_OIL_PER_HOUR,
     CONF_OIL_PRICE,
     CONF_PRICE_CHANGES,
     CONF_PV_ENTITY,
@@ -201,6 +202,7 @@ T = {
     "gas_dhw": ("hot water", "Warmwasser"),
     "by_hand": ("readings by hand", "Ablesung von Hand"),
     "tank": ("tank level", "Tankstand"),
+    "from_burner": ("burner run time × {value} l/h", "Brennerlaufzeit × {value} l/h"),
     "in_circuit": ("in the heating circuit", "im Heizkreis"),
     "efficiency": ("efficiency", "Nutzungsgrad"),
     "gas_price": ("Gas price", "Gaspreis"),
@@ -685,8 +687,11 @@ def boiler_summary(
     t = lambda key: T[key][lang]  # noqa: E731
     lines = [f"**{t('kind')}:** {t('kind_oil' if oil else 'kind_gas')}"]
     manual = data.get(CONF_MANUAL_UNIT)
+    per_hour = options.get(CONF_OIL_PER_HOUR) if oil else None
     if manual:
         meters = t("tank") if manual == TANK else t("by_hand")
+    elif per_hour and not (entities.get(GAS_TOTAL) or entities.get(GAS_HEATING)):
+        meters = t("from_burner").format(value=_num(per_hour, lang))
     else:
         meters = ", ".join(
             t(key) for key in (GAS_TOTAL, GAS_HEATING, GAS_DHW) if entities.get(key)

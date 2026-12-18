@@ -127,6 +127,7 @@ def _gas_diagnostics(hass: HomeAssistant, entry: GasConfigEntry) -> dict[str, An
             "kind": "gas",
             "fuel": runtime.fuel,
             "flow_in_circuit": runtime.flow_in_circuit,
+            "from_burner": runtime.from_burner,
             "entities": {k: mask(v) for k, v in configured.items()},
             "options": dict(entry.options),
         },

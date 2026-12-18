@@ -80,6 +80,7 @@ from .const import (
     CONF_MIN_ELECTRICITY,
     CONF_MIN_POWER,
     CONF_NAME,
+    CONF_OIL_PER_HOUR,
     CONF_OIL_PRICE,
     CONF_PRICE_CHANGES,
     CONF_PV_ENTITY,
@@ -642,6 +643,10 @@ def gas_schema(values: dict[str, Any], *, oil: bool = False) -> vol.Schema:
             )
         ),
     }
+    if oil:
+        burner[
+            vol.Optional(CONF_OIL_PER_HOUR, description=suggested(CONF_OIL_PER_HOUR))
+        ] = _number(0.1, 50, "any", "l/h")
     return vol.Schema(
         {
             **{
@@ -693,7 +698,11 @@ def gas_schema(values: dict[str, Any], *, oil: bool = False) -> vol.Schema:
             # Collapsed unless a counter is set or was found.
             vol.Optional(SECTION_BURNER): section(
                 vol.Schema(burner),
-                {"collapsed": not any(values.get(k) for k in BURNER_KEYS)},
+                {
+                    "collapsed": not any(
+                        values.get(k) for k in (*BURNER_KEYS, CONF_OIL_PER_HOUR)
+                    )
+                },
             ),
         }
     )
@@ -731,6 +740,13 @@ def _validate_gas(
         is None
     ):
         return "boiler_efficiency_missing"
+    if oil and values.get(CONF_OIL_PER_HOUR):
+        # Oil from the burner run time: instead of a counter or readings.
+        if CONF_MANUAL_UNIT in values or any(k in values for k in GAS_COUNTERS):
+            return "oil_per_hour_and_meter"
+        if BURNER_HOURS not in values:
+            return "oil_per_hour_needs_hours"
+        return _flow_error(hass, values)
     if (unit := values.get(CONF_MANUAL_UNIT)) is not None:
         # Readings by hand: no counter, no flow (no hourly gas).
         if any(k in values for k in (*GAS_COUNTERS, Signal.FLOW_TEMP.value)):
@@ -758,6 +774,10 @@ def _validate_gas(
         volume |= unit == VOLUME_UNIT
     if volume and not (values.get(CONF_CALORIFIC_VALUE) and values.get(CONF_Z_NUMBER)):
         return "gas_calorific_value"
+    return _flow_error(hass, values)
+
+
+def _flow_error(hass: HomeAssistant, values: dict[str, Any]) -> str | None:
     if (flow := values.get(Signal.FLOW_TEMP.value)) and (
         (state := hass.states.get(flow)) is not None
         and state.attributes.get("state_class") != "measurement"
@@ -770,7 +790,7 @@ def _validate_gas(
 # A reconfigure replaces exactly these; the gas efficiency is set under the
 # cog and must stay.
 GAS_FORM_OPTIONS = (CONF_CALORIFIC_VALUE, CONF_Z_NUMBER)
-OIL_FORM_OPTIONS = (CONF_BOILER_TYPE, CONF_BOILER_EFFICIENCY)
+OIL_FORM_OPTIONS = (CONF_BOILER_TYPE, CONF_BOILER_EFFICIENCY, CONF_OIL_PER_HOUR)
 
 
 def split_gas(values: dict[str, Any]) -> tuple[dict[str, str], dict[str, Any]]:
@@ -1243,7 +1263,10 @@ def _main_counter(values: Mapping[str, Any]) -> str | None:
 
 
 def _gas_unique_id(entities: dict[str, str]) -> str:
-    main = entities.get(GAS_TOTAL) or entities[GAS_HEATING]
+    # Oil from the burner run time: the run time counter.
+    main = (
+        entities.get(GAS_TOTAL) or entities.get(GAS_HEATING) or entities[BURNER_HOURS]
+    )
     return f"{KIND_GAS}:{main}"
 
 

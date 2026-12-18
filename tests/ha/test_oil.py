@@ -348,3 +348,130 @@ async def test_oil_tank_levels_with_refill(hass: HomeAssistant) -> None:
     )
     assert result["errors"] == {"base": "tank_unit_change"}
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+BURNER_MIN = "sensor.boiler_burnworkmin"
+MINUTES = {
+    "unit_of_measurement": "min",
+    "device_class": "duration",
+    "state_class": "total_increasing",
+}
+PER_HOUR = 2.0  # l per burner hour
+
+
+def import_burner_minutes(hass: HomeAssistant) -> None:
+    """The house of test_gas with a burner run time counter instead of an
+    oil meter: each hour runs as long as PER_HOUR needs for its oil."""
+    tz = dt_util.get_default_time_zone()
+    minutes: list[StatisticData] = []
+    outdoor: list[StatisticData] = []
+    total = 0.0
+    for day, mean in [*SUMMER, *WINTER]:
+        start = datetime.combine(day, datetime.min.time(), tzinfo=tz).astimezone(UTC)
+        for hour in range(24):
+            at = start + timedelta(hours=hour)
+            total += gas_kwh(mean) / KWH_PER_LITRE_HS / PER_HOUR * 60
+            minutes.append(StatisticData(start=at, state=total, sum=total))
+            outdoor.append(StatisticData(start=at, mean=mean, min=mean, max=mean))
+    for statistic_id, unit_class, unit, rows, mean_type in (
+        (BURNER_MIN, "duration", "min", minutes, StatisticMeanType.NONE),
+        (OUTDOOR, "temperature", "°C", outdoor, StatisticMeanType.ARITHMETIC),
+    ):
+        async_import_statistics(
+            hass,
+            StatisticMetaData(
+                mean_type=mean_type,
+                has_sum=mean_type is StatisticMeanType.NONE,
+                name=None,
+                source="recorder",
+                statistic_id=statistic_id,
+                unit_class=unit_class,
+                unit_of_measurement=unit,
+            ),
+            rows,
+        )
+
+
+@pytest.mark.freeze_time(NOW)
+async def test_oil_from_burner_run_time(hass: HomeAssistant) -> None:
+    await hass.config.async_set_time_zone("Europe/Berlin")
+    import_burner_minutes(hass)
+    await async_wait_recording_done(hass)
+    hass.states.async_set(OIL, "4321", LITRES)
+    hass.states.async_set(BURNER_MIN, "123456", MINUTES)
+    hass.states.async_set(OUTDOOR, "3.0", TEMPERATURE)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"name": "Wärmepumpe", "source": "oil"}
+    )
+    base = {"outdoor_temp": OUTDOOR, "boiler_type": "condensing"}
+    for values, error in (
+        ({"burner": {"oil_per_burner_hour": PER_HOUR}}, "oil_per_hour_needs_hours"),
+        (
+            {
+                "gas_total": OIL,
+                "burner": {"burner_hours": BURNER_MIN, "oil_per_burner_hour": 2.0},
+            },
+            "oil_per_hour_and_meter",
+        ),
+        (
+            {
+                "manual_unit": "tank",
+                "burner": {"burner_hours": BURNER_MIN, "oil_per_burner_hour": 2.0},
+            },
+            "oil_per_hour_and_meter",
+        ),
+        ({"burner": {"burner_hours": BURNER_MIN}}, "oil_none"),
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {**base, **values}
+        )
+        assert result["errors"] == {"base": error}, values
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {
+            **base,
+            "burner": {"burner_hours": BURNER_MIN, "oil_per_burner_hour": PER_HOUR},
+        },
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_ENTITIES] == {
+        "outdoor_temp": OUTDOOR,
+        "burner_hours": BURNER_MIN,
+    }
+    assert result["options"] == {
+        CONF_BOILER_TYPE: "condensing",
+        "oil_per_burner_hour": PER_HOUR,
+    }
+    entry = result["result"]
+    assert entry.unique_id == f"gas:{BURNER_MIN}"
+    await hass.async_block_till_done()
+    runtime = entry.runtime_data
+    assert runtime.from_burner
+    assert runtime.includes_dhw
+    await runtime.async_refresh()
+    await hass.async_block_till_done()
+
+    _, per_kelvin = entity(hass, entry, "sensor", "gas_heat_load_per_kelvin")
+    assert float(per_kelvin.state) == pytest.approx(100, abs=1)
+    kwh = sum(gas_kwh(mean) * 24 for _, mean in [*SUMMER, *WINTER])
+    _, year = entity(hass, entry, "sensor", "gas_consumption_year")
+    assert float(year.state) == pytest.approx(kwh, rel=1e-3)
+    assert year.attributes["litres"] == round(kwh / KWH_PER_LITRE_HS)
+    assert year.attributes["oil_per_burner_hour"] == PER_HOUR
+
+    # Reconfigure: the form keeps l/h; a counter instead ends the estimate.
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_RECONFIGURE, "entry_id": entry.entry_id}
+    )
+    assert result["step_id"] == "oil"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {**base, "gas_total": OIL}
+    )
+    assert result["reason"] == "reconfigure_successful"
+    assert "oil_per_burner_hour" not in entry.options
+    await hass.async_block_till_done()
+    assert not entry.runtime_data.from_burner
+    assert await hass.config_entries.async_unload(entry.entry_id)

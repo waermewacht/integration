@@ -45,6 +45,7 @@ from .const import (
     CONF_GAS_PRICE,
     CONF_KWH_PER_LITRE,
     CONF_MANUAL_UNIT,
+    CONF_OIL_PER_HOUR,
     CONF_OIL_PRICE,
     CONF_Z_NUMBER,
     DOMAIN,
@@ -133,7 +134,6 @@ class GasRuntime:
         self.manual_unit: str | None = MANUAL_UNITS.get(
             entry.data.get(CONF_MANUAL_UNIT) or ""
         )
-        self.includes_dhw = GAS_TOTAL in configured or self.manual
         self.gas_entity = configured.get(GAS_TOTAL) or configured.get(GAS_HEATING, "")
         self.dhw_entity = configured.get(GAS_DHW)
         self.flow_entity = configured.get(Signal.FLOW_TEMP.value)
@@ -169,6 +169,16 @@ class GasRuntime:
             self.kwh_per_litre = KWH_PER_LITRE_HS
             self.gas_price = _per_kwh(options.get(CONF_GAS_PRICE))
             self.gas_base_price = options.get(CONF_GAS_BASE_PRICE)
+        # Oil without a counter: burner run time x litres per burner hour.
+        self.oil_per_hour: float | None = (
+            options.get(CONF_OIL_PER_HOUR)
+            if self.oil
+            and not self.gas_entity
+            and not self.manual
+            and self.burner_hours_entity
+            else None
+        )
+        self.includes_dhw = GAS_TOTAL in configured or self.manual or self.from_burner
         self.design_temp: float | None = options.get(CONF_DESIGN_TEMP)
         self.analysis: GasAnalysis | None = None
         # Hours of the counters' statistics left out (plausible.py), last read.
@@ -193,6 +203,11 @@ class GasRuntime:
     @property
     def oil(self) -> bool:
         return self.fuel == FUEL_OIL
+
+    @property
+    def from_burner(self) -> bool:
+        """Oil from the burner run time instead of a counter."""
+        return self.oil_per_hour is not None
 
     @property
     def tank(self) -> bool:
@@ -461,6 +476,14 @@ class GasRuntime:
         if "recorder" not in self.hass.config.components:
             self.problem = NO_RECORDER
             return None
+        if self.oil_per_hour is not None:
+            # Litres from the run time, then kWh as from an oil meter.
+            hours, left_out = await self._async_counter_changes(
+                self.burner_hours_entity, start, end, MAX_HOURS_PER_HOUR
+            )
+            self.hours_implausible = left_out
+            factor = self.oil_per_hour * self.kwh_per_litre
+            return {hour: h * factor for hour, h in hours.items()}, None
         ids = [self.gas_entity, *([self.dhw_entity] if self.dhw_entity else [])]
         units = {entity_id: self._unit(entity_id) for entity_id in ids}
         if any(unit is None for unit in units.values()):
@@ -542,6 +565,13 @@ class GasRuntime:
         per hour or below 0 are left out (plausible.py)."""
         if not entity_id:
             return None
+        return (await self._async_counter_changes(entity_id, start, end, bound))[0]
+
+    async def _async_counter_changes(
+        self, entity_id: str, start: datetime, end: datetime, bound: float
+    ) -> tuple[dict[datetime, float], int]:
+        """Plausible hourly changes of a burner counter and how many hours
+        were left out."""
         rows = await get_instance(self.hass).async_add_executor_job(
             statistics_during_period,
             self.hass,
@@ -561,7 +591,8 @@ class GasRuntime:
             if not isinstance(hour, datetime):
                 hour = dt_util.utc_from_timestamp(hour)
             changes.append((hour, change, row.get("state")))
-        return plausible_hours(changes, bound)[0]
+        hours, left_out = plausible_hours(changes, bound)
+        return hours, len(left_out)
 
     def _unit(self, entity_id: str) -> str | None:
         """kWh for any energy unit, VOLUME_UNIT (gas) or LITRE_UNIT (oil),
