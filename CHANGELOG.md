@@ -2,10 +2,12 @@
 
 ## Unveröffentlicht
 
+## 0.26.0 – 2026-12-18
+
 ### Neu
 
 - **Gas- und Ölheizung: Brennerstarts und Laufzeit je Start.** Unter *Neu konfigurieren* gibt es den eingeklappten Abschnitt „Brenner“ für die Zähler der Brennerstarts und der Brennerlaufzeit (etwa von EMS-ESP oder ViCare; stehen sie am Gerät des Gaszählers, trägt Wärmewacht sie bei der Einrichtung selbst ein). Vier neue Sensoren zeigen Brennerstarts je Tag, Brennerlaufzeit je Tag, Laufzeit je Brennerstart und Starts je Brennerstunde, jeweils als Mittel der letzten 7 Tage. Die Karte „Wärmewacht Gas- und Ölheizung“ zeigt sie zusammen mit einer Tabelle nach Außentemperatur: An milden Tagen taktet jeder Kessel, dessen kleinste Leistung über dem Bedarf liegt. Ein Urteil „zu viele“ gibt es bewusst nicht, weil sich die Richtwerte stark widersprechen ([mehr](https://github.com/waermewacht/integration#brennerstarts)). (danke an R2D2, 41564 und Sylar, simon42-Forum)
-- **Ölheizung: Verbrauch aus der Brennerlaufzeit.** Ohne Ölzähler reicht jetzt ein Zähler der Brennerlaufzeit: Im Abschnitt „Brenner“ die Laufzeit und „Öl je Brennerstunde“ (l/h) eintragen, die Ölzähler leer lassen. Wärmewacht rechnet Laufzeit × l/h in Liter um und daraus Heizlast, Heizgrenze und Kosten wie mit einem Ölzähler. Nur für einstufige Brenner. Wer nur einen Brennerkontakt hat (etwa eine Shelly), baut die Zähler mit der Hilfsentität „Verlaufsstatistik“ ([mehr](https://github.com/waermewacht/integration#ölheizung)). (Anlass: mehrere Themen im simon42-Forum zum Ölverbrauch aus der Brennerlaufzeit)
+- **Ölheizung: Verbrauch aus der Brennerlaufzeit.** Ohne Ölzähler reicht jetzt ein Zähler der Brennerlaufzeit: Im Abschnitt „Brenner“ die Laufzeit und „Öl je Brennerstunde“ (l/h) eintragen, die Ölzähler leer lassen. Wärmewacht rechnet Laufzeit × l/h in Liter um und daraus Heizlast, Heizgrenze und Kosten wie mit einem Ölzähler. Nur für einstufige Brenner. Wer nur einen Brennerkontakt hat (etwa eine Shelly), baut die Zähler mit der Hilfsentität „Verlaufsstatistik“ ([mehr](https://github.com/waermewacht/integration#ölheizung)).
 
 ## 0.25.1 – 2026-12-18
 
