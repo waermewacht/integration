@@ -161,3 +161,39 @@ async def test_backup_heater_during_a_defrost_in_a_charge(
     assert state.attributes["aux_kwh_defrost"] == 0.36
     assert state.attributes["aux_kwh"] == 0.05
     assert state.attributes["defrost_aux_charges"] == 1
+
+
+@pytest.mark.freeze_time(START)
+async def test_charge_waits_for_a_sparse_electricity_counter(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """Luxtronik: the energy input rises only every two hours, up to 1.5 h
+    after the heat of a charge (pattern of a real history, values made up).
+    Once its usual gap is known (here some 20 minutes of running), a charge
+    takes late electricity for up to 2 hours instead of 5 minutes."""
+    entry = await setup(hass)
+    last = entity_id(hass, entry, "sensor", "ratio_dhw_last_charge")
+    hass.states.async_set(COMPRESSOR, "on")
+    hass.states.async_set(ACTIVITY, "Warmwasser")
+    await tick(hass, freezer, 1)
+    heat = 500.5
+    for step in range(3):  # the heat rises every 10 minutes
+        heat += 0.9
+        hass.states.async_set(HEAT_DHW, f"{heat:.2f}", ENERGY)
+        await tick(hass, freezer, 10)
+        if step == 1:
+            hass.states.async_set(ELEC_DHW, "201.1", ENERGY)
+            await tick(hass, freezer, 1)
+    hass.states.async_set(COMPRESSOR, "off")
+    hass.states.async_set(ACTIVITY, "aus")
+    await tick(hass, freezer, 1)
+    await tick(hass, freezer, 60)
+    assert hass.states.get(last).state == "unknown"  # still taking late energy
+    hass.states.async_set(ELEC_DHW, "201.8", ENERGY)  # an hour after the end
+    await tick(hass, freezer, 1)
+    assert hass.states.get(last).state == "unknown"
+    await tick(hass, freezer, 60)
+
+    assert float(hass.states.get(last).state) == pytest.approx(2.7 / 1.3, abs=0.01)
+    charge = entry.runtime_data.charges[0]
+    assert charge.electricity_kwh == pytest.approx(1.3)

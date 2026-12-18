@@ -13,6 +13,7 @@ from custom_components.waermewacht.charges import (
     Charge,
     ChargeTracker,
     disinfection_split,
+    late_window,
 )
 from custom_components.waermewacht.energy import Kind
 from custom_components.waermewacht.health import TOO_FEW_CHARGES, aux_dhw_charges
@@ -133,6 +134,30 @@ def test_whole_kwh_electricity_arrives_late() -> None:
     tracker.add(Kind.ELEC, 1.0, at(345))
     assert done.electricity_kwh == 0
     assert LATE < COARSE_LATE
+
+
+def test_sparse_counters_take_late_energy_longer() -> None:
+    """Luxtronik: the energy input in 0.01 kWh comes only every two hours,
+    up to 1.5 h after the heat of a charge (pattern of a real history,
+    values made up). A counter that usually rises only every 10 minutes or
+    less often while running gets COARSE_LATE as whole kWh do."""
+    assert late_window(False, []) == LATE
+    assert late_window(False, [None, 25.0, 300.0]) == LATE  # EMS-ESP, cloud
+    assert late_window(False, [900.0, 2280.0]) == COARSE_LATE  # Luxtronik
+    assert late_window(True, [None]) == COARSE_LATE  # whole kWh
+
+    tracker = ChargeTracker()
+    tracker.late = late_window(False, [900.0, 2280.0])
+    tracker.set_activity(Activity.DHW, at(0), 45.0)  # 16:14
+    tracker.add(Kind.HEAT, 0.8, at(15))
+    tracker.add(Kind.ELEC, 0.59, at(37))  # 16:51
+    tracker.add(Kind.HEAT, 2.7, at(75))
+    tracker.set_activity(Activity.HEATING, at(76), 52.0)  # 17:30
+    tracker.add(Kind.ELEC, 0.66, at(157))  # 18:51
+    done = tracker.tick(at(76) + COARSE_LATE)
+    assert done is not None
+    assert done.heat_kwh == pytest.approx(3.5)
+    assert done.electricity_kwh == pytest.approx(1.25)
 
 
 def test_backup_heater_during_a_defrost_is_kept_apart() -> None:

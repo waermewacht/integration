@@ -477,7 +477,7 @@ Attributes: `triggers` (what set it off: `starts_per_hour`, `critical_runs`, `st
 
 ### Hot water charges
 
-A charge is one continuous period of the activity hot water. A defrost in between does not end it. Heat and electricity of the charge come from the hot water meters, without standby. What the meters report up to 5 minutes after the end still counts; with meters in whole kWh (Daikin) up to 2 hours, at most until the next charge. The figure of the last charge then appears that much later. Wärmewacht keeps charges for 40 days.
+A charge is one continuous period of the activity hot water. A defrost in between does not end it. Heat and electricity of the charge come from the hot water meters, without standby. What the meters report up to 5 minutes after the end still counts; with meters in whole kWh (Daikin) and meters that rise only every 10 minutes or less often while running (Luxtronik reports the electricity only every two hours) up to 2 hours, at most until the next charge. The figure of the last charge then appears that much later. Wärmewacht keeps charges for 40 days.
 
 | Entity | Meaning | Needs |
 | --- | --- | --- |

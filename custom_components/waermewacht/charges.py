@@ -32,7 +32,9 @@ Rules:
 - ChargeTracker forms charges from the activity: a charge starts with hot
   water and ends with any other known activity; a defrost does not end it.
   Counters report a moment late, so energy of hot water within LATE after
-  the end still belongs to the charge, which is handed out only then.
+  the end still belongs to the charge, which is handed out only then;
+  COARSE_LATE for counters in whole kWh or that rise only rarely
+  (late_window).
 """
 
 from __future__ import annotations
@@ -58,6 +60,22 @@ LATE = timedelta(minutes=5)
 # up to this long, unless the next charge starts first (own assumption, as
 # backfill.COARSE_WINDOW).
 COARSE_LATE = timedelta(hours=2)
+# A counter that, while running, rises only this rarely reports late as well:
+# Luxtronik sends the energy input every two hours, up to 1.5 h after the
+# heat of a charge, and the heat every 15 minutes (history of 11.-18.12.2026,
+# simon42 PN). Cloud sources polled every 5 minutes and counters in 0.01 kWh
+# (every few seconds to minutes) stay below it.
+SPARSE_GAP = timedelta(minutes=10)
+
+
+def late_window(coarse: bool, usual_gaps: Iterable[float | None]) -> timedelta:
+    """How long an ended charge takes late energy: COARSE_LATE for counters
+    in whole kWh and for counters that rise only every SPARSE_GAP or less
+    often while running (`usual_gaps`: usual running seconds between two
+    rises of the hot water counters, None while unknown), else LATE."""
+    limit = SPARSE_GAP.total_seconds()
+    sparse = any(gap is not None and gap >= limit for gap in usual_gaps)
+    return COARSE_LATE if coarse or sparse else LATE
 
 
 def _iso(value: datetime | None) -> str | None:
@@ -322,7 +340,7 @@ class ChargeTracker:
     def __init__(self) -> None:
         self.open: Charge | None = None  # running
         self.closing: Charge | None = None  # ended, still taking late energy
-        self.late = LATE  # COARSE_LATE for counters in whole kWh
+        self.late = LATE  # late_window(): longer for coarse or sparse counters
 
     def set_activity(
         self, activity: Activity | None, at: datetime, temp: float | None

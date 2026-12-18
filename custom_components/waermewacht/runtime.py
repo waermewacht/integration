@@ -77,14 +77,13 @@ from .carnot import (
     statistics_days,
 )
 from .charges import (
-    COARSE_LATE,
     DISINFECTION_TEMP_C,
-    LATE,
     Charge,
     ChargeTracker,
     DisinfectionSplit,
     disinfection_split,
     is_disinfection,
+    late_window,
 )
 from .charges import prune as prune_charges
 from .const import (
@@ -3162,9 +3161,14 @@ class HeatPumpRuntime:
         return self.tracker.defrost_at(at)
 
     def _set_charge_late(self) -> None:
-        """How long a charge takes late energy: longer for whole kWh."""
-        coarse = self.resolution(Mode.DHW) >= 1
-        self.charge_tracker.late = COARSE_LATE if coarse else LATE
+        """How long a charge takes late energy: longer for whole kWh and for
+        hot water counters that rise only rarely while running, as learned
+        for stuck counters (charges.late_window)."""
+        signals = (heat_signal(self.entities, Mode.DHW), ELEC_SIGNALS[Mode.DHW])
+        self.charge_tracker.late = late_window(
+            self.resolution(Mode.DHW) >= 1,
+            (self._usual_gap(s.value) for s in (*signals, Signal.ELEC_TOTAL)),
+        )
 
     def _add(self, kind: Kind, mode: Mode, kwh: float, at: datetime) -> None:
         """Book energy that arrived at `at`; a previous-day value goes into

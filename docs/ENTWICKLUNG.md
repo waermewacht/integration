@@ -340,7 +340,7 @@ Siehe `CLAUDE.md`, Abschnitt „Verbindliche Entscheidungen“ (alle vom 2026-10
 | `activity.py` | Betriebsart aus mehreren Merkern |
 | `adopt.py` | neue Signale einer Vorlage bei bestehenden Einträgen übernehmen, sobald die Quelle sie liefert; Zähler auf die bevorzugte Form desselben Zählers umstellen |
 | `rename.py` | umbenannte Quell-Entität in `entities`, `history` und `unique_id` ersetzen |
-| `charges.py` | Warmwasser-Ladungen, thermische Desinfektion; Heizstab beim Abtauen getrennt (`aux_defrost_kwh`, GESUNDHEITSCHECK.md §4.9) |
+| `charges.py` | Warmwasser-Ladungen, thermische Desinfektion; Heizstab beim Abtauen getrennt (`aux_defrost_kwh`, GESUNDHEITSCHECK.md §4.9). Späte Energie nach dem Ende: `LATE` 5 min, `COARSE_LATE` 2 h (längstens bis zur nächsten Ladung) bei ganzen kWh und seit 2026-12-18 bei seltenen Zählern (`late_window`: üblicher Abstand im Lauf ≥ `SPARSE_GAP` 10 min, gelernt wie für „Zähler steht still“, `runtime._usual_gap`; Anlass Luxtronik, Strom alle 2 h, simon42-PN 98301) |
 | `curve.py`, `heat_load.py`, `degree_days.py`, `heating_curve.py` | AZ-Kennlinie, Energiesignatur, Gradtage, Vorlauf bei 0 °C |
 | `duty.py`, `power.py` | Laufzeit und Takte je Außentemperatur-Klasse (GESUNDHEITSCHECK.md 4.15); gemessene Heizleistung je Klasse aus vollen Heizstunden: Bitmaske `full_hours` im Tagebuch, Rückblick über den Laufzeitzähler Heizen, Quantile, Bedarf (4.17) |
 | `costs.py` | Kosten und Gasvergleich (CO₂ gerechnet, nicht angezeigt) |
