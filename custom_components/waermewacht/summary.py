@@ -732,3 +732,9 @@ def boiler_summary(
 def lang_index(language: str | None) -> int:
     """0 English, 1 German (the texts' index)."""
     return _lang(language)
+
+
+def format_number(value: float, lang: int, digits: int = 2) -> str:
+    """A number as the overview writes it: decimal comma in German, without
+    trailing zeros."""
+    return _num(value, lang, digits)

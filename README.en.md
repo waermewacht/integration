@@ -228,14 +228,14 @@ Several heat pumps: add one entry each.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| Electricity price | – | ct/kWh gross. With a price sensor (under “More prices”) it only counts for the hours without its price. Without both there are no cost sensors. |
+| Electricity price | – | ct/kWh gross, so 30 for €0.30. With a price sensor (under “More prices”) it only counts for the hours without its price. Without both there are no cost sensors. |
 | Design outdoor temperature | – | °C per DIN/TS 12831-1 for your postcode (e.g. the BWP climate map). For the heat load at the design temperature. |
 | ***More prices and comparison with the old boiler (optional)*** | | |
 | Electricity price sensor | – | For dynamic tariffs (Tibber, Nordpool, EPEX Spot …) or a template with the annual tariff; in ct/kWh, €/kWh or €/MWh, needs `state_class: measurement`. See [costs](#costs-and-gas-comparison). |
 | Electricity base price | – | €/year gross, only for a separate heat pump meter (heat pump tariff). On the household meter leave it empty: that base price is paid anyway. |
-| Gas working price | – | ct/kWh gross on the gross calorific value (as on the gas bill). For the savings against a gas boiler. |
+| Gas working price | – | ct/kWh gross on the gross calorific value (as on the gas bill), so 10 for €0.10. For the savings against a gas boiler. If a price lies outside the usual (electricity 1–80 ct/kWh, gas 1–30 ct/kWh, oil 20–250 € per 100 l), the form asks back; saved again unchanged, it is kept. |
 | Gas base price | – | €/year gross, spread per day. Without it only the working prices are compared. Only with the gas price. |
-| Oil price | – | € per 100 l gross, as the dealer quotes it. Instead of the gas price (the form refuses both): Wärmewacht then compares with an oil boiler, 1 litre of heating oil EL = 10.66 kWh on the gross calorific value, without a base price. |
+| Oil price | – | € per 100 l gross, as the dealer quotes it, so 105 for €1.05 per litre. Instead of the gas price (the form refuses both): Wärmewacht then compares with an oil boiler, 1 litre of heating oil EL = 10.66 kWh on the gross calorific value, without a base price. |
 | Kind of the old boiler | condensing boiler | Gives the efficiency for the comparison: condensing boiler 0.87, low temperature boiler 0.79, constant temperature boiler 0.70 or "Custom value". See [costs](#costs-and-gas-comparison). |
 | Custom efficiency of the old boiler (Hs) | – | Only for "Custom value": the share of the fuel that becomes heat over the year, on the gross calorific value (0.5–1.0). |
 | ***Price change from a date (optional)*** | | |

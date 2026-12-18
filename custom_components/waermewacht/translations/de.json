@@ -489,6 +489,9 @@
       "change_empty": "Preisänderung: Mindestens einen neuen Preis eintragen.",
       "change_exists": "Preisänderung: Für dieses Datum gibt es schon eine. Erst entfernen, dann neu eintragen.",
       "gas_and_oil": "Verglichen wird mit einem alten Kessel: entweder einen Gas- oder einen Ölpreis eintragen, auch bei den Preisänderungen.",
+      "electricity_price_unit": "Strompreis {value} ct/kWh, also {euro} € je kWh? Das Feld erwartet Cent je kWh: für 0,30 € also 30 eintragen. Stimmt der Preis doch, unverändert noch einmal speichern.",
+      "gas_price_unit": "Gaspreis {value} ct/kWh, also {euro} € je kWh? Das Feld erwartet Cent je kWh: für 0,10 € also 10 eintragen. Stimmt der Preis doch, unverändert noch einmal speichern.",
+      "oil_price_unit": "Ölpreis {value} € je 100 Liter, also {euro} € je Liter? Das Feld erwartet den Preis für 100 Liter: für 1,05 € je Liter also 105 eintragen. Stimmt der Preis doch, unverändert noch einmal speichern.",
       "boiler_efficiency_missing": "Für „Eigener Wert“ den Nutzungsgrad eintragen."
     },
     "step": {
@@ -500,7 +503,7 @@
           "boiler_efficiency": "Kesselnutzungsgrad"
         },
         "data_description": {
-          "electricity_price": "Bruttopreis je kWh für den Strom der Wärmepumpe; leer: keine Kosten. Mit Strompreis-Sensor (unter „Weitere Preise“): für die Stunden ohne dessen Preis.",
+          "electricity_price": "Bruttopreis für den Strom der Wärmepumpe in Cent je kWh, z. B. 30 für 0,30 €; leer: keine Kosten. Mit Strompreis-Sensor (unter „Weitere Preise“): für die Stunden ohne dessen Preis.",
           "design_outdoor_temp": "Aus DIN/TS 12831-1 für deine Postleitzahl (z. B. BWP-Klimakarte). Ohne sie nur die Heizlast je Kelvin.",
           "boiler_efficiency": "Nur für Kesselwärme aus dem Brennstoff: Wärme = Brennstoff × Nutzungsgrad, auf den Brennwert (Hs) bezogen wie der Brennstoffzähler des Kessels. 0,87: Feldwert von Gas-Brennwertkesseln (DBU 2004), für Öl übernommen; ein Kessel, der in einer Hybridanlage kurz und gestückelt läuft, erreicht weniger."
         },
@@ -519,9 +522,9 @@
             "data_description": {
               "electricity_price_entity": "Für dynamische Tarife (Tibber, Nordpool, EPEX Spot …) oder ein Template: Jede Stunde wird mit dem Mittel des Sensors in dieser Stunde aus der Langzeitstatistik bewertet (braucht die Zustandsklasse measurement), auch der Rückblick vor der Einrichtung. Einheit ct/kWh, €/kWh oder €/MWh.",
               "electricity_base_price": "Nur bei eigenem Wärmepumpenzähler (Wärmepumpentarif), brutto je Jahr. Am Haushaltszähler leer lassen: Dessen Grundpreis fällt ohnehin an.",
-              "gas_price": "Brutto je kWh Brennwert (wie auf der Gasrechnung). Bei einer alten Ölheizung stattdessen den Ölpreis eintragen.",
+              "gas_price": "Brutto in Cent je kWh Brennwert (wie auf der Gasrechnung), z. B. 10 für 0,10 €. Bei einer alten Ölheizung stattdessen den Ölpreis eintragen.",
               "gas_base_price": "Brutto je Jahr; wird auf die Tage eines Zeitraums verteilt. Nur zum Gaspreis.",
-              "oil_price": "Statt des Gaspreises: vergleicht mit einem Ölkessel. Brutto je 100 Liter, wie beim Händler; ein Liter Heizöl EL zählt 10,66 kWh auf den Brennwert.",
+              "oil_price": "Statt des Gaspreises: vergleicht mit einem Ölkessel. Brutto je 100 Liter, wie beim Händler (z. B. 105 für 1,05 € je Liter); ein Liter Heizöl EL zählt 10,66 kWh auf den Brennwert.",
               "comparison_boiler": "Leer: Brennwertkessel. Ein älterer Kessel braucht für dieselbe Wärme mehr Brennstoff: Niedertemperaturkessel (etwa 1987–1994) 0,79, Konstanttemperaturkessel (meist vor 1990) 0,70 auf den Brennwert (DIN V 4701-10, IWU 2005). Das sind Normwerte; kennst du den deines Kessels, „Eigener Wert“ wählen.",
               "comparison_efficiency": "Nur für „Eigener Wert“: Anteil des Brennstoffs, der übers Jahr zu Wärme wird, bezogen auf den Brennwert."
             },
@@ -558,11 +561,11 @@
               "remove_change": "Preisänderung entfernen"
             },
             "data_description": {
-              "change_electricity_price": "ct/kWh brutto, Netzbezug. Mit Strompreis-Sensor: für Stunden ohne dessen Preis.",
+              "change_electricity_price": "ct/kWh brutto (30 für 0,30 €), Netzbezug. Mit Strompreis-Sensor: für Stunden ohne dessen Preis.",
               "change_electricity_base_price": "€ je Jahr brutto, nur bei eigenem Wärmepumpenzähler.",
-              "change_gas_price": "ct/kWh brutto, Brennwert.",
+              "change_gas_price": "ct/kWh brutto (10 für 0,10 €), Brennwert.",
               "change_gas_base_price": "€ je Jahr brutto.",
-              "change_oil_price": "€ je 100 l brutto.",
+              "change_oil_price": "€ je 100 l brutto (105 für 1,05 € je Liter).",
               "remove_change": "Danach gelten wieder die Preise davor."
             },
             "description": "Neue Preise ab Mitternacht dieses Tages; davor gelten die bisherigen. Die Preise oben gelten ab Beginn. Leer gelassene Felder bleiben, wie sie sind. Kosten und der Vergleich mit dem alten Kessel rechnen dann jede Stunde bzw. jeden Tag mit dem Preis, der damals galt."
@@ -646,7 +649,7 @@
         "data_description": {
           "boiler_efficiency": "Anteil des Gases, der zu Wärme wird, bezogen auf den Brennwert. 0,87 ist der Feldwert von Brennwertkesseln (Jagnow/Wolff); ältere Kessel liegen darunter. Die Heizlast ändert sich im selben Verhältnis.",
           "design_outdoor_temp": "Aus DIN/TS 12831-1 für deine Postleitzahl (z. B. BWP-Klimakarte). Ohne sie nur die Heizlast je Kelvin.",
-          "gas_price": "Brutto, je kWh auf den Brennwert (wie auf der Gasrechnung).",
+          "gas_price": "Brutto in Cent je kWh auf den Brennwert (wie auf der Gasrechnung), z. B. 10 für 0,10 €.",
           "gas_base_price": "Brutto je Jahr.",
           "calorific_value": "Nur für Zähler in m³: aus der Gasrechnung.",
           "z_number": "Nur für Zähler in m³: aus der Gasrechnung."
@@ -669,7 +672,7 @@
           "boiler_efficiency": "Kesselnutzungsgrad"
         },
         "data_description": {
-          "electricity_price": "Bruttopreis je kWh für den Strom der Wärmepumpe; leer: keine Kosten. Mit Strompreis-Sensor (unter „Weitere Preise“): für die Stunden ohne dessen Preis.",
+          "electricity_price": "Bruttopreis für den Strom der Wärmepumpe in Cent je kWh, z. B. 30 für 0,30 €; leer: keine Kosten. Mit Strompreis-Sensor (unter „Weitere Preise“): für die Stunden ohne dessen Preis.",
           "design_outdoor_temp": "Aus DIN/TS 12831-1 für deine Postleitzahl (z. B. BWP-Klimakarte). Ohne sie nur die Heizlast je Kelvin.",
           "boiler_efficiency": "Nur für Kesselwärme aus dem Brennstoff: Wärme = Brennstoff × Nutzungsgrad, auf den Brennwert (Hs) bezogen wie der Brennstoffzähler des Kessels. 0,87: Feldwert von Gas-Brennwertkesseln (DBU 2004), für Öl übernommen; ein Kessel, der in einer Hybridanlage kurz und gestückelt läuft, erreicht weniger."
         },
@@ -688,9 +691,9 @@
             "data_description": {
               "electricity_price_entity": "Für dynamische Tarife (Tibber, Nordpool, EPEX Spot …) oder ein Template: Jede Stunde wird mit dem Mittel des Sensors in dieser Stunde aus der Langzeitstatistik bewertet (braucht die Zustandsklasse measurement), auch der Rückblick vor der Einrichtung. Einheit ct/kWh, €/kWh oder €/MWh.",
               "electricity_base_price": "Nur bei eigenem Wärmepumpenzähler (Wärmepumpentarif), brutto je Jahr. Am Haushaltszähler leer lassen: Dessen Grundpreis fällt ohnehin an.",
-              "gas_price": "Brutto je kWh Brennwert (wie auf der Gasrechnung). Bei einer alten Ölheizung stattdessen den Ölpreis eintragen.",
+              "gas_price": "Brutto in Cent je kWh Brennwert (wie auf der Gasrechnung), z. B. 10 für 0,10 €. Bei einer alten Ölheizung stattdessen den Ölpreis eintragen.",
               "gas_base_price": "Brutto je Jahr; wird auf die Tage eines Zeitraums verteilt. Nur zum Gaspreis.",
-              "oil_price": "Statt des Gaspreises: vergleicht mit einem Ölkessel. Brutto je 100 Liter, wie beim Händler; ein Liter Heizöl EL zählt 10,66 kWh auf den Brennwert.",
+              "oil_price": "Statt des Gaspreises: vergleicht mit einem Ölkessel. Brutto je 100 Liter, wie beim Händler (z. B. 105 für 1,05 € je Liter); ein Liter Heizöl EL zählt 10,66 kWh auf den Brennwert.",
               "comparison_boiler": "Leer: Brennwertkessel. Ein älterer Kessel braucht für dieselbe Wärme mehr Brennstoff: Niedertemperaturkessel (etwa 1987–1994) 0,79, Konstanttemperaturkessel (meist vor 1990) 0,70 auf den Brennwert (DIN V 4701-10, IWU 2005). Das sind Normwerte; kennst du den deines Kessels, „Eigener Wert“ wählen.",
               "comparison_efficiency": "Nur für „Eigener Wert“: Anteil des Brennstoffs, der übers Jahr zu Wärme wird, bezogen auf den Brennwert."
             },
@@ -727,11 +730,11 @@
               "remove_change": "Preisänderung entfernen"
             },
             "data_description": {
-              "change_electricity_price": "ct/kWh brutto, Netzbezug. Mit Strompreis-Sensor: für Stunden ohne dessen Preis.",
+              "change_electricity_price": "ct/kWh brutto (30 für 0,30 €), Netzbezug. Mit Strompreis-Sensor: für Stunden ohne dessen Preis.",
               "change_electricity_base_price": "€ je Jahr brutto, nur bei eigenem Wärmepumpenzähler.",
-              "change_gas_price": "ct/kWh brutto, Brennwert.",
+              "change_gas_price": "ct/kWh brutto (10 für 0,10 €), Brennwert.",
               "change_gas_base_price": "€ je Jahr brutto.",
-              "change_oil_price": "€ je 100 l brutto.",
+              "change_oil_price": "€ je 100 l brutto (105 für 1,05 € je Liter).",
               "remove_change": "Danach gelten wieder die Preise davor."
             },
             "description": "Neue Preise ab Mitternacht dieses Tages; davor gelten die bisherigen. Die Preise oben gelten ab Beginn. Leer gelassene Felder bleiben, wie sie sind. Kosten und der Vergleich mit dem alten Kessel rechnen dann jede Stunde bzw. jeden Tag mit dem Preis, der damals galt."
@@ -810,7 +813,7 @@
           "boiler_efficiency": "Kesselnutzungsgrad"
         },
         "data_description": {
-          "electricity_price": "Bruttopreis je kWh für den Strom der Wärmepumpe; leer: keine Kosten. Mit Strompreis-Sensor (unter „Weitere Preise“): für die Stunden ohne dessen Preis.",
+          "electricity_price": "Bruttopreis für den Strom der Wärmepumpe in Cent je kWh, z. B. 30 für 0,30 €; leer: keine Kosten. Mit Strompreis-Sensor (unter „Weitere Preise“): für die Stunden ohne dessen Preis.",
           "design_outdoor_temp": "Aus DIN/TS 12831-1 für deine Postleitzahl (z. B. BWP-Klimakarte). Ohne sie nur die Heizlast je Kelvin.",
           "boiler_efficiency": "Nur für Kesselwärme aus dem Brennstoff: Wärme = Brennstoff × Nutzungsgrad, auf den Brennwert (Hs) bezogen wie der Brennstoffzähler des Kessels. 0,87: Feldwert von Gas-Brennwertkesseln (DBU 2004), für Öl übernommen; ein Kessel, der in einer Hybridanlage kurz und gestückelt läuft, erreicht weniger."
         },
@@ -829,9 +832,9 @@
             "data_description": {
               "electricity_price_entity": "Für dynamische Tarife (Tibber, Nordpool, EPEX Spot …) oder ein Template: Jede Stunde wird mit dem Mittel des Sensors in dieser Stunde aus der Langzeitstatistik bewertet (braucht die Zustandsklasse measurement), auch der Rückblick vor der Einrichtung. Einheit ct/kWh, €/kWh oder €/MWh.",
               "electricity_base_price": "Nur bei eigenem Wärmepumpenzähler (Wärmepumpentarif), brutto je Jahr. Am Haushaltszähler leer lassen: Dessen Grundpreis fällt ohnehin an.",
-              "gas_price": "Brutto je kWh Brennwert (wie auf der Gasrechnung). Bei einer alten Ölheizung stattdessen den Ölpreis eintragen.",
+              "gas_price": "Brutto in Cent je kWh Brennwert (wie auf der Gasrechnung), z. B. 10 für 0,10 €. Bei einer alten Ölheizung stattdessen den Ölpreis eintragen.",
               "gas_base_price": "Brutto je Jahr; wird auf die Tage eines Zeitraums verteilt. Nur zum Gaspreis.",
-              "oil_price": "Statt des Gaspreises: vergleicht mit einem Ölkessel. Brutto je 100 Liter, wie beim Händler; ein Liter Heizöl EL zählt 10,66 kWh auf den Brennwert.",
+              "oil_price": "Statt des Gaspreises: vergleicht mit einem Ölkessel. Brutto je 100 Liter, wie beim Händler (z. B. 105 für 1,05 € je Liter); ein Liter Heizöl EL zählt 10,66 kWh auf den Brennwert.",
               "comparison_boiler": "Leer: Brennwertkessel. Ein älterer Kessel braucht für dieselbe Wärme mehr Brennstoff: Niedertemperaturkessel (etwa 1987–1994) 0,79, Konstanttemperaturkessel (meist vor 1990) 0,70 auf den Brennwert (DIN V 4701-10, IWU 2005). Das sind Normwerte; kennst du den deines Kessels, „Eigener Wert“ wählen.",
               "comparison_efficiency": "Nur für „Eigener Wert“: Anteil des Brennstoffs, der übers Jahr zu Wärme wird, bezogen auf den Brennwert."
             },
@@ -868,11 +871,11 @@
               "remove_change": "Preisänderung entfernen"
             },
             "data_description": {
-              "change_electricity_price": "ct/kWh brutto, Netzbezug. Mit Strompreis-Sensor: für Stunden ohne dessen Preis.",
+              "change_electricity_price": "ct/kWh brutto (30 für 0,30 €), Netzbezug. Mit Strompreis-Sensor: für Stunden ohne dessen Preis.",
               "change_electricity_base_price": "€ je Jahr brutto, nur bei eigenem Wärmepumpenzähler.",
-              "change_gas_price": "ct/kWh brutto, Brennwert.",
+              "change_gas_price": "ct/kWh brutto (10 für 0,10 €), Brennwert.",
               "change_gas_base_price": "€ je Jahr brutto.",
-              "change_oil_price": "€ je 100 l brutto.",
+              "change_oil_price": "€ je 100 l brutto (105 für 1,05 € je Liter).",
               "remove_change": "Danach gelten wieder die Preise davor."
             },
             "description": "Neue Preise ab Mitternacht dieses Tages; davor gelten die bisherigen. Die Preise oben gelten ab Beginn. Leer gelassene Felder bleiben, wie sie sind. Kosten und der Vergleich mit dem alten Kessel rechnen dann jede Stunde bzw. jeden Tag mit dem Preis, der damals galt."
@@ -951,7 +954,7 @@
           "boiler_efficiency": "Kesselnutzungsgrad"
         },
         "data_description": {
-          "electricity_price": "Bruttopreis je kWh für den Strom der Wärmepumpe; leer: keine Kosten. Mit Strompreis-Sensor (unter „Weitere Preise“): für die Stunden ohne dessen Preis.",
+          "electricity_price": "Bruttopreis für den Strom der Wärmepumpe in Cent je kWh, z. B. 30 für 0,30 €; leer: keine Kosten. Mit Strompreis-Sensor (unter „Weitere Preise“): für die Stunden ohne dessen Preis.",
           "design_outdoor_temp": "Aus DIN/TS 12831-1 für deine Postleitzahl (z. B. BWP-Klimakarte). Ohne sie nur die Heizlast je Kelvin.",
           "boiler_efficiency": "Nur für Kesselwärme aus dem Brennstoff: Wärme = Brennstoff × Nutzungsgrad, auf den Brennwert (Hs) bezogen wie der Brennstoffzähler des Kessels. 0,87: Feldwert von Gas-Brennwertkesseln (DBU 2004), für Öl übernommen; ein Kessel, der in einer Hybridanlage kurz und gestückelt läuft, erreicht weniger."
         },
@@ -970,9 +973,9 @@
             "data_description": {
               "electricity_price_entity": "Für dynamische Tarife (Tibber, Nordpool, EPEX Spot …) oder ein Template: Jede Stunde wird mit dem Mittel des Sensors in dieser Stunde aus der Langzeitstatistik bewertet (braucht die Zustandsklasse measurement), auch der Rückblick vor der Einrichtung. Einheit ct/kWh, €/kWh oder €/MWh.",
               "electricity_base_price": "Nur bei eigenem Wärmepumpenzähler (Wärmepumpentarif), brutto je Jahr. Am Haushaltszähler leer lassen: Dessen Grundpreis fällt ohnehin an.",
-              "gas_price": "Brutto je kWh Brennwert (wie auf der Gasrechnung). Bei einer alten Ölheizung stattdessen den Ölpreis eintragen.",
+              "gas_price": "Brutto in Cent je kWh Brennwert (wie auf der Gasrechnung), z. B. 10 für 0,10 €. Bei einer alten Ölheizung stattdessen den Ölpreis eintragen.",
               "gas_base_price": "Brutto je Jahr; wird auf die Tage eines Zeitraums verteilt. Nur zum Gaspreis.",
-              "oil_price": "Statt des Gaspreises: vergleicht mit einem Ölkessel. Brutto je 100 Liter, wie beim Händler; ein Liter Heizöl EL zählt 10,66 kWh auf den Brennwert.",
+              "oil_price": "Statt des Gaspreises: vergleicht mit einem Ölkessel. Brutto je 100 Liter, wie beim Händler (z. B. 105 für 1,05 € je Liter); ein Liter Heizöl EL zählt 10,66 kWh auf den Brennwert.",
               "comparison_boiler": "Leer: Brennwertkessel. Ein älterer Kessel braucht für dieselbe Wärme mehr Brennstoff: Niedertemperaturkessel (etwa 1987–1994) 0,79, Konstanttemperaturkessel (meist vor 1990) 0,70 auf den Brennwert (DIN V 4701-10, IWU 2005). Das sind Normwerte; kennst du den deines Kessels, „Eigener Wert“ wählen.",
               "comparison_efficiency": "Nur für „Eigener Wert“: Anteil des Brennstoffs, der übers Jahr zu Wärme wird, bezogen auf den Brennwert."
             },
@@ -1009,11 +1012,11 @@
               "remove_change": "Preisänderung entfernen"
             },
             "data_description": {
-              "change_electricity_price": "ct/kWh brutto, Netzbezug. Mit Strompreis-Sensor: für Stunden ohne dessen Preis.",
+              "change_electricity_price": "ct/kWh brutto (30 für 0,30 €), Netzbezug. Mit Strompreis-Sensor: für Stunden ohne dessen Preis.",
               "change_electricity_base_price": "€ je Jahr brutto, nur bei eigenem Wärmepumpenzähler.",
-              "change_gas_price": "ct/kWh brutto, Brennwert.",
+              "change_gas_price": "ct/kWh brutto (10 für 0,10 €), Brennwert.",
               "change_gas_base_price": "€ je Jahr brutto.",
-              "change_oil_price": "€ je 100 l brutto.",
+              "change_oil_price": "€ je 100 l brutto (105 für 1,05 € je Liter).",
               "remove_change": "Danach gelten wieder die Preise davor."
             },
             "description": "Neue Preise ab Mitternacht dieses Tages; davor gelten die bisherigen. Die Preise oben gelten ab Beginn. Leer gelassene Felder bleiben, wie sie sind. Kosten und der Vergleich mit dem alten Kessel rechnen dann jede Stunde bzw. jeden Tag mit dem Preis, der damals galt."
@@ -1099,7 +1102,7 @@
           "kwh_per_litre": "Brennwert von Heizöl EL: 10,66 kWh/l (Heizwert 10 kWh/l nach HeizkostenV, Umrechnung 0,938 nach KfW/BAFA-Infoblatt). Nur ändern, wenn dein Händler einen anderen Wert nennt.",
           "boiler_efficiency": "Nur für „Eigener Wert“: Anteil des Öls, der zu Wärme wird, bezogen auf den Brennwert.",
           "design_outdoor_temp": "Aus DIN/TS 12831-1 für deine Postleitzahl (z. B. BWP-Klimakarte). Ohne sie nur die Heizlast je Kelvin.",
-          "oil_price": "Brutto je 100 Liter, wie bei Händlern üblich (z. B. bei 3000 l Abnahme)."
+          "oil_price": "Brutto je 100 Liter, wie bei Händlern üblich (z. B. bei 3000 l Abnahme): 105 für 1,05 € je Liter."
         }
       }
     }

@@ -169,6 +169,7 @@ from .summary import (
     RoomLine,
     RoomSummary,
     boiler_summary,
+    format_number,
     heat_pump_summary,
     lang_index,
     rooms_check_text,
@@ -1204,6 +1205,8 @@ OPTION_DEFAULTS: dict[str, Any] = {
 ERROR_SECTIONS = {
     "price_unit": "costs",
     "gas_and_oil": "costs",
+    "gas_price_unit": "costs",
+    "oil_price_unit": "costs",
     "boiler_efficiency_missing": "costs",
     "battery_both": "pv",
     "meter_unit": "pv",
@@ -1255,6 +1258,40 @@ def apply_price_change(
         return changes, "change_exists"
     result.append({CHANGE_FROM_KEY: str(day), **values})
     return sorted(result, key=lambda c: str(c[CHANGE_FROM_KEY])), None
+
+
+# Prices that look like another unit (issue #24: €0.157 per kWh entered as
+# 157 ct/kWh, €0.048 as 48 ct/kWh): outside these ranges the form asks back;
+# sent again unchanged, the price is kept (2022 saw gas above 30 ct/kWh).
+# Zero stays allowed.
+PRICE_RANGES: dict[str, tuple[float, float]] = {
+    CONF_ELECTRICITY_PRICE: (1.0, 80.0),  # ct/kWh
+    CONF_GAS_PRICE: (1.0, 30.0),  # ct/kWh
+    CONF_OIL_PRICE: (20.0, 250.0),  # € per 100 l
+}
+PRICE_UNIT_ERRORS: dict[str, str] = {
+    CONF_ELECTRICITY_PRICE: "electricity_price_unit",
+    CONF_GAS_PRICE: "gas_price_unit",
+    CONF_OIL_PRICE: "oil_price_unit",
+}
+
+
+def implausible_price(
+    values: Mapping[str, Any], language: str | None
+) -> tuple[str, dict[str, str]] | None:
+    """The first price outside its plausible range: (error key, placeholders
+    "value" and "euro", the price in € per kWh or per litre), else None."""
+    lang = lang_index(language)
+    for field, (low, high) in PRICE_RANGES.items():
+        if (value := values.get(field)) in ("", None):
+            continue
+        price = float(value)
+        if 0 < price < low or price > high:
+            return PRICE_UNIT_ERRORS[field], {
+                "value": format_number(price, lang, 3),
+                "euro": format_number(price / 100, lang, 5),
+            }
+    return None
 
 
 def gas_and_oil(options: dict[str, Any]) -> bool:
@@ -1310,6 +1347,23 @@ class WaermewachtOptionsFlow(OptionsFlow):
 
     # Options waiting for the check of the rooms (step rooms_check).
     _draft: dict[str, Any] | None = None
+    # Implausible prices already asked about (error key, value): sent again
+    # unchanged, they are kept.
+    _price_asked: frozenset[tuple[str, str]] = frozenset()
+
+    def _ask_price(
+        self, values: Mapping[str, Any]
+    ) -> tuple[str, dict[str, str]] | None:
+        """An implausible price not asked about yet: (error key,
+        placeholders), else None."""
+        bad = implausible_price(values, self.hass.config.language)
+        if bad is None:
+            return None
+        asked = (bad[0], bad[1]["value"])
+        if asked in self._price_asked:
+            return None
+        self._price_asked = self._price_asked | {asked}
+        return bad
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -1320,6 +1374,8 @@ class WaermewachtOptionsFlow(OptionsFlow):
             return await self.async_step_gas()
         errors: dict[str, str] = {}
         placeholders: dict[str, str] = {}
+        # An implausible price in the price change: that section opens.
+        open_change = False
         # Back from the check of the rooms: the form with what was entered.
         options: dict[str, Any] = dict(
             self._draft if self._draft is not None else self.config_entry.options
@@ -1359,9 +1415,17 @@ class WaermewachtOptionsFlow(OptionsFlow):
                 errors["base"] = change_error
             price_entity = data.get(CONF_ELECTRICITY_PRICE_ENTITY)
             unit = _unit_of(self.hass, price_entity) if price_entity else None
+            change_input = user_input.get(SECTION_PRICE_CHANGE) or {}
             if gas_and_oil(data):
                 # One old boiler: the comparison is with gas or with oil.
                 errors["base"] = "gas_and_oil"
+            elif bad := self._ask_price(data):
+                errors["base"], placeholders = bad
+            elif bad := self._ask_price(
+                {field: change_input.get(key) for key, field in CHANGE_FIELDS.items()}
+            ):
+                errors["base"], placeholders = bad
+                open_change = True
             elif (
                 data.get(CONF_COMPARISON_BOILER) == CUSTOM
                 and data.get(CONF_COMPARISON_EFFICIENCY) is None
@@ -1441,6 +1505,8 @@ class WaermewachtOptionsFlow(OptionsFlow):
         # Sections open: the one an error is about, those with suggestions,
         # the rooms when coming back from their check.
         expanded = {ERROR_SECTIONS[e] for e in errors.values() if e in ERROR_SECTIONS}
+        if open_change:
+            expanded.add(SECTION_PRICE_CHANGE)
         if self._draft is not None:
             expanded.add("rooms")
         step_id = "init"
@@ -1877,11 +1943,16 @@ class WaermewachtOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """A gas boiler: efficiency, conversion of m³, prices, design temperature."""
+        errors: dict[str, str] = {}
+        placeholders: dict[str, str] = {}
+        options: Mapping[str, Any] = self.config_entry.options
         if user_input is not None:
-            return self.async_create_entry(
-                data={k: v for k, v in user_input.items() if v not in (None, "")}
-            )
-        options = self.config_entry.options
+            values = {k: v for k, v in user_input.items() if v not in (None, "")}
+            bad = self._ask_price(values)
+            if bad is None:
+                return self.async_create_entry(data=values)
+            errors["base"], placeholders = bad
+            options = values
 
         def suggested(key: str) -> dict[str, Any]:
             return {"suggested_value": options.get(key)}
@@ -1907,7 +1978,11 @@ class WaermewachtOptionsFlow(OptionsFlow):
         return self.async_show_form(
             step_id="gas",
             data_schema=schema,
-            description_placeholders=self._boiler_summary(oil=False),
+            errors=errors,
+            description_placeholders={
+                **self._boiler_summary(oil=False),
+                **placeholders,
+            },
         )
 
     async def async_step_oil(
@@ -1916,6 +1991,7 @@ class WaermewachtOptionsFlow(OptionsFlow):
         """An oil boiler: boiler type (or own efficiency), litre, price,
         design temperature."""
         errors: dict[str, str] = {}
+        placeholders: dict[str, str] = {}
         options = dict(self.config_entry.options)
         if user_input is not None:
             values = {k: v for k, v in user_input.items() if v not in (None, "")}
@@ -1923,10 +1999,13 @@ class WaermewachtOptionsFlow(OptionsFlow):
                 boiler_type_efficiency(
                     values.get(CONF_BOILER_TYPE), values.get(CONF_BOILER_EFFICIENCY)
                 )
-                is not None
+                is None
             ):
+                errors["base"] = "boiler_efficiency_missing"
+            elif bad := self._ask_price(values):
+                errors["base"], placeholders = bad
+            else:
                 return self.async_create_entry(data=values)
-            errors["base"] = "boiler_efficiency_missing"
             options = values
 
         def suggested(key: str) -> dict[str, Any]:
@@ -1955,5 +2034,8 @@ class WaermewachtOptionsFlow(OptionsFlow):
             step_id="oil",
             data_schema=schema,
             errors=errors,
-            description_placeholders=self._boiler_summary(oil=True),
+            description_placeholders={
+                **self._boiler_summary(oil=True),
+                **placeholders,
+            },
         )

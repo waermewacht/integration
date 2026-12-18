@@ -489,6 +489,9 @@
       "change_empty": "Price change: enter at least one new price.",
       "change_exists": "Price change: there is already one for this date. Remove it first, then enter it again.",
       "gas_and_oil": "The comparison is with one old boiler: enter either a gas or an oil price, also in the price changes.",
+      "electricity_price_unit": "Electricity price {value} ct/kWh, that is €{euro} per kWh? The field takes cents per kWh: for €0.30 enter 30. If the price is right after all, save again unchanged.",
+      "gas_price_unit": "Gas price {value} ct/kWh, that is €{euro} per kWh? The field takes cents per kWh: for €0.10 enter 10. If the price is right after all, save again unchanged.",
+      "oil_price_unit": "Oil price €{value} per 100 litres, that is €{euro} per litre? The field takes the price of 100 litres: for €1.05 per litre enter 105. If the price is right after all, save again unchanged.",
       "boiler_efficiency_missing": "For \"Custom value\", enter the efficiency."
     },
     "step": {
@@ -500,7 +503,7 @@
           "boiler_efficiency": "Boiler efficiency"
         },
         "data_description": {
-          "electricity_price": "Gross price per kWh of the heat pump's electricity; empty: no costs. With a price sensor (under “More prices”): for the hours without its price.",
+          "electricity_price": "Gross price of the heat pump's electricity in cents per kWh, e.g. 30 for €0.30; empty: no costs. With a price sensor (under “More prices”): for the hours without its price.",
           "design_outdoor_temp": "From DIN/TS 12831-1 for your postcode (e.g. the BWP climate map). Without it the heat load is given per kelvin only.",
           "boiler_efficiency": "Only for boiler heat from fuel: heat = fuel × efficiency, on the gross calorific value (Hs) as the boiler counts its fuel. 0.87: field value of condensing gas boilers (DBU 2004), taken over for oil; a boiler that runs short and in pieces in a hybrid system reaches less."
         },
@@ -519,9 +522,9 @@
             "data_description": {
               "electricity_price_entity": "For a dynamic tariff (Tibber, Nordpool, EPEX Spot …) or a template: each hour is priced with the sensor's mean of that hour from the long-term statistics (needs state class measurement), also the look-back before the setup. Unit ct/kWh, €/kWh or €/MWh.",
               "electricity_base_price": "Only for a separate heat pump meter (heat pump tariff), gross per year. On the household meter leave it empty: that base price is paid anyway.",
-              "gas_price": "Gross, per kWh on the gross calorific value (as on the gas bill). For an old oil boiler enter the oil price instead.",
+              "gas_price": "Gross, in cents per kWh on the gross calorific value (as on the gas bill), e.g. 10 for €0.10. For an old oil boiler enter the oil price instead.",
               "gas_base_price": "Gross per year; spread over the days of a period. Only with the gas price.",
-              "oil_price": "Instead of the gas price: compares with an oil boiler. Gross per 100 litres, as the dealer quotes it; a litre of heating oil EL counts as 10.66 kWh on the gross calorific value.",
+              "oil_price": "Instead of the gas price: compares with an oil boiler. Gross per 100 litres, as the dealer quotes it (e.g. 105 for €1.05 per litre); a litre of heating oil EL counts as 10.66 kWh on the gross calorific value.",
               "comparison_boiler": "Empty: condensing boiler. An older boiler needs more fuel for the same heat: low temperature boiler (about 1987–1994) 0.79, constant temperature boiler (mostly before 1990) 0.70 on the gross calorific value (DIN V 4701-10, IWU 2005). These are standard values; if you know your boiler's, choose \"Custom value\".",
               "comparison_efficiency": "Only for \"Custom value\": the share of the fuel that becomes heat over the year, on the gross calorific value."
             },
@@ -558,11 +561,11 @@
               "remove_change": "Remove a price change"
             },
             "data_description": {
-              "change_electricity_price": "ct/kWh gross, grid electricity. With a price sensor: for hours without its price.",
+              "change_electricity_price": "ct/kWh gross (30 for €0.30), grid electricity. With a price sensor: for hours without its price.",
               "change_electricity_base_price": "€ per year gross, only for a separate heat pump meter.",
-              "change_gas_price": "ct/kWh gross, gross calorific value.",
+              "change_gas_price": "ct/kWh gross (10 for €0.10), gross calorific value.",
               "change_gas_base_price": "€ per year gross.",
-              "change_oil_price": "€ per 100 l gross.",
+              "change_oil_price": "€ per 100 l gross (105 for €1.05 per litre).",
               "remove_change": "Then the prices before apply again."
             },
             "description": "New prices from midnight of that day; before it the previous ones apply. The prices above apply from the start. Fields left empty stay as they are. Costs and the comparison with the old boiler then use, hour by hour or day by day, the price valid at the time."
@@ -646,7 +649,7 @@
         "data_description": {
           "boiler_efficiency": "Share of the gas that becomes heat, on the gross calorific value. 0.87 is the field value of condensing boilers (Jagnow/Wolff); older boilers are lower. The heat load changes in proportion.",
           "design_outdoor_temp": "From DIN/TS 12831-1 for your postcode (e.g. the BWP climate map). Without it the heat load is given per kelvin only.",
-          "gas_price": "Gross, per kWh on the gross calorific value (as on the gas bill).",
+          "gas_price": "Gross, in cents per kWh on the gross calorific value (as on the gas bill), e.g. 10 for €0.10.",
           "gas_base_price": "Gross per year.",
           "calorific_value": "Only for counters in m³: from the gas bill.",
           "z_number": "Only for counters in m³: from the gas bill."
@@ -669,7 +672,7 @@
           "boiler_efficiency": "Boiler efficiency"
         },
         "data_description": {
-          "electricity_price": "Gross price per kWh of the heat pump's electricity; empty: no costs. With a price sensor (under “More prices”): for the hours without its price.",
+          "electricity_price": "Gross price of the heat pump's electricity in cents per kWh, e.g. 30 for €0.30; empty: no costs. With a price sensor (under “More prices”): for the hours without its price.",
           "design_outdoor_temp": "From DIN/TS 12831-1 for your postcode (e.g. the BWP climate map). Without it the heat load is given per kelvin only.",
           "boiler_efficiency": "Only for boiler heat from fuel: heat = fuel × efficiency, on the gross calorific value (Hs) as the boiler counts its fuel. 0.87: field value of condensing gas boilers (DBU 2004), taken over for oil; a boiler that runs short and in pieces in a hybrid system reaches less."
         },
@@ -688,9 +691,9 @@
             "data_description": {
               "electricity_price_entity": "For a dynamic tariff (Tibber, Nordpool, EPEX Spot …) or a template: each hour is priced with the sensor's mean of that hour from the long-term statistics (needs state class measurement), also the look-back before the setup. Unit ct/kWh, €/kWh or €/MWh.",
               "electricity_base_price": "Only for a separate heat pump meter (heat pump tariff), gross per year. On the household meter leave it empty: that base price is paid anyway.",
-              "gas_price": "Gross, per kWh on the gross calorific value (as on the gas bill). For an old oil boiler enter the oil price instead.",
+              "gas_price": "Gross, in cents per kWh on the gross calorific value (as on the gas bill), e.g. 10 for €0.10. For an old oil boiler enter the oil price instead.",
               "gas_base_price": "Gross per year; spread over the days of a period. Only with the gas price.",
-              "oil_price": "Instead of the gas price: compares with an oil boiler. Gross per 100 litres, as the dealer quotes it; a litre of heating oil EL counts as 10.66 kWh on the gross calorific value.",
+              "oil_price": "Instead of the gas price: compares with an oil boiler. Gross per 100 litres, as the dealer quotes it (e.g. 105 for €1.05 per litre); a litre of heating oil EL counts as 10.66 kWh on the gross calorific value.",
               "comparison_boiler": "Empty: condensing boiler. An older boiler needs more fuel for the same heat: low temperature boiler (about 1987–1994) 0.79, constant temperature boiler (mostly before 1990) 0.70 on the gross calorific value (DIN V 4701-10, IWU 2005). These are standard values; if you know your boiler's, choose \"Custom value\".",
               "comparison_efficiency": "Only for \"Custom value\": the share of the fuel that becomes heat over the year, on the gross calorific value."
             },
@@ -727,11 +730,11 @@
               "remove_change": "Remove a price change"
             },
             "data_description": {
-              "change_electricity_price": "ct/kWh gross, grid electricity. With a price sensor: for hours without its price.",
+              "change_electricity_price": "ct/kWh gross (30 for €0.30), grid electricity. With a price sensor: for hours without its price.",
               "change_electricity_base_price": "€ per year gross, only for a separate heat pump meter.",
-              "change_gas_price": "ct/kWh gross, gross calorific value.",
+              "change_gas_price": "ct/kWh gross (10 for €0.10), gross calorific value.",
               "change_gas_base_price": "€ per year gross.",
-              "change_oil_price": "€ per 100 l gross.",
+              "change_oil_price": "€ per 100 l gross (105 for €1.05 per litre).",
               "remove_change": "Then the prices before apply again."
             },
             "description": "New prices from midnight of that day; before it the previous ones apply. The prices above apply from the start. Fields left empty stay as they are. Costs and the comparison with the old boiler then use, hour by hour or day by day, the price valid at the time."
@@ -810,7 +813,7 @@
           "boiler_efficiency": "Boiler efficiency"
         },
         "data_description": {
-          "electricity_price": "Gross price per kWh of the heat pump's electricity; empty: no costs. With a price sensor (under “More prices”): for the hours without its price.",
+          "electricity_price": "Gross price of the heat pump's electricity in cents per kWh, e.g. 30 for €0.30; empty: no costs. With a price sensor (under “More prices”): for the hours without its price.",
           "design_outdoor_temp": "From DIN/TS 12831-1 for your postcode (e.g. the BWP climate map). Without it the heat load is given per kelvin only.",
           "boiler_efficiency": "Only for boiler heat from fuel: heat = fuel × efficiency, on the gross calorific value (Hs) as the boiler counts its fuel. 0.87: field value of condensing gas boilers (DBU 2004), taken over for oil; a boiler that runs short and in pieces in a hybrid system reaches less."
         },
@@ -829,9 +832,9 @@
             "data_description": {
               "electricity_price_entity": "For a dynamic tariff (Tibber, Nordpool, EPEX Spot …) or a template: each hour is priced with the sensor's mean of that hour from the long-term statistics (needs state class measurement), also the look-back before the setup. Unit ct/kWh, €/kWh or €/MWh.",
               "electricity_base_price": "Only for a separate heat pump meter (heat pump tariff), gross per year. On the household meter leave it empty: that base price is paid anyway.",
-              "gas_price": "Gross, per kWh on the gross calorific value (as on the gas bill). For an old oil boiler enter the oil price instead.",
+              "gas_price": "Gross, in cents per kWh on the gross calorific value (as on the gas bill), e.g. 10 for €0.10. For an old oil boiler enter the oil price instead.",
               "gas_base_price": "Gross per year; spread over the days of a period. Only with the gas price.",
-              "oil_price": "Instead of the gas price: compares with an oil boiler. Gross per 100 litres, as the dealer quotes it; a litre of heating oil EL counts as 10.66 kWh on the gross calorific value.",
+              "oil_price": "Instead of the gas price: compares with an oil boiler. Gross per 100 litres, as the dealer quotes it (e.g. 105 for €1.05 per litre); a litre of heating oil EL counts as 10.66 kWh on the gross calorific value.",
               "comparison_boiler": "Empty: condensing boiler. An older boiler needs more fuel for the same heat: low temperature boiler (about 1987–1994) 0.79, constant temperature boiler (mostly before 1990) 0.70 on the gross calorific value (DIN V 4701-10, IWU 2005). These are standard values; if you know your boiler's, choose \"Custom value\".",
               "comparison_efficiency": "Only for \"Custom value\": the share of the fuel that becomes heat over the year, on the gross calorific value."
             },
@@ -868,11 +871,11 @@
               "remove_change": "Remove a price change"
             },
             "data_description": {
-              "change_electricity_price": "ct/kWh gross, grid electricity. With a price sensor: for hours without its price.",
+              "change_electricity_price": "ct/kWh gross (30 for €0.30), grid electricity. With a price sensor: for hours without its price.",
               "change_electricity_base_price": "€ per year gross, only for a separate heat pump meter.",
-              "change_gas_price": "ct/kWh gross, gross calorific value.",
+              "change_gas_price": "ct/kWh gross (10 for €0.10), gross calorific value.",
               "change_gas_base_price": "€ per year gross.",
-              "change_oil_price": "€ per 100 l gross.",
+              "change_oil_price": "€ per 100 l gross (105 for €1.05 per litre).",
               "remove_change": "Then the prices before apply again."
             },
             "description": "New prices from midnight of that day; before it the previous ones apply. The prices above apply from the start. Fields left empty stay as they are. Costs and the comparison with the old boiler then use, hour by hour or day by day, the price valid at the time."
@@ -951,7 +954,7 @@
           "boiler_efficiency": "Boiler efficiency"
         },
         "data_description": {
-          "electricity_price": "Gross price per kWh of the heat pump's electricity; empty: no costs. With a price sensor (under “More prices”): for the hours without its price.",
+          "electricity_price": "Gross price of the heat pump's electricity in cents per kWh, e.g. 30 for €0.30; empty: no costs. With a price sensor (under “More prices”): for the hours without its price.",
           "design_outdoor_temp": "From DIN/TS 12831-1 for your postcode (e.g. the BWP climate map). Without it the heat load is given per kelvin only.",
           "boiler_efficiency": "Only for boiler heat from fuel: heat = fuel × efficiency, on the gross calorific value (Hs) as the boiler counts its fuel. 0.87: field value of condensing gas boilers (DBU 2004), taken over for oil; a boiler that runs short and in pieces in a hybrid system reaches less."
         },
@@ -970,9 +973,9 @@
             "data_description": {
               "electricity_price_entity": "For a dynamic tariff (Tibber, Nordpool, EPEX Spot …) or a template: each hour is priced with the sensor's mean of that hour from the long-term statistics (needs state class measurement), also the look-back before the setup. Unit ct/kWh, €/kWh or €/MWh.",
               "electricity_base_price": "Only for a separate heat pump meter (heat pump tariff), gross per year. On the household meter leave it empty: that base price is paid anyway.",
-              "gas_price": "Gross, per kWh on the gross calorific value (as on the gas bill). For an old oil boiler enter the oil price instead.",
+              "gas_price": "Gross, in cents per kWh on the gross calorific value (as on the gas bill), e.g. 10 for €0.10. For an old oil boiler enter the oil price instead.",
               "gas_base_price": "Gross per year; spread over the days of a period. Only with the gas price.",
-              "oil_price": "Instead of the gas price: compares with an oil boiler. Gross per 100 litres, as the dealer quotes it; a litre of heating oil EL counts as 10.66 kWh on the gross calorific value.",
+              "oil_price": "Instead of the gas price: compares with an oil boiler. Gross per 100 litres, as the dealer quotes it (e.g. 105 for €1.05 per litre); a litre of heating oil EL counts as 10.66 kWh on the gross calorific value.",
               "comparison_boiler": "Empty: condensing boiler. An older boiler needs more fuel for the same heat: low temperature boiler (about 1987–1994) 0.79, constant temperature boiler (mostly before 1990) 0.70 on the gross calorific value (DIN V 4701-10, IWU 2005). These are standard values; if you know your boiler's, choose \"Custom value\".",
               "comparison_efficiency": "Only for \"Custom value\": the share of the fuel that becomes heat over the year, on the gross calorific value."
             },
@@ -1009,11 +1012,11 @@
               "remove_change": "Remove a price change"
             },
             "data_description": {
-              "change_electricity_price": "ct/kWh gross, grid electricity. With a price sensor: for hours without its price.",
+              "change_electricity_price": "ct/kWh gross (30 for €0.30), grid electricity. With a price sensor: for hours without its price.",
               "change_electricity_base_price": "€ per year gross, only for a separate heat pump meter.",
-              "change_gas_price": "ct/kWh gross, gross calorific value.",
+              "change_gas_price": "ct/kWh gross (10 for €0.10), gross calorific value.",
               "change_gas_base_price": "€ per year gross.",
-              "change_oil_price": "€ per 100 l gross.",
+              "change_oil_price": "€ per 100 l gross (105 for €1.05 per litre).",
               "remove_change": "Then the prices before apply again."
             },
             "description": "New prices from midnight of that day; before it the previous ones apply. The prices above apply from the start. Fields left empty stay as they are. Costs and the comparison with the old boiler then use, hour by hour or day by day, the price valid at the time."
@@ -1099,7 +1102,7 @@
           "kwh_per_litre": "Gross calorific value of heating oil EL: 10.66 kWh/l (net 10 kWh/l after HeizkostenV, ratio 0.938 after the KfW/BAFA infosheet). Change it only if your dealer names another value.",
           "boiler_efficiency": "Only for \"Custom value\": the share of the oil that becomes heat, on the gross calorific value.",
           "design_outdoor_temp": "From DIN/TS 12831-1 for your postcode (e.g. the BWP climate map). Without it the heat load is given per kelvin only.",
-          "oil_price": "Gross per 100 litres, as dealers quote it (e.g. for 3000 l)."
+          "oil_price": "Gross per 100 litres, as dealers quote it (e.g. for 3000 l): 105 for €1.05 per litre."
         }
       }
     }

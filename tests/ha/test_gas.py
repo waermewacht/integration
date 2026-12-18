@@ -313,6 +313,14 @@ async def test_gas_setup_flow(hass: HomeAssistant) -> None:
     summary = result["description_placeholders"]["summary"]
     assert summary.startswith("**Set up**\n- **Kind:** Gas boiler\n")
     assert "- No gas price: no costs." in summary
+    # Euros in the cent field (issue #24): asked back, the summary stays.
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {"boiler_efficiency": 0.8, "gas_price": 0.115, "calorific_value": 11.0},
+    )
+    assert result["errors"] == {"base": "gas_price_unit"}
+    assert result["description_placeholders"]["value"] == "0.115"
+    assert "summary" in result["description_placeholders"]
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
         {"boiler_efficiency": 0.8, "gas_price": 11.5, "calorific_value": 11.0},

@@ -733,19 +733,22 @@ OPTION_LABELS = {
 }
 OPTION_HELP = {
     "change_electricity_price": (
-        "ct/kWh gross, grid electricity. With a price sensor: for hours without its price.",
-        "ct/kWh brutto, Netzbezug. Mit Strompreis-Sensor: für Stunden ohne dessen Preis.",
+        "ct/kWh gross (30 for €0.30), grid electricity. With a price sensor: for hours without its price.",
+        "ct/kWh brutto (30 für 0,30 €), Netzbezug. Mit Strompreis-Sensor: für Stunden ohne dessen Preis.",
     ),
     "change_electricity_base_price": (
         "€ per year gross, only for a separate heat pump meter.",
         "€ je Jahr brutto, nur bei eigenem Wärmepumpenzähler.",
     ),
     "change_gas_price": (
-        "ct/kWh gross, gross calorific value.",
-        "ct/kWh brutto, Brennwert.",
+        "ct/kWh gross (10 for €0.10), gross calorific value.",
+        "ct/kWh brutto (10 für 0,10 €), Brennwert.",
     ),
     "change_gas_base_price": ("€ per year gross.", "€ je Jahr brutto."),
-    "change_oil_price": ("€ per 100 l gross.", "€ je 100 l brutto."),
+    "change_oil_price": (
+        "€ per 100 l gross (105 for €1.05 per litre).",
+        "€ je 100 l brutto (105 für 1,05 € je Liter).",
+    ),
     "remove_change": (
         "Then the prices before apply again.",
         "Danach gelten wieder die Preise davor.",
@@ -783,8 +786,8 @@ OPTION_HELP = {
         "Warmwasser-Temperatur, ab der eine Ladung als thermische Desinfektion zählt (DVGW W 551: 60 °C am Austritt; der Speicherfühler zeigt oft weniger).",
     ),
     "electricity_price": (
-        "Gross price per kWh of the heat pump's electricity; empty: no costs. With a price sensor (under “More prices”): for the hours without its price.",
-        "Bruttopreis je kWh für den Strom der Wärmepumpe; leer: keine Kosten. Mit Strompreis-Sensor (unter „Weitere Preise“): für die Stunden ohne dessen Preis.",
+        "Gross price of the heat pump's electricity in cents per kWh, e.g. 30 for €0.30; empty: no costs. With a price sensor (under “More prices”): for the hours without its price.",
+        "Bruttopreis für den Strom der Wärmepumpe in Cent je kWh, z. B. 30 für 0,30 €; leer: keine Kosten. Mit Strompreis-Sensor (unter „Weitere Preise“): für die Stunden ohne dessen Preis.",
     ),
     "electricity_price_entity": (
         "For a dynamic tariff (Tibber, Nordpool, EPEX Spot …) or a template: each hour is priced with the sensor's mean of that hour from the long-term statistics (needs state class measurement), also the look-back before the setup. Unit ct/kWh, €/kWh or €/MWh.",
@@ -795,16 +798,16 @@ OPTION_HELP = {
         "Nur bei eigenem Wärmepumpenzähler (Wärmepumpentarif), brutto je Jahr. Am Haushaltszähler leer lassen: Dessen Grundpreis fällt ohnehin an.",
     ),
     "gas_price": (
-        "Gross, per kWh on the gross calorific value (as on the gas bill). For an old oil boiler enter the oil price instead.",
-        "Brutto je kWh Brennwert (wie auf der Gasrechnung). Bei einer alten Ölheizung stattdessen den Ölpreis eintragen.",
+        "Gross, in cents per kWh on the gross calorific value (as on the gas bill), e.g. 10 for €0.10. For an old oil boiler enter the oil price instead.",
+        "Brutto in Cent je kWh Brennwert (wie auf der Gasrechnung), z. B. 10 für 0,10 €. Bei einer alten Ölheizung stattdessen den Ölpreis eintragen.",
     ),
     "gas_base_price": (
         "Gross per year; spread over the days of a period. Only with the gas price.",
         "Brutto je Jahr; wird auf die Tage eines Zeitraums verteilt. Nur zum Gaspreis.",
     ),
     "oil_price": (
-        "Instead of the gas price: compares with an oil boiler. Gross per 100 litres, as the dealer quotes it; a litre of heating oil EL counts as 10.66 kWh on the gross calorific value.",
-        "Statt des Gaspreises: vergleicht mit einem Ölkessel. Brutto je 100 Liter, wie beim Händler; ein Liter Heizöl EL zählt 10,66 kWh auf den Brennwert.",
+        "Instead of the gas price: compares with an oil boiler. Gross per 100 litres, as the dealer quotes it (e.g. 105 for €1.05 per litre); a litre of heating oil EL counts as 10.66 kWh on the gross calorific value.",
+        "Statt des Gaspreises: vergleicht mit einem Ölkessel. Brutto je 100 Liter, wie beim Händler (z. B. 105 für 1,05 € je Liter); ein Liter Heizöl EL zählt 10,66 kWh auf den Brennwert.",
     ),
     "comparison_boiler": (
         'Empty: condensing boiler. An older boiler needs more fuel for the same heat: low temperature boiler (about 1987–1994) 0.79, constant temperature boiler (mostly before 1990) 0.70 on the gross calorific value (DIN V 4701-10, IWU 2005). These are standard values; if you know your boiler\'s, choose "Custom value".',
@@ -1248,6 +1251,24 @@ def _build(lang: int) -> dict:
                     (
                         "The comparison is with one old boiler: enter either a gas or an oil price, also in the price changes.",
                         "Verglichen wird mit einem alten Kessel: entweder einen Gas- oder einen Ölpreis eintragen, auch bei den Preisänderungen.",
+                    )
+                ),
+                "electricity_price_unit": t(
+                    (
+                        "Electricity price {value} ct/kWh, that is €{euro} per kWh? The field takes cents per kWh: for €0.30 enter 30. If the price is right after all, save again unchanged.",
+                        "Strompreis {value} ct/kWh, also {euro} € je kWh? Das Feld erwartet Cent je kWh: für 0,30 € also 30 eintragen. Stimmt der Preis doch, unverändert noch einmal speichern.",
+                    )
+                ),
+                "gas_price_unit": t(
+                    (
+                        "Gas price {value} ct/kWh, that is €{euro} per kWh? The field takes cents per kWh: for €0.10 enter 10. If the price is right after all, save again unchanged.",
+                        "Gaspreis {value} ct/kWh, also {euro} € je kWh? Das Feld erwartet Cent je kWh: für 0,10 € also 10 eintragen. Stimmt der Preis doch, unverändert noch einmal speichern.",
+                    )
+                ),
+                "oil_price_unit": t(
+                    (
+                        "Oil price €{value} per 100 litres, that is €{euro} per litre? The field takes the price of 100 litres: for €1.05 per litre enter 105. If the price is right after all, save again unchanged.",
+                        "Ölpreis {value} € je 100 Liter, also {euro} € je Liter? Das Feld erwartet den Preis für 100 Liter: für 1,05 € je Liter also 105 eintragen. Stimmt der Preis doch, unverändert noch einmal speichern.",
                     )
                 ),
             },
@@ -1759,8 +1780,8 @@ GAS_OPTIONS = {
     "gas_price": (
         ("Gas working price", "Gas-Arbeitspreis"),
         (
-            "Gross, per kWh on the gross calorific value (as on the gas bill).",
-            "Brutto, je kWh auf den Brennwert (wie auf der Gasrechnung).",
+            "Gross, in cents per kWh on the gross calorific value (as on the gas bill), e.g. 10 for €0.10.",
+            "Brutto in Cent je kWh auf den Brennwert (wie auf der Gasrechnung), z. B. 10 für 0,10 €.",
         ),
     ),
     "gas_base_price": (
@@ -2032,8 +2053,8 @@ OIL_OPTIONS = {
     "oil_price": (
         ("Oil price", "Ölpreis"),
         (
-            "Gross per 100 litres, as dealers quote it (e.g. for 3000 l).",
-            "Brutto je 100 Liter, wie bei Händlern üblich (z. B. bei 3000 l Abnahme).",
+            "Gross per 100 litres, as dealers quote it (e.g. for 3000 l): 105 for €1.05 per litre.",
+            "Brutto je 100 Liter, wie bei Händlern üblich (z. B. bei 3000 l Abnahme): 105 für 1,05 € je Liter.",
         ),
     ),
 }

@@ -181,6 +181,18 @@ async def test_oil_setup_options_reconfigure(hass: HomeAssistant) -> None:
         result["flow_id"], {"boiler_type": "custom", "kwh_per_litre": 10.5}
     )
     assert result["errors"] == {"base": "boiler_efficiency_missing"}
+    # The price per litre instead of per 100 litres (issue #24): asked back.
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            "boiler_type": "custom",
+            "boiler_efficiency": 0.82,
+            "kwh_per_litre": 10.5,
+            "oil_price": 1.05,
+        },
+    )
+    assert result["errors"] == {"base": "oil_price_unit"}
+    assert result["description_placeholders"]["euro"] == "0.0105"
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
         {

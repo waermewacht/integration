@@ -228,14 +228,14 @@ Mehrere Wärmepumpen: je einen Eintrag anlegen.
 
 | Einstellung | Vorgabe | Bedeutung |
 | --- | --- | --- |
-| Strompreis | – | ct/kWh brutto. Mit Strompreis-Sensor (unter „Weitere Preise“) gilt er nur für die Stunden ohne dessen Preis. Ohne beide gibt es keine Kosten-Sensoren. |
+| Strompreis | – | ct/kWh brutto, also 30 für 0,30 €. Mit Strompreis-Sensor (unter „Weitere Preise“) gilt er nur für die Stunden ohne dessen Preis. Ohne beide gibt es keine Kosten-Sensoren. |
 | Normaußentemperatur | – | °C nach DIN/TS 12831-1 für deine Postleitzahl (z. B. BWP-Klimakarte). Für die Heizlast bei Normaußentemperatur. |
 | ***Weitere Preise und Vergleich mit dem alten Kessel (optional)*** | | |
 | Strompreis-Sensor | – | Für dynamische Tarife (Tibber, Nordpool, EPEX Spot …) oder ein Template mit dem Jahrestarif; in ct/kWh, €/kWh oder €/MWh, braucht `state_class: measurement`. Siehe [Kosten](#kosten-und-gasvergleich). |
 | Strom-Grundpreis | – | €/Jahr brutto, nur bei eigenem Wärmepumpenzähler (Wärmepumpentarif). Am Haushaltszähler leer lassen: Dessen Grundpreis fällt ohnehin an. |
-| Gas-Arbeitspreis | – | ct/kWh brutto auf den Brennwert (wie auf der Gasrechnung). Für die Ersparnis gegenüber einem Gaskessel. |
+| Gas-Arbeitspreis | – | ct/kWh brutto auf den Brennwert (wie auf der Gasrechnung), also 10 für 0,10 €. Für die Ersparnis gegenüber einem Gaskessel. Liegt ein Preis außerhalb des Üblichen (Strom 1–80 ct/kWh, Gas 1–30 ct/kWh, Öl 20–250 € je 100 l), fragt das Formular nach; unverändert noch einmal gespeichert, bleibt er. |
 | Gas-Grundpreis | – | €/Jahr brutto, anteilig je Tag. Ohne ihn vergleicht Wärmewacht nur die Arbeitspreise. Gilt nur zum Gaspreis. |
-| Ölpreis | – | € je 100 l brutto, wie beim Händler. Statt des Gaspreises (beides zusammen lehnt das Formular ab): Dann vergleicht Wärmewacht mit einem Ölkessel, 1 Liter Heizöl EL = 10,66 kWh auf den Brennwert, ohne Grundpreis. |
+| Ölpreis | – | € je 100 l brutto, wie beim Händler, also 105 für 1,05 € je Liter. Statt des Gaspreises (beides zusammen lehnt das Formular ab): Dann vergleicht Wärmewacht mit einem Ölkessel, 1 Liter Heizöl EL = 10,66 kWh auf den Brennwert, ohne Grundpreis. |
 | Art des alten Kessels | Brennwertkessel | Gibt den Nutzungsgrad für den Vergleich: Brennwertkessel 0,87, Niedertemperaturkessel 0,79, Konstanttemperaturkessel 0,70 oder „Eigener Wert“. Siehe [Kosten](#kosten-und-gasvergleich). |
 | Eigener Nutzungsgrad des alten Kessels (Hs) | – | Nur für „Eigener Wert“: Anteil des Brennstoffs, der übers Jahr zu Wärme wird, bezogen auf den Brennwert (0,5–1,0). |
 | ***Preisänderung ab einem Datum (optional)*** | | |

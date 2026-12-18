@@ -679,6 +679,56 @@ async def test_options_saved_unopened_keep_their_values(hass: HomeAssistant) -> 
     assert dict(entry.options) == {**STORED_OPTIONS, "electricity_price": 30.0}
 
 
+async def test_options_ask_back_on_prices_in_the_wrong_unit(
+    hass: HomeAssistant,
+) -> None:
+    """Issue #24: €0.157 and €0.048 per kWh entered as 157 and 48 ct/kWh.
+    The form asks back once per price and opens the section of the field;
+    sent again unchanged, the price is kept."""
+    entry = MockConfigEntry(
+        domain=DOMAIN, title="WP", data=entry_data(), options=STORED_OPTIONS
+    )
+    entry.add_to_hass(hass)
+    hass.states.async_set("sensor.grid_import", "100", KWH)
+    hass.states.async_set("sensor.price", "30", {"unit_of_measurement": "ct/kWh"})
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    flow_id = result["flow_id"]
+    sent = unchanged_input(result)
+
+    async def save(**changes: Any) -> dict:
+        for key, value in changes.items():
+            if isinstance(value, dict):
+                sent[key] = {**(sent.get(key) or {}), **value}
+            else:
+                sent[key] = value
+        return await hass.config_entries.options.async_configure(flow_id, sent)
+
+    result = await save(electricity_price=157.0)
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "electricity_price_unit"}
+    assert result["description_placeholders"]["value"] == "157"
+    assert result["description_placeholders"]["euro"] == "1.57"
+    # Corrected; now the gas price: its section opens.
+    result = await save(electricity_price=15.7, costs={"gas_price": 48.0})
+    assert result["errors"] == {"base": "gas_price_unit"}
+    assert collapsed(result)["costs"] is False
+    # A new price in the price change: that section opens.
+    result = await save(
+        costs={"gas_price": 4.8},
+        price_change={"change_from": "2027-01-01", "change_electricity_price": 0.2},
+    )
+    assert result["errors"] == {"base": "electricity_price_unit"}
+    assert collapsed(result)["price_change"] is False
+    # Sent again unchanged: kept (prices above the range do happen).
+    result = await save()
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options["electricity_price"] == 15.7
+    assert entry.options["gas_price"] == 4.8
+    assert entry.options["price_changes"] == [
+        {"from": "2027-01-01", "electricity_price": 0.2}
+    ]
+
+
 async def test_options_price_change_from_a_date(hass: HomeAssistant) -> None:
     """A price change is added in its section, listed in the summary, kept
     when saved unchanged and removed again; errors open the section."""

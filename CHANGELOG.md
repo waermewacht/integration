@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### Geändert
+
+- **Preise: Das Formular fragt nach, wenn ein Preis nach der falschen Einheit aussieht:** Strom- und Gaspreis stehen in Cent je kWh, der Ölpreis in Euro je 100 Liter. Wer 0,157 € als 157 eintrug, bekam zehnmal zu hohe Kosten. Liegt ein Preis außerhalb des Üblichen (Strom 1–80 ct/kWh, Gas 1–30 ct/kWh, Öl 20–250 € je 100 l), nennt das Formular den Betrag in Euro und fragt nach; unverändert noch einmal gespeichert, bleibt er. Die Feldbeschreibungen nennen die Einheit jetzt mit Beispiel. Einen falschen Preis einfach korrigieren: Wärmewacht rechnet die Kosten danach auch für die vergangenen Tage neu. (danke an @bogdanioanliviu)
+
 ## 0.25.0 – 2026-12-17
 
 ### Neu
