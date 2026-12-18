@@ -914,6 +914,20 @@ entities:
     name: Stillstand
 ```
 
+### Für die Tabelle im Wärmepumpenforum
+
+Die Karte [WP-Statistik Community Card](https://github.com/Allgaeuer-Bua/wp-statistik-card) (Marketplace oder HACS, nicht von Wärmewacht) rechnet Tages-, Monats-, Jahres- und Heizperioden-Arbeitszahlen und gibt sie als Tabelle, PNG oder Eintrag im [Community-Archiv](https://allgaeuer-bua.github.io/wp-statistik/) weiter, wie in den Foren üblich. Zählt deine Wärmepumpe Heizen und Warmwasser nicht getrennt, nimm im einfachen Sensor-Modus die Energie-Sensoren von Wärmewacht; deren Langzeitstatistik reicht dank Rückblick auch vor die Einrichtung zurück:
+
+| Feld der Karte | Wärmewacht-Sensor |
+| --- | --- |
+| `strom_heizen` | Strom Heizen |
+| `waerme_heizen` | Wärme Heizen |
+| `strom_ww` | Strom Warmwasser |
+| `waerme_ww` | Wärme Warmwasser |
+
+- **Ohne Stillstand:** Strom Heizen und Warmwasser enthalten den Strom bei stehendem Kompressor nicht (der steht in „Strom Stillstand“). Die Karte zeigt deshalb eine etwas höhere Arbeitszahl als eine Jahresarbeitszahl am Stromzähler. Wärmewachts „AZ Heizen+WW“ rechnet den Stillstand mit.
+- **Keine Gesamtarbeitszahl seit Inbetriebnahme (GAZ):** Die Karte liest sie aus dem aktuellen Zählerstand, und Wärmewachts Sensoren zählen ab der Einrichtung.
+
 ### AZ-Kennlinie und Energiesignatur
 
 <img src="https://raw.githubusercontent.com/waermewacht/integration/main/assets/screenshots/analyse.png" alt="AZ-Kennlinie Heizen über der Außentemperatur, Energiesignatur mit Heizlast-Gerade und Kennwerte wie Heizlast, Heizgrenze und Gradtage" width="720">

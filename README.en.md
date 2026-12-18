@@ -914,6 +914,20 @@ entities:
     name: Standby
 ```
 
+### For the table in the heat pump forum
+
+The card [WP-Statistik Community Card](https://github.com/Allgaeuer-Bua/wp-statistik-card) (Marketplace or HACS, not by Wärmewacht) computes daily, monthly, yearly and heating period performance factors and passes them on as a table, PNG or entry in the [community archive](https://allgaeuer-bua.github.io/wp-statistik/), as usual in the forums. If your heat pump does not count heating and hot water apart, use Wärmewacht's energy sensors in the simple sensor mode; thanks to the look-back their long-term statistics reach back before the setup as well:
+
+| Field of the card | Wärmewacht sensor |
+| --- | --- |
+| `strom_heizen` | Electricity heating |
+| `waerme_heizen` | Heat heating |
+| `strom_ww` | Electricity hot water |
+| `waerme_ww` | Heat hot water |
+
+- **Without standby:** Electricity heating and hot water do not hold the electricity while the compressor stands still (that is in "Standby electricity"). The card therefore shows a somewhat higher performance factor than a seasonal one at the electricity meter. Wärmewacht's "COP heating+DHW" includes the standby.
+- **No overall performance factor since commissioning (GAZ):** The card reads it from the current counter reading, and Wärmewacht's sensors count from the setup.
+
 ### Performance curve and energy signature
 
 <img src="https://raw.githubusercontent.com/waermewacht/integration/main/assets/screenshots/analyse.png" alt="Heating performance curve over the outdoor temperature, energy signature with the heat load line and figures such as heat load, heating limit and degree days" width="720">
