@@ -138,9 +138,9 @@ const TEXT = {
       return_temp: "Temperatur am Eintritt der Wärmepumpe.",
       dhw_temp: "Temperatur im Warmwasserspeicher.",
       cost_today: "Aller Strom der Wärmepumpe heute mal Strompreis, mit Stillstand und Heizstab. „eigen“: Strom aus PV oder Akku; die laufende Stunde zählt als Netzstrom, bis Home Assistant sie in die Statistik geschrieben hat.",
-      cost_yesterday: "Aller Strom der Wärmepumpe gestern mal Strompreis, mit Stillstand und Heizstab. „eigen“: Strom aus PV oder Akku, die Prozente sind der eigene Anteil je Betriebsart.",
-      cost_month: "Aller Strom der Wärmepumpe mal Strompreis, mit Stillstand und Heizstab. „eigen“: Strom aus PV oder Akku, die Prozente sind der eigene Anteil je Betriebsart.",
-      cost_season: "Aller Strom der Wärmepumpe mal Strompreis, mit Stillstand und Heizstab. „eigen“: Strom aus PV oder Akku, die Prozente sind der eigene Anteil je Betriebsart.",
+      cost_yesterday: "Aller Strom der Wärmepumpe gestern mal Strompreis, mit Stillstand und Heizstab. „eigen“: Strom aus PV oder Akku. „Eigenanteil Heizen 8 %“: 8 % des Heizstroms kamen aus PV oder Akku.",
+      cost_month: "Aller Strom der Wärmepumpe mal Strompreis, mit Stillstand und Heizstab. „eigen“: Strom aus PV oder Akku. „Eigenanteil Heizen 8 %“: 8 % des Heizstroms kamen aus PV oder Akku.",
+      cost_season: "Aller Strom der Wärmepumpe mal Strompreis, mit Stillstand und Heizstab. „eigen“: Strom aus PV oder Akku. „Eigenanteil Heizen 8 %“: 8 % des Heizstroms kamen aus PV oder Akku.",
       heat_cost_season: "Was eine kWh Wärme für Heizen und Warmwasser in dieser Saison gekostet hat.",
       gas_savings_season: "Was dieselbe Wärme mit dem alten Gas- oder Ölkessel mehr gekostet hätte.",
       starts_today: "Wie oft der Kompressor heute angelaufen ist.",
@@ -218,9 +218,9 @@ const TEXT = {
     charges: (n, m) => `${n}× · Ø ${m} min`,
     withDhw: (v) => `mit Warmwasser ${v} %`,
     // Own electricity (PV, battery) per mode, attribute own_share_by_mode.
-    ownShare: (parts) => `eigen: ${parts}`,
+    ownShare: (parts) => `Eigenanteil ${parts}`,
     // Own and grid electricity of the period (kwh_own, kwh_from_grid).
-    ownKwh: (own, grid, parts) => `eigen ${own} kWh${parts ? ` (${parts})` : ""} · Netz ${grid} kWh`,
+    ownKwh: (own, grid, parts) => `eigen ${own} kWh · Netz ${grid} kWh${parts ? ` · Eigenanteil ${parts}` : ""}`,
     ownModes: { heating: "Heizen", dhw: "WW", cooling: "Kühlen" },
     previous: "Vorsaison",
     factorField: (lo, hi) => `Feldtest Nov–März ${lo}–${hi}`,
@@ -446,9 +446,9 @@ const TEXT = {
       return_temp: "Temperature at the heat pump's inlet.",
       dhw_temp: "Temperature in the hot water tank.",
       cost_today: "All electricity of the heat pump today times the price, with standby and backup heater. \"own\": electricity from PV or battery; the running hour counts as grid electricity until Home Assistant has written it to the statistics.",
-      cost_yesterday: "All electricity of the heat pump yesterday times the price, with standby and backup heater. \"own\": electricity from PV or battery, the percentages are the own share per mode.",
-      cost_month: "All electricity of the heat pump times the price, with standby and backup heater. \"own\": electricity from PV or battery, the percentages are the own share per mode.",
-      cost_season: "All electricity of the heat pump times the price, with standby and backup heater. \"own\": electricity from PV or battery, the percentages are the own share per mode.",
+      cost_yesterday: "All electricity of the heat pump yesterday times the price, with standby and backup heater. \"own\": electricity from PV or battery. \"own share heating 8 %\": 8 % of the heating electricity came from PV or battery.",
+      cost_month: "All electricity of the heat pump times the price, with standby and backup heater. \"own\": electricity from PV or battery. \"own share heating 8 %\": 8 % of the heating electricity came from PV or battery.",
+      cost_season: "All electricity of the heat pump times the price, with standby and backup heater. \"own\": electricity from PV or battery. \"own share heating 8 %\": 8 % of the heating electricity came from PV or battery.",
       heat_cost_season: "What one kWh of heat for heating and hot water cost this season.",
       gas_savings_season: "How much more the same heat would have cost with the old gas or oil boiler.",
       starts_today: "How often the compressor started today.",
@@ -521,8 +521,8 @@ const TEXT = {
     centsPerKwh: (v) => `${v} ct/kWh`,
     charges: (n, m) => `${n}× · mean ${m} min`,
     withDhw: (v) => `with hot water ${v} %`,
-    ownShare: (parts) => `own: ${parts}`,
-    ownKwh: (own, grid, parts) => `own ${own} kWh${parts ? ` (${parts})` : ""} · grid ${grid} kWh`,
+    ownShare: (parts) => `own share ${parts}`,
+    ownKwh: (own, grid, parts) => `own ${own} kWh · grid ${grid} kWh${parts ? ` · own share ${parts}` : ""}`,
     ownModes: { heating: "heating", dhw: "DHW", cooling: "cooling" },
     previous: "previous season",
     factorField: (lo, hi) => `field test Nov–Mar ${lo}–${hi}`,
@@ -1415,10 +1415,10 @@ class WaermewachtCard extends HTMLElement {
     return this._tile(id, t.tiles.heat_cost_season, "", value, false, t.hints.heat_cost_season);
   }
 
-  /** "own 102 kWh (heating 31 %, DHW 58 %) · grid 287 kWh": own electricity
+  /** "own 102 kWh · grid 287 kWh · own share heating 31 %, DHW 58 %": own electricity
    * (PV, battery) and grid electricity of the period, with the own share per
    * mode; only with the grid import meter (allocation.py). Without the kWh
-   * (older versions) the shares alone, "own: heating 31 %". */
+   * (older versions) the shares alone, "own share heating 31 %". */
   _ownShare(t, key) {
     const a = this._state(key)?.attributes || {};
     const shares = a.own_share_by_mode || {};
