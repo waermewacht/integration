@@ -1154,6 +1154,16 @@ def _build(lang: int) -> dict:
                         "(Einheit: {unit}; „–“ heißt: keine).",
                     )
                 ),
+                "starts_unit": t(
+                    (
+                        "“{entity}” does not count starts ({unit}). Choose the counter of the "
+                        "compressor starts, usually without a unit. Some integrations create it "
+                        "disabled: enable it on the device page first.",
+                        "„{entity}“ zählt keine Starts ({unit}). Wähle den Zähler der "
+                        "Kompressorstarts, meist ohne Einheit. Manche Integrationen legen ihn "
+                        "deaktiviert an: dann erst auf der Geräteseite aktivieren.",
+                    )
+                ),
                 "compressor_text": t(
                     (
                         "The compressor reports a text instead of on/off or a number. Choose an entity that is on while it runs or above 0 (speed, frequency, capacity in %); a status text is not enough.",
@@ -1938,6 +1948,10 @@ BURNER_ERRORS = {
     "burner_hours_unit": (
         "The burner run time needs a unit of time (h, min or s).",
         "Die Brennerlaufzeit braucht eine Zeiteinheit (h, min oder s).",
+    ),
+    "burner_starts_unit": (
+        "The burner starts need a counter of the starts, usually without a unit; the chosen entity measures something else (temperature, pressure, energy or time).",
+        "Die Brennerstarts brauchen einen Zähler der Starts, meist ohne Einheit; die gewählte Entität misst etwas anderes (Temperatur, Druck, Energie oder Zeit).",
     ),
 }
 

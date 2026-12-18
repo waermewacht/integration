@@ -477,6 +477,7 @@
     "error": {
       "no_mode": "Für mindestens einen Modus einen Wärme- und einen Stromzähler wählen oder wenigstens den Kompressor (dann nur Takte und Strom, keine Arbeitszahlen).",
       "energy_unit": "„{entity}“ ist kein Energiezähler in Wh, kWh oder MWh (Einheit: {unit}; „–“ heißt: keine).",
+      "starts_unit": "„{entity}“ zählt keine Starts ({unit}). Wähle den Zähler der Kompressorstarts, meist ohne Einheit. Manche Integrationen legen ihn deaktiviert an: dann erst auf der Geräteseite aktivieren.",
       "compressor_text": "Der Kompressor meldet einen Text statt an/aus oder einer Zahl. Wähle eine Entität, die beim Lauf an ist oder über 0 liegt (Drehzahl, Frequenz, Leistung in %); ein Status-Text reicht nicht.",
       "aux_twice": "Heizstab entweder je Modus oder gesamt, nicht beides.",
       "elec_twice": "Strom Kompressor entweder je Modus oder gesamt, nicht beides.",
@@ -493,6 +494,7 @@
       "gas_flow_no_statistics": "Die Vorlauftemperatur hat keine Langzeitstatistik (Zustandsklasse measurement).",
       "burner_no_statistics": "Ein Brennerzähler hat keine Langzeitstatistik (Zustandsklasse total oder total_increasing).",
       "burner_hours_unit": "Die Brennerlaufzeit braucht eine Zeiteinheit (h, min oder s).",
+      "burner_starts_unit": "Die Brennerstarts brauchen einen Zähler der Starts, meist ohne Einheit; die gewählte Entität misst etwas anderes (Temperatur, Druck, Energie oder Zeit).",
       "own_entity": "Als Quelle ist ein Sensor von Wärmewacht selbst gewählt: Der Eintrag würde seine eigenen Ergebnisse lesen. Bitte die Entitäten der Wärmepumpe bzw. der Therme wählen.",
       "boiler_without_heat_pump": "Der Kessel braucht den Wärmezähler Heizen der Wärmepumpe: Seine Wärme wird mit der der Wärmepumpe verglichen.",
       "oil_none": "Wähle einen Ölzähler (gesamt oder nur Heizen), die Ablesung von Hand oder „Öl je Brennerstunde“ mit der Brennerlaufzeit (Abschnitt „Brenner“).",

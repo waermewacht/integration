@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### Behoben
+
+- **Startzähler: Das Formular lehnt Sensoren ab, die keine Starts zählen.** Bisher ließ sich als Startzähler jeder Sensor wählen, auch eine Temperatur; „Starts gesamt“, „Starts Saison“ und „Starts pro Jahr“ zeigten dann falsche Werte. Jetzt nennt das Formular die Entität, wenn sie eine Temperatur, einen Druck, Energie oder Zeit misst. Dasselbe gilt für die Brennerstarts der Gas- und Ölheizung. Wer einen solchen Sensor schon eingetragen hat, wählt unter *Neu konfigurieren* den richtigen Zähler; bei Luxtronik ist das `compressor1_impulses`, den die Integration deaktiviert anlegt.
+
 ## 0.26.1 – 2026-12-18
 
 ### Geändert

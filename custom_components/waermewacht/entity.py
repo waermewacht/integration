@@ -6,9 +6,21 @@ from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
 from homeassistant.const import (
+    ATTR_DEVICE_CLASS,
     ATTR_UNIT_OF_MEASUREMENT,
+    PERCENTAGE,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
+    UnitOfElectricCurrent,
+    UnitOfElectricPotential,
+    UnitOfEnergy,
+    UnitOfFrequency,
+    UnitOfPower,
+    UnitOfPressure,
+    UnitOfTemperature,
+    UnitOfTime,
+    UnitOfVolume,
+    UnitOfVolumeFlowRate,
 )
 from homeassistant.core import HomeAssistant, State, callback
 from homeassistant.helpers import entity_registry as er
@@ -35,6 +47,45 @@ def unusable_energy_unit(state: State) -> bool:
     if unit is None and state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE):
         return False
     return unit not in UNIT_FACTORS
+
+
+# Units of measured quantities: no count of starts has one. Real start
+# counters have no device class and no unit or a word as unit ("starts",
+# "Times", "cycles", "∑"; tests/fixtures). The starts fields take any sensor,
+# so a compressor temperature in °C could be chosen (simon42 PN 98301).
+PHYSICAL_UNITS = frozenset(
+    {
+        PERCENTAGE,
+        *(
+            unit.value
+            for units in (
+                UnitOfElectricCurrent,
+                UnitOfElectricPotential,
+                UnitOfEnergy,
+                UnitOfFrequency,
+                UnitOfPower,
+                UnitOfPressure,
+                UnitOfTemperature,
+                UnitOfTime,
+                UnitOfVolume,
+                UnitOfVolumeFlowRate,
+            )
+            for unit in units
+        ),
+    }
+)
+
+
+def not_a_count(state: State) -> str | None:
+    """What shows that a state is no count of starts (its unit, else its
+    device class), or None if it may be one."""
+    unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
+    device_class = state.attributes.get(ATTR_DEVICE_CLASS)
+    if device_class:
+        return str(unit or device_class)
+    if unit in PHYSICAL_UNITS:
+        return str(unit)
+    return None
 
 
 def own_entities(hass: HomeAssistant, entity_ids: Iterable[str]) -> list[str]:

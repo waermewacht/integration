@@ -302,7 +302,7 @@ Wer noch mit Gas heizt und über eine Wärmepumpe nachdenkt, braucht vor allem d
 | Vorlauffühler sitzt im Heizkreis | anhaken, wenn der Fühler den Vorlauf des Heizkreises misst (hinter Pufferspeicher oder Mischer), nicht den Kesselaustritt, siehe **Vorlauf** unten |
 | Ablesung von Hand | statt eines Zählers: Einheit deines Gaszählers (m³ oder kWh), siehe [Ablesung von Hand](#ablesung-von-hand) |
 | Brennwert, Zustandszahl | nur für Zähler in m³, aus der Gasrechnung (kWh = m³ × Brennwert × Zustandszahl) |
-| Brenner (optional, eingeklappt): Brennerstarts, Brennerlaufzeit, bei Öl auch Öl je Brennerstunde | Zähler der Brennerstarts und der Betriebszeit des Brenners (h, min oder s), mit Langzeitstatistik. Stehen sie am Gerät des Gaszählers, trägt Wärmewacht sie selbst ein, siehe [Brennerstarts](#brennerstarts). Öl je Brennerstunde (l/h) ersetzt den Ölzähler, siehe [Ölheizung](#ölheizung) |
+| Brenner (optional, eingeklappt): Brennerstarts, Brennerlaufzeit, bei Öl auch Öl je Brennerstunde | Zähler der Brennerstarts (ohne Einheit wie °C, kWh oder h) und der Betriebszeit des Brenners (h, min oder s), mit Langzeitstatistik. Stehen sie am Gerät des Gaszählers, trägt Wärmewacht sie selbst ein, siehe [Brennerstarts](#brennerstarts). Öl je Brennerstunde (l/h) ersetzt den Ölzähler, siehe [Ölheizung](#ölheizung) |
 
 Die Zähler brauchen eine Langzeitstatistik (Zustandsklasse `total` oder `total_increasing`). Wärmewacht liest nur sie, und zwar die **letzten 365 Tage**: Reicht die Statistik deines Gaszählers schon so weit zurück (etwa aus dem Energie-Dashboard), gibt es die Ergebnisse 2 Minuten nach der Einrichtung. Danach rechnet Wärmewacht täglich um 3 Uhr neu. Es hört keine Zustände ab und speichert nichts.
 
@@ -431,7 +431,7 @@ Alle mit Langzeitstatistik (`total_increasing`). Jeder Sensor entsteht nur, wenn
 
 ### Takte
 
-Die meisten Takt-Sensoren brauchen „Kompressor läuft“. Abtauungen brauchen nur die Betriebsart. „Starts gesamt“ gibt es auch, wenn nur der Startzähler der Wärmepumpe zugeordnet ist.
+Die meisten Takt-Sensoren brauchen „Kompressor läuft“. Abtauungen brauchen nur die Betriebsart. „Starts gesamt“ gibt es auch, wenn nur der Startzähler der Wärmepumpe zugeordnet ist. Als Startzähler nimmt das Formular nur einen Zähler ohne Messgröße an, meist ohne Einheit oder mit einem Wort wie „starts“; eine Temperatur, einen Druck, Energie oder Zeit lehnt es ab und nennt die Entität. Manche Integrationen legen den Startzähler deaktiviert an (Luxtronik: `compressor1_impulses`), dann erst auf der Geräteseite aktivieren.
 
 **Anzahl je Tag im Statistik-Diagramm:** „Starts heute“, „Kurzläufe heute“ und „Abtauungen heute“ beginnen um Mitternacht neu (Zustandsklasse `total`, Attribut `last_reset`). Im Statistik-Diagramm mit Zeitraum „Tag“ und Statistiktyp „Änderung“ zeigt jeder Balken die Anzahl dieses Tages, auch über die 10 Tage des Verlaufs hinaus. „Max“ ist dafür nicht geeignet: Home Assistant nimmt den Stand vom Beginn der Stunde mit, um Mitternacht also noch den Endstand vom Vortag.
 

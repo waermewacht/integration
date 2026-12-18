@@ -477,6 +477,7 @@
     "error": {
       "no_mode": "Choose a heat and an electricity meter for at least one mode, or at least the compressor (then cycling and electricity only, no ratios).",
       "energy_unit": "“{entity}” is not an energy counter in Wh, kWh or MWh (unit: {unit}; “–” means none).",
+      "starts_unit": "“{entity}” does not count starts ({unit}). Choose the counter of the compressor starts, usually without a unit. Some integrations create it disabled: enable it on the device page first.",
       "compressor_text": "The compressor reports a text instead of on/off or a number. Choose an entity that is on while it runs or above 0 (speed, frequency, capacity in %); a status text is not enough.",
       "aux_twice": "Backup heater either per mode or as total, not both.",
       "elec_twice": "Compressor electricity either per mode or as total, not both.",
@@ -493,6 +494,7 @@
       "gas_flow_no_statistics": "The flow temperature has no long-term statistics (state class measurement).",
       "burner_no_statistics": "A burner counter has no long-term statistics (state class total or total_increasing).",
       "burner_hours_unit": "The burner run time needs a unit of time (h, min or s).",
+      "burner_starts_unit": "The burner starts need a counter of the starts, usually without a unit; the chosen entity measures something else (temperature, pressure, energy or time).",
       "own_entity": "A sensor of Wärmewacht itself is chosen as a source: the entry would read its own results. Choose the entities of the heat pump or the boiler.",
       "boiler_without_heat_pump": "The boiler needs the heat pump's heating meter (heat heating): its heat is compared with the heat pump's.",
       "oil_none": "Choose an oil counter (total, or heating), readings by hand, or \"Oil per burner hour\" with the burner run time (section \"Burner\").",

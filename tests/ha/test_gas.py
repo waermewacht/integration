@@ -856,6 +856,21 @@ async def test_gas_burner_starts_and_run_time(hass: HomeAssistant) -> None:
         {**gas_form, "burner": {"burner_hours": "sensor.burner_percent"}},
     )
     assert result["errors"] == {"base": "burner_hours_unit"}
+    # A temperature as starts: named as such, not as missing statistics.
+    hass.states.async_set(
+        "sensor.flue_temp",
+        "60",
+        {
+            "state_class": "measurement",
+            "unit_of_measurement": "°C",
+            "device_class": "temperature",
+        },
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {**gas_form, "burner": {"burner_starts": "sensor.flue_temp"}},
+    )
+    assert result["errors"] == {"base": "burner_starts_unit"}
     # Left empty: found on the device of the gas counter.
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {**gas_form, "burner": {}}

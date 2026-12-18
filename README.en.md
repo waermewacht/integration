@@ -302,7 +302,7 @@ If you still heat with gas and think about a heat pump, the key figure is the **
 | Flow sensor sits in the heating circuit | tick it when the sensor measures the flow of the heating circuit (after a buffer tank or mixing valve), not the boiler outlet, see **Flow temperature** below |
 | Readings by hand | instead of a counter: the unit of your gas meter (m³ or kWh), see [Readings by hand](#readings-by-hand) |
 | Calorific value, Z-number | only for counters in m³, from the gas bill (kWh = m³ × calorific value × Z-number) |
-| Burner (optional, collapsed): burner starts, burner run time, for oil also oil per burner hour | counters of the burner starts and of the burner's operating time (h, min or s), with long-term statistics. If they sit on the device of the gas counter, Wärmewacht enters them itself, see [Burner starts](#burner-starts). Oil per burner hour (l/h) replaces the oil counter, see [Oil boiler](#oil-boiler) |
+| Burner (optional, collapsed): burner starts, burner run time, for oil also oil per burner hour | counters of the burner starts (without a unit such as °C, kWh or h) and of the burner's operating time (h, min or s), with long-term statistics. If they sit on the device of the gas counter, Wärmewacht enters them itself, see [Burner starts](#burner-starts). Oil per burner hour (l/h) replaces the oil counter, see [Oil boiler](#oil-boiler) |
 
 The counters need long-term statistics (state class `total` or `total_increasing`). Wärmewacht reads only those, for the **last 365 days**: if your gas meter's statistics already reach back that far (for example from the energy dashboard), the results appear 2 minutes after the setup. After that Wärmewacht recomputes daily at 3:00. It listens to no states and stores nothing.
 
@@ -431,7 +431,7 @@ All with long-term statistics (`total_increasing`). Each sensor is only created 
 
 ### Cycling
 
-Most cycling sensors need "Compressor running". Defrosts only need the activity. "Starts total" also exists when only the heat pump's starts counter is mapped.
+Most cycling sensors need "Compressor running". Defrosts only need the activity. "Starts total" also exists when only the heat pump's starts counter is mapped. As starts counter the form only takes a counter without a measured quantity, mostly without a unit or with a word such as "starts"; it refuses a temperature, a pressure, energy or time and names the entity. Some integrations create the starts counter disabled (Luxtronik: `compressor1_impulses`); enable it on the device page first.
 
 **Count per day in the statistics graph:** "Starts today", "Short runs today" and "Defrosts today" start again at midnight (state class `total`, attribute `last_reset`). In the statistics graph card with period "Day" and stat type "Change", each bar shows the count of that day, also beyond the 10 days of history. "Max" does not work for this: Home Assistant includes the state at the start of the hour, so at midnight still the final count of the day before.
 

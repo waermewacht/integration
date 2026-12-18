@@ -126,7 +126,7 @@ from .dated import CHANGE_FROM as DATED_FROM
 from .dated import analysis_day
 from .day_counters import async_wrong_counters, wrong_kind
 from .duty import MINUTE_FACTORS
-from .entity import own_entities, unusable_energy_unit
+from .entity import not_a_count, own_entities, unusable_energy_unit
 from .health import DROP_PERCENT, MILD_FROM
 from .health_extra import LPH_FACTORS
 from .model import (
@@ -437,6 +437,8 @@ def validate(hass: HomeAssistant, entities: dict[str, str]) -> str | None:
             return "compressor_text"
     if wrong_energy_unit(hass, entities) is not None:
         return "energy_unit"
+    if wrong_starts_counter(hass, entities) is not None:
+        return "starts_unit"
     return None
 
 
@@ -455,6 +457,22 @@ def wrong_energy_unit(
             continue
         unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
         return f"{state.name} ({entity_id})", str(unit) if unit else "–"
+    return None
+
+
+def wrong_starts_counter(
+    hass: HomeAssistant, entities: dict[str, str]
+) -> tuple[str, str] | None:
+    """The first start counter that counts no starts, for the message: (name
+    and entity id, its unit or device class). The field takes any sensor
+    (simon42 PN 98301: a compressor temperature in °C as starts)."""
+    for signal in (Signal.STARTS_TOTAL, Signal.STARTS_HEATING):
+        if (entity_id := entities.get(signal.value)) is None:
+            continue
+        state = hass.states.get(entity_id)
+        if state is None or (shown := not_a_count(state)) is None:
+            continue
+        return f"{state.name} ({entity_id})", shown
     return None
 
 
@@ -540,6 +558,10 @@ def burner_counter_ok(hass: HomeAssistant, key: str, entity_id: str) -> str | No
     state = hass.states.get(entity_id)
     if state is None:
         return None  # not loaded yet: the analysis says so later
+    # Before the statistics: a temperature (state class measurement) would
+    # otherwise get the message about missing statistics.
+    if key == BURNER_STARTS and not_a_count(state) is not None:
+        return "burner_starts_unit"
     if state.attributes.get("state_class") not in STATISTIC_CLASSES:
         return "burner_no_statistics"
     if key == BURNER_HOURS and (
@@ -945,6 +967,10 @@ class WaermewachtConfigFlow(ConfigFlow, domain=DOMAIN):
         placeholders = {"issues_url": ISSUES_URL, "entity": "", "unit": ""}
         if errors.get("base") == "energy_unit" and (
             wrong := wrong_energy_unit(self.hass, values)
+        ):
+            placeholders["entity"], placeholders["unit"] = wrong
+        if errors.get("base") == "starts_unit" and (
+            wrong := wrong_starts_counter(self.hass, values)
         ):
             placeholders["entity"], placeholders["unit"] = wrong
         if self._moved:

@@ -272,6 +272,63 @@ async def test_starts_total_from_counter_helper(hass: HomeAssistant) -> None:
     assert result["data"][CONF_ENTITIES]["starts_total"] == "counter.wp_starts"
 
 
+async def test_starts_counter_that_counts_no_starts(hass: HomeAssistant) -> None:
+    """A temperature, or anything with a device class, is no start counter;
+    the message names it (simon42 PN 98301: compressor temperature in °C as
+    starts). A word as unit is fine ("Times", F1p fixture)."""
+    hass.states.async_set("sensor.heat", "1.0", ENERGY)
+    hass.states.async_set("sensor.elec", "1.0", ENERGY)
+    hass.states.async_set(
+        "sensor.comp_temp",
+        "50.0",
+        {
+            "unit_of_measurement": "°C",
+            "device_class": "temperature",
+            "state_class": "measurement",
+            "friendly_name": "Compressor temperature",
+        },
+    )
+    hass.states.async_set(
+        "sensor.hours", "2673", {"unit_of_measurement": "h", "friendly_name": "Hours"}
+    )
+    hass.states.async_set(
+        "sensor.starts",
+        "1503",
+        {"unit_of_measurement": "Times", "state_class": "measurement"},
+    )
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"name": "WP", "source": "manual"}
+    )
+    heating = {"heat_heating": "sensor.heat", "elec_heating": "sensor.elec"}
+    for starts, name, shown in (
+        ("sensor.comp_temp", "Compressor temperature (sensor.comp_temp)", "°C"),
+        ("sensor.hours", "Hours (sensor.hours)", "h"),
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {
+                **EMPTY_SECTIONS,
+                "heating": heating,
+                "operation": {"starts_total": starts},
+            },
+        )
+        assert result["errors"] == {"base": "starts_unit"}
+        assert result["description_placeholders"]["entity"] == name
+        assert result["description_placeholders"]["unit"] == shown
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {
+            **EMPTY_SECTIONS,
+            "heating": heating,
+            "operation": {"starts_total": "sensor.starts"},
+        },
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
 def test_flow_rate_without_device_class_is_offered() -> None:
     """P1P2MQTT and others give L/min without device class volume_flow_rate."""
     filters = _selector(Signal.FLOW_RATE).config["filter"]
