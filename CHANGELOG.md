@@ -2,6 +2,12 @@
 
 ## Unveröffentlicht
 
+## 0.29.1 – 2026-12-20
+
+### Behoben
+
+- **Eigene Zuordnung: „Standby“ heißt jetzt „aus“.** Wer eine Betriebsart von Hand zuordnet, deren Sensor „Standby“ meldet (etwa den Energy Manager State von myVAILLANT neben eigenen Zählern), bekam diesen Zustand als „sonstige“ gezählt: Der Strom blieb beim zuletzt erkannten Modus, und der Befund „Auffällige Statusmeldungen“ konnte anschlagen. Jetzt versteht Wärmewacht „Standby“ als „aus“. (danke an @Ralf18225)
+
 ## 0.29.0 – 2026-12-20
 
 ### Neu

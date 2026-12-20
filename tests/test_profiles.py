@@ -140,6 +140,11 @@ def test_other_platforms_are_ignored() -> None:
         ("Trinkwasser", Activity.DHW),
         ("Abtauung", Activity.DEFROST),
         ("Kühlung", Activity.COOLING),
+        # Vaillant's Energy Manager State in a manual mapping (issue #25).
+        ("STANDBY", Activity.OFF),
+        ("HEATING", Activity.HEATING),
+        ("DHW", Activity.DHW),
+        ("COOLING", Activity.COOLING),
         ("Durchflussüberwachung", Activity.OTHER),
         ("Pool beheizen", Activity.OTHER),
         ("something new", Activity.OTHER),

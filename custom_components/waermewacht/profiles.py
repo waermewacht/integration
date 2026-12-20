@@ -300,6 +300,9 @@ EMS_ESP_ACTIVITY |= _words(
             "domestic hot water",
         ),
         Activity.DEFROST: ("Abtauung", "Abtaubetrieb", "defrosting"),
+        # Vaillant's Energy Manager State next to meters of one's own in a
+        # manual mapping (issue #25: STANDBY, HEATING, DHW, COOLING).
+        Activity.OFF: ("standby",),
     }
 )
 # A self-made activity entity next to a template without words (see
