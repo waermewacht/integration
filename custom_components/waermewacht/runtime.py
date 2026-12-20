@@ -322,6 +322,13 @@ EARLIEST = datetime(2000, 1, 1, tzinfo=dt_util.UTC)
 HOURLY_LOOKBACK = timedelta(hours=48)
 HOURLY_CATCH_UP = timedelta(days=10)
 HOURLY_STALE = timedelta(hours=30)
+# Without a compressor state, electricity this long after a heat step of a
+# heat meter with decimals still counts as running (own assumption): a meter
+# in 0.1 kWh steps (a Kamstrup over wM-Bus, issue #25) steps only every few
+# minutes at low power while the electricity reports every few seconds;
+# 0.1 kWh at 0.4 kW heat take 15 minutes. The look-back counts every hour
+# with heat as running, so this stays stricter than the look-back.
+DECIMAL_WINDOW = timedelta(minutes=15)
 # Statistic rows above MAX_POWER_KW times this in one hour are glitches.
 HOURLY_MARGIN = 1.5
 # Hours left out of the statistics kept per counter for the report.
@@ -514,10 +521,11 @@ class HeatPumpRuntime:
         self.design_temp: float | None = options.get(CONF_DESIGN_TEMP)
         self.aux_mild_from: float = options.get(CONF_AUX_MILD_FROM, MILD_FROM)
         # The heat meter does not see the backup heater: its electricity
-        # is heat too (option, issue #25). Only with a heater meter.
-        self.aux_heat: bool = bool(options.get(CONF_ADD_AUX_HEAT)) and any(
-            s in self.entities for s in (*AUX_SIGNALS.values(), Signal.AUX_TOTAL)
-        )
+        # is heat too (option, issue #25; always for a template whose heat
+        # leaves the heater out). Only with a heater meter.
+        self.aux_heat: bool = (
+            bool(options.get(CONF_ADD_AUX_HEAT)) or self.template.heat_excludes_aux
+        ) and any(s in self.entities for s in (*AUX_SIGNALS.values(), Signal.AUX_TOTAL))
         self.drop_threshold: float = options.get(CONF_EFFICIENCY_DROP, DROP_PERCENT)
         # A boiler mapped after the setup is booked from this time on (None:
         # from the setup, with the look-back before it).
@@ -3331,9 +3339,11 @@ class HeatPumpRuntime:
         heat steps only every hour or two while the electricity reports every
         few minutes: electricity counts as running within COARSE_WINDOW hours
         after the last heat step of its mode, the same window as the look-back
-        (backfill.near_heat_hours), so live and look-back agree. No rebooking:
-        a run after a longer pause counts as standby until its first heat
-        step, standby right after a run as running.
+        (backfill.near_heat_hours), so live and look-back agree. With decimals
+        the window is DECIMAL_WINDOW: a meter in 0.1 kWh steps still steps
+        only every few minutes. No rebooking: a run after a longer pause
+        counts as standby until its first heat step, standby right after a
+        run as running.
         """
         if self._heat_moved(mode, previous):
             return True
@@ -3343,11 +3353,14 @@ class HeatPumpRuntime:
             # Per mode: a step of the common heat meter (HEAT_TOTAL) marks
             # only the mode it was booked to.
             heat_at = self._heat_at.get(mode)
-            return (
-                heat_at is not None
-                and self.heat_coarse(mode)
-                and at - heat_at <= timedelta(hours=COARSE_WINDOW)
+            if heat_at is None:
+                return False
+            window = (
+                timedelta(hours=COARSE_WINDOW)
+                if self.heat_coarse(mode)
+                else DECIMAL_WINDOW
             )
+            return at - heat_at <= window
         if not self.tracker.was_running_since(previous):
             return False
         if Signal.ACTIVITY not in self.entities:

@@ -79,6 +79,22 @@ async def test_check_box_only_with_a_heater_meter(hass: HomeAssistant) -> None:
     assert "add_aux_heat" not in entry.options
 
 
+async def test_no_check_box_when_the_template_adds_the_heat(
+    hass: HomeAssistant,
+) -> None:
+    """myVAILLANT: the heat pump's heat leaves the heater out, the template
+    adds it (heat_excludes_aux); the summary says so without the option."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="WP",
+        data=entry_data(template="mypyllant", entities=WITH_AUX),
+    )
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert "add_aux_heat" not in limits_fields(result)
+    assert "its heat added" in result["description_placeholders"]["summary"]
+
+
 async def setup(hass: HomeAssistant, add_aux_heat: bool) -> MockConfigEntry:
     await hass.config.async_set_time_zone("Europe/Berlin")
     set_counters(hass, 1000.5, 300.5)

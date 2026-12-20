@@ -91,6 +91,11 @@ class Template:
     # Heat of a mode is electricity plus environmental yield (a calculated
     # value): an hour is standby when heat does not exceed electricity.
     heat_includes_electricity: bool = False
+    # The heat of the heat pump leaves out its backup heater, which reports
+    # electricity only (myVAILLANT: the heater is a device of its own whose
+    # "heat generated" equals its electricity): the heater's electricity is
+    # added as heat, as with the option "add_aux_heat" (issue #25).
+    heat_excludes_aux: bool = False
     # Lowest system pressure in bar before the check "system pressure
     # dropped" turns on regardless of the trend: the pre-pressure of the
     # expansion vessel plus 0.3 bar (rule of thumb, GESUNDHEITSCHECK 4.16).

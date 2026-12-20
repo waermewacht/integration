@@ -2,8 +2,16 @@
 cloud, HACS integration mypyllant (signalkraft/mypyllant-component).
 
 Read at tag v0.9.19 (commit c8cb4c4) with myPyllant 0.9.18 (a4b8773), the
-version its manifest pins. Derived from source code only: experimental until
-a fixture of a real registry exists.
+version its manifest pins; checked again at v0.9.27 (c0672e9) with myPyllant
+0.9.23 on 2026-12-20 against the registry of a real installation (issue #25,
+diagnostics): unique ids, names and statistic ids of the energy sensors
+unchanged. Derived from source code: experimental until confirmed by users.
+
+New since 0.9.26, not used: the EU Data Act sensors (lifetime meters without
+state class, daily summaries of the previous day). With the option "Source
+of energy sensors" set to the Data Act, the hourly statistics come a day
+late and in steps of 1 kWh (docs/entities/data-act.md); HOURLY_STALE (30 h)
+allows for that.
 
 Energy sensors ("DataSensor", sensor.py) have the unique id
 "mypyllant_<system id>_<device uuid>_<da>_<de>": de is the position of the
@@ -24,7 +32,10 @@ completed hours). Wärmewacht books from those (hourly_statistics).
 
 A heat pump is the device with "Earned Environment Energy" series; another
 device of the system with electricity for hot water is its backup heater.
-There is no compressor signal and no defrost.
+Its own "Heat Generated" equals its electricity, the heat pump's leaves it
+out (Data Act docs: derived from consumed electrical and earned environment
+energy; real installation: 50 Wh and 50 Wh): heat_excludes_aux. There is no
+compressor signal and no defrost; the starts come from the RTS on/off cycles.
 """
 
 from __future__ import annotations
@@ -152,12 +163,20 @@ VAILLANT = VaillantTemplate(
         Signal.ELEC_DHW: ((_S, "hp:elec_dhw"),),
         Signal.ELEC_COOLING: ((_S, "hp:elec_cooling"),),
         # Electricity of the backup heater device per mode (a resistance
-        # heater: its heat equals its electricity).
+        # heater: its heat equals its electricity; its own "Heat Generated"
+        # series reports the same, the heat pump's leaves it out, hence
+        # heat_excludes_aux).
         Signal.AUX_HEATING: ((_S, "aux:elec_heating"),),
         Signal.AUX_DHW: ((_S, "aux:elec_dhw"),),
         # System state "energyManagerState" (STANDBY, HEATING, DHW, COOLING),
         # not on every system; polled every 30 min by default. No defrost.
         Signal.ACTIVITY: ((_S, "home_energy_manager_state"),),
+        # On/off cycles of the heat pump device from the RTS statistics (only
+        # with some controllers): its compressor starts. A real installation
+        # (issue #25) showed 0 Data Act "Daily Compressor Starts" on a day of
+        # 23.9 h compressor runtime and a few hundred cycles over thousands
+        # of operating hours, as starts would.
+        Signal.STARTS_TOTAL: ((_S, "device_on_off_cycles"),),
         Signal.OUTDOOR_TEMP: ((_S, "home_outdoor_temperature"),),
         # System flow first (not on every system), else circuit 0's flow.
         Signal.FLOW_TEMP: (
@@ -178,4 +197,5 @@ VAILLANT = VaillantTemplate(
     },
     hourly_statistics=True,
     heat_includes_electricity=True,
+    heat_excludes_aux=True,
 )

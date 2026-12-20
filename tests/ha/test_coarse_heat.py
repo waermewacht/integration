@@ -1,7 +1,8 @@
 """Live standby without a compressor state next to a heat meter in whole kWh:
 electricity within COARSE_WINDOW after a heat step of its mode is running
-(the same window as the look-back). Fine meters and a compressor state keep
-the rule from before. All values are made up."""
+(the same window as the look-back). A meter with decimals has a window of
+DECIMAL_WINDOW (15 min); a compressor state keeps the rule from before. All
+values are made up."""
 
 from __future__ import annotations
 
@@ -116,7 +117,7 @@ async def test_whole_kwh_heat_meter_keeps_a_run_running(
 
 
 @pytest.mark.freeze_time(START)
-async def test_decimal_heat_meter_as_before(
+async def test_decimal_heat_meter_short_window(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory
 ) -> None:
     entry = await _setup(
@@ -126,9 +127,10 @@ async def test_decimal_heat_meter_as_before(
     )
     await _play(hass, freezer, _run(("1000.25", "1001.25", "1002.25")))
     totals = entry.runtime_data.totals
-    # Running only for the report right after each heat step.
-    assert totals.get(Kind.ELEC, Mode.HEATING) == pytest.approx(2 * STEP)
-    assert totals.get(Kind.STANDBY, Mode.HEATING) == pytest.approx(34 * STEP + 0.1)
+    # Running for the reports up to 15 min after each heat step (45, 50, 55
+    # and 145, 150, 155), standby after that.
+    assert totals.get(Kind.ELEC, Mode.HEATING) == pytest.approx(6 * STEP)
+    assert totals.get(Kind.STANDBY, Mode.HEATING) == pytest.approx(30 * STEP + 0.1)
     assert entry.runtime_data.coarse_heat_modes() == []
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert "whole kWh" not in result["description_placeholders"]["summary"]

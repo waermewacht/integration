@@ -1833,7 +1833,12 @@ class WaermewachtOptionsFlow(OptionsFlow):
                 }
             )
         starts_now = self._starts_now(mapped)
-        has_aux = any(s in mapped for s in (*AUX_SIGNALS.values(), Signal.AUX_TOTAL))
+        template = TEMPLATES.get(self.config_entry.data.get(CONF_TEMPLATE) or "")
+        # The check box only with a heater meter, and not when the template
+        # adds the heater's heat anyway (heat_excludes_aux).
+        has_aux = any(
+            s in mapped for s in (*AUX_SIGNALS.values(), Signal.AUX_TOTAL)
+        ) and not (template and template.heat_excludes_aux)
         for name, keys in OPTIONAL_SECTIONS.items():
             part = {
                 marker(key): fields[key]
@@ -1882,7 +1887,6 @@ class WaermewachtOptionsFlow(OptionsFlow):
                 )
             }
         )
-        template = TEMPLATES.get(self.config_entry.data.get(CONF_TEMPLATE) or "")
         # Whole kWh is known only from the readings of the loaded entry.
         coarse_heat_modes = (
             getattr(
@@ -1899,6 +1903,7 @@ class WaermewachtOptionsFlow(OptionsFlow):
             template.label if template else None,
             self.hass.config.language,
             coarse_heat=bool(coarse_heat_modes and coarse_heat_modes()),
+            aux_heat_added=bool(template and template.heat_excludes_aux),
             no_statistics=self._no_statistics(),
             rooms=self._room_summary(options),
         )

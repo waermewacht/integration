@@ -16,6 +16,7 @@ from custom_components.waermewacht.heating_curve import (
     circuit_flow_days,
     flow_curve,
     flow_days,
+    heating_weights,
 )
 from custom_components.waermewacht.model import Mode
 from custom_components.waermewacht.periods import local_midnight
@@ -64,6 +65,22 @@ def test_hot_water_hours_are_left_out() -> None:
         hours[hour] = heat(1.0, dhw=2.0)
         flow[hour] = 55.0
     assert flow_curve(hours, flow, outdoor, BERLIN).at_zero == pytest.approx(35.0)
+
+
+@pytest.mark.parametrize("mode", [Mode.DHW, Mode.COOLING])
+def test_hours_with_electricity_of_another_mode_are_left_out(mode: Mode) -> None:
+    """Without a hot water heat meter the charge shows only in its
+    electricity (issue #25); standby of another mode does not count."""
+    hours, flow, outdoor = build(days(20, -4.0, 10.0))
+    for hour in list(hours)[::6]:
+        hours[hour].add(Kind.ELEC, mode, 0.5)
+        flow[hour] = 55.0
+    for hour in list(hours)[1::6]:
+        hours[hour].add(Kind.STANDBY, mode, 0.01)
+    assert flow_curve(hours, flow, outdoor, BERLIN).at_zero == pytest.approx(35.0)
+    weights = heating_weights(hours)
+    assert len(weights) == 20 * 24 - 80  # every sixth hour left out
+    assert all(hour in weights for hour in list(hours)[1::6])
 
 
 def test_weak_hours_and_short_days_do_not_count() -> None:

@@ -52,6 +52,7 @@ EXPECTED = {
     Signal.AUX_HEATING: AUX + "consumed_electrical_energy_heating",
     Signal.AUX_DHW: AUX + "consumed_electrical_energy_domestic_hot_water",
     Signal.ACTIVITY: S + "energy_manager_state",  # not circuit_0_state
+    Signal.STARTS_TOTAL: HP + "on_off_cycles",  # not the heater's
     Signal.OUTDOOR_TEMP: S + "outdoor_temperature",
     Signal.FLOW_TEMP: S + "system_flow_temperature",  # not circuit_0_current_…
     Signal.DHW_TEMP: S + "domestic_hot_water_0_tank_temperature",  # not top_dhw
@@ -104,8 +105,11 @@ def test_without_yield_series_there_is_no_heat_pump() -> None:
 
 
 def test_backup_heater_heat_is_not_taken() -> None:
+    """Its heat equals its electricity, which is added as heat instead
+    (heat_excludes_aux)."""
     (match,) = find(VAILLANT, entries())
     assert AUX + "heat_generated_heating" not in match.entities.values()
+    assert VAILLANT.heat_excludes_aux
 
 
 def test_two_heat_pumps_share_the_system_but_not_the_backup_heater() -> None:

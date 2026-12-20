@@ -367,3 +367,7 @@ def test_heater_heat_added(language: str, shown: str) -> None:
     assert shown in text
     plain = heat_pump_summary(EMS_ESP, {}, "EMS-ESP", language)
     assert shown not in plain
+    by_template = heat_pump_summary(
+        EMS_ESP, {}, "Vaillant myVAILLANT", language, aux_heat_added=True
+    )
+    assert shown in by_template

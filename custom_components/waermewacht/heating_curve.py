@@ -8,7 +8,9 @@ change of the curve), not a finding: there is no sourced limit.
 From the long-term statistics, hour by hour:
 - An hour counts when it brought heating heat (at least MIN_HOUR_KWH) and no
   hot water or cooling heat: a hot water charge raises the flow to 50 °C and
-  more, so hours with one are left out entirely.
+  more, so hours with one are left out entirely. Nor running electricity of
+  hot water or cooling: without a heat meter of its own the charge shows
+  only there (issue #25: a Vaillant whose hot water heat was missing).
 - Per local day: the mean of the counted hours' flow temperature, weighted
   with their heating heat, against the day's mean outdoor temperature (as in
   curve.daily_samples, at least 20 valid hourly values). A day needs at least
@@ -97,10 +99,10 @@ class FlowCurve:
 
 
 def _counts(totals: Totals) -> bool:
-    return (
-        totals.get(Kind.HEAT, Mode.HEATING) >= MIN_HOUR_KWH
-        and totals.get(Kind.HEAT, Mode.DHW) <= 0
-        and totals.get(Kind.HEAT, Mode.COOLING) <= 0
+    return totals.get(Kind.HEAT, Mode.HEATING) >= MIN_HOUR_KWH and all(
+        totals.get(kind, mode) <= 0
+        for kind in (Kind.HEAT, Kind.ELEC)
+        for mode in (Mode.DHW, Mode.COOLING)
     )
 
 

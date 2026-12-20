@@ -543,6 +543,7 @@ def heat_pump_summary(
     coarse_heat: bool = False,
     no_statistics: Collection[Signal] = (),
     rooms: RoomSummary | None = None,
+    aux_heat_added: bool = False,
 ) -> str:
     """The summary of a heat pump entry (entities: signal -> entity id).
 
@@ -550,6 +551,8 @@ def heat_pump_summary(
     from the loaded entry, `HeatPumpRuntime.coarse_heat_modes`).
     `no_statistics`: temperatures without a state class, so without
     long-term statistics (known from the states).
+    `aux_heat_added`: the template adds the heater's heat itself
+    (Template.heat_excludes_aux), as the option "add_aux_heat" does.
     """
     lang = _lang(language)
     t = lambda key: T[key][lang]  # noqa: E731
@@ -565,7 +568,9 @@ def heat_pump_summary(
     if aux:
         # Heat meter without the heater (issue #25): its heat is added.
         modes.append(
-            f"{aux} ({t('aux_heat_added')})" if options.get(CONF_ADD_AUX_HEAT) else aux
+            f"{aux} ({t('aux_heat_added')})"
+            if aux_heat_added or options.get(CONF_ADD_AUX_HEAT)
+            else aux
         )
     if modes:
         lines.append(f"**{t('meters')}:** " + " · ".join(modes))
