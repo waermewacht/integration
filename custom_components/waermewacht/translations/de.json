@@ -1660,6 +1660,9 @@
     }
   },
   "exceptions": {
+    "heat_missing": {
+      "message": "Heizen+WW braucht die Wärme von beiden: Eine Betriebsart hat einen Strom-, aber keinen Wärmezähler."
+    },
     "start_after_end": {
       "message": "Der Beginn muss vor dem Ende liegen."
     },

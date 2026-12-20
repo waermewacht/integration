@@ -25,7 +25,7 @@ from .const import CONF_KIND, DOMAIN, KIND_GAS
 from .curve import curve_as_dicts, performance_curve
 from .gas import window
 from .heat_load import CURRENT_SEASON, heat_load, heat_load_as_dict
-from .model import Signal
+from .model import Signal, heat_missing_modes
 from .periods import Period, local_midnight, period_start
 
 if TYPE_CHECKING:
@@ -193,6 +193,13 @@ def async_setup_services(hass: HomeAssistant) -> None:
         entry, start, end = _analysis_window(call, default_previous=False)
         _heat_pump_only(entry)
         runtime = entry.runtime_data
+        if call.data[ATTR_SCOPE] == "heating_dhw" and heat_missing_modes(
+            runtime.entities
+        ):
+            # Electricity without its heat would lower the curve (issue #25).
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="heat_missing"
+            )
         hours, outdoor = await runtime.async_analysis_data(start, end)
         rows = performance_curve(
             hours,

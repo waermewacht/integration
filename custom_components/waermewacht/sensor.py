@@ -63,6 +63,7 @@ from .model import (
     Signal,
     has_elec,
     has_heat,
+    heat_missing_modes,
 )
 from .periods import RATIO_PERIODS, Period
 from .power import oversize_attributes, with_power
@@ -97,6 +98,18 @@ def _is_brine(runtime: HeatPumpRuntime) -> bool:
 
 def _mode_complete(runtime: HeatPumpRuntime, mode: Mode) -> bool:
     return has_heat(runtime.entities, mode) and has_elec(runtime.entities, mode)
+
+
+def _scope_needs(scope: str, modes: tuple[Mode, ...]) -> Needs:
+    """A complete mode of the scope; heating plus hot water also no
+    electricity without heat (issue #25: it would lower the ratio)."""
+
+    def needs(runtime: HeatPumpRuntime) -> bool:
+        if scope == "combined" and heat_missing_modes(runtime.entities):
+            return False
+        return any(_mode_complete(runtime, m) for m in modes)
+
+    return needs
 
 
 # Ratios: scope -> (modes, function).
@@ -149,7 +162,7 @@ def _ratio_description(scope: str, period: Period) -> HeatPumpSensorDescription:
         suggested_display_precision=2,
         entity_registry_enabled_default=period not in QUIET_PERIODS,
         value=value,
-        needs=lambda runtime: any(_mode_complete(runtime, m) for m in modes),
+        needs=_scope_needs(scope, modes),
         attributes=attributes,
     )
 
@@ -761,7 +774,11 @@ def _savings_attributes(runtime: HeatPumpRuntime) -> dict[str, Any]:
 
 
 def _heating_or_dhw(runtime: HeatPumpRuntime) -> bool:
-    return any(_mode_complete(runtime, m) for m in SEASONAL_MODES)
+    """Heat for the costs per kWh of heat: a complete mode, and no
+    electricity of heating or hot water without its heat (issue #25)."""
+    return not heat_missing_modes(runtime.entities) and any(
+        _mode_complete(runtime, m) for m in SEASONAL_MODES
+    )
 
 
 def _priced(runtime: HeatPumpRuntime) -> bool:

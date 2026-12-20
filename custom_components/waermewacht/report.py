@@ -43,9 +43,13 @@ def figures(
     min_electricity: float,
     modes: Iterable[Mode],
     electricity_modes: Iterable[Mode] = (),
+    heat_missing: Iterable[Mode] = (),
 ) -> dict[str, dict[str, Any]]:
     """Heat, electricity and ratio per scope whose modes are all configured;
-    `electricity_modes` without a heat counter get their electricity only."""
+    `electricity_modes` without a heat counter get their electricity only.
+    `heat_missing` (model.heat_missing_modes): heating plus hot water gets no
+    ratio, its electricity would miss heat."""
+    missing = sorted(m.value for m in heat_missing)
     configured = set(modes)
     result: dict[str, dict[str, Any]] = {}
     for scope, scope_modes in SCOPES.items():
@@ -57,7 +61,11 @@ def figures(
         }
         if scope == "heating_dhw":
             row["standby_kwh"] = round(totals.standby(), 3)
-            row["ratio"] = _round(combined_ratio(totals, min_electricity), 2)
+            row["ratio"] = (
+                None if missing else _round(combined_ratio(totals, min_electricity), 2)
+            )
+            if missing:
+                row["heat_missing"] = missing
         else:
             row["ratio"] = _round(
                 mode_ratio(totals, scope_modes[0], min_electricity), 2

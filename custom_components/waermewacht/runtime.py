@@ -231,6 +231,7 @@ from .model import (
     has_boiler,
     has_elec,
     has_heat,
+    heat_missing_modes,
     heat_signal,
     total_heat_modes,
 )
@@ -2682,7 +2683,13 @@ class HeatPumpRuntime:
         months = [
             {
                 "month": month,
-                **figures(totals, self.min_electricity, self.modes, self.elec_modes),
+                **figures(
+                    totals,
+                    self.min_electricity,
+                    self.modes,
+                    self.elec_modes,
+                    heat_missing_modes(self.entities),
+                ),
             }
             for month, totals in by_month(hours, self.tz).items()
         ]
@@ -2713,7 +2720,13 @@ class HeatPumpRuntime:
             "estimated_until": dt_util.as_local(min(switch, end)).isoformat()
             if start < switch
             else None,
-            **figures(total, self.min_electricity, self.modes, self.elec_modes),
+            **figures(
+                total,
+                self.min_electricity,
+                self.modes,
+                self.elec_modes,
+                heat_missing_modes(self.entities),
+            ),
             **degrees,
             "months": months,
         }

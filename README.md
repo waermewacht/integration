@@ -224,7 +224,7 @@ Mehrere Wärmepumpen: je einen Eintrag anlegen.
 
 ### Einstellungen
 
-*Wärmewacht → Eintrag → Zahnrad (Konfigurieren)*. Jede Änderung lädt den Eintrag neu. Oben stehen nur Strompreis und Normaußentemperatur, alles Weitere in Abschnitten, die eingeklappt beginnen (aufgeklappt, wenn eine Fehlermeldung oder ein Vorschlag aus Tarifwacht/Einspeisewacht sie betrifft). Speichern, ohne einen Abschnitt aufzuklappen, lässt seine Werte, wie sie sind. Ganz oben fasst das Formular den Eintrag zusammen (Vorlage oder eigene Zuordnung, Zähler je Betriebsart, Betriebsart und Kompressor, Messwerte, Strompreis, PV-Aufteilung, Grenzen) und nennt unter „Was fehlt“, was ein fehlender Zähler kostet, etwa „Kein Warmwasser-Wärmezähler: keine Arbeitszahl Warmwasser“; bei Gas- und Ölheizungen ebenso. Die Felder in der Reihenfolge des Formulars:
+*Wärmewacht → Eintrag → Zahnrad (Konfigurieren)*. Jede Änderung lädt den Eintrag neu. Oben stehen nur Strompreis und Normaußentemperatur, alles Weitere in Abschnitten, die eingeklappt beginnen (aufgeklappt, wenn eine Fehlermeldung oder ein Vorschlag aus Tarifwacht/Einspeisewacht sie betrifft). Speichern, ohne einen Abschnitt aufzuklappen, lässt seine Werte, wie sie sind. Ganz oben fasst das Formular den Eintrag zusammen (Vorlage oder eigene Zuordnung, Zähler je Betriebsart, Betriebsart und Kompressor, Messwerte, Strompreis, PV-Aufteilung, Grenzen) und nennt unter „Was fehlt“, was ein fehlender Zähler kostet, etwa „Kein Warmwasser-Wärmezähler: keine Arbeitszahl Warmwasser und Heizen+WW“; bei Gas- und Ölheizungen ebenso. Die Felder in der Reihenfolge des Formulars:
 
 | Einstellung | Vorgabe | Bedeutung |
 | --- | --- | --- |
@@ -393,7 +393,7 @@ Alle Entitäten hängen an einem eigenen Gerät je Wärmepumpe. Welche entstehen
 | --- | --- |
 | AZ Heizen *Zeitraum* | Wärme und Strom Heizen |
 | AZ Warmwasser *Zeitraum* | Wärme und Strom Warmwasser |
-| AZ Heizen+WW *Zeitraum* | Heizen oder Warmwasser vollständig |
+| AZ Heizen+WW *Zeitraum* | Heizen oder Warmwasser vollständig, und keine Betriebsart mit Strom- ohne Wärmezähler |
 | EER Kühlen *Zeitraum* (Leistungszahl) | Wärme und Strom Kühlen |
 
 *Zeitraum* ist **heute**, **gestern**, **Monat**, **Saison** oder **gesamt**. Das sind zusammen bis zu 20 Sensoren ohne Einheit („AZ“ = Arbeitszahl). Heute und gestern schwanken stark und sind deshalb standardmäßig deaktiviert. **Einschalten:** *Einstellungen → Geräte & Dienste → Wärmewacht*, dein Gerät öffnen, unter „Sensoren“ ganz unten auf „+… deaktivierte Entitäten“, den Sensor antippen, im Fenster aufs Zahnrad und bei „Diese Entität ist deaktiviert.“ auf „Aktivieren“. Nach etwa 30 Sekunden ist er da. Die Saison des Kühlens ist das Kalenderjahr: Gekühlt wird von Frühjahr bis Herbst, eine Heizsaison ab Juli würde das teilen. „Gesamt“ reicht so weit zurück wie die Langzeitstatistik deiner Zähler bei der Einrichtung.
@@ -546,8 +546,8 @@ Mit einem Strompreis oder Strompreis-Sensor in den [Einstellungen](#einstellunge
 | --- | --- | --- | --- |
 | Stromkosten Monat, Saison | € | aller Strom der Wärmepumpe (alle Betriebsarten, Stillstand, Heizstab) × Strompreis, plus anteiliger Strom-Grundpreis; in Schritten von 10 Cent | Strompreis und ein Stromzähler |
 | Stromkosten heute, gestern | € | wie oben, für den laufenden bzw. den vorigen Tag; standardmäßig deaktiviert (einschalten wie bei den [Arbeitszahlen](#arbeitszahlen)). „Heute“ in Schritten von 10 Cent, „gestern“ auf den Cent genau, einmal am Tag. Der eigene Anteil (PV, Akku) zählt erst, wenn die Stunde in der Statistik steht | Strompreis und ein Stromzähler |
-| Wärmekosten je kWh Saison | €/kWh | Kosten für Heizen und Warmwasser (Strom mit Stillstand, anteiliger Strom-Grundpreis) je kWh Wärme; unter 0,5 kWh Wärme unbekannt | Strompreis, Heizen oder Warmwasser vollständig |
-| Ersparnis ggü. altem Kessel Saison | € | Kosten des alten Kessels für dieselbe Wärme (Gas mit anteiligem Gas-Grundpreis, oder Öl) minus die Kosten der Wärmepumpe für Heizen und Warmwasser (Strom mit Stillstand, anteiliger Strom-Grundpreis); in ganzen Euro. Bis Version 0.23 hieß der Sensor „Ersparnis ggü. Gaskessel Saison“, die Entity-ID bleibt | Strompreis, Gas-Arbeitspreis oder Ölpreis, Heizen oder Warmwasser vollständig |
+| Wärmekosten je kWh Saison | €/kWh | Kosten für Heizen und Warmwasser (Strom mit Stillstand, anteiliger Strom-Grundpreis) je kWh Wärme; unter 0,5 kWh Wärme unbekannt | Strompreis, Heizen oder Warmwasser vollständig, keine Betriebsart mit Strom- ohne Wärmezähler |
+| Ersparnis ggü. altem Kessel Saison | € | Kosten des alten Kessels für dieselbe Wärme (Gas mit anteiligem Gas-Grundpreis, oder Öl) minus die Kosten der Wärmepumpe für Heizen und Warmwasser (Strom mit Stillstand, anteiliger Strom-Grundpreis); in ganzen Euro. Bis Version 0.23 hieß der Sensor „Ersparnis ggü. Gaskessel Saison“, die Entity-ID bleibt | Strompreis, Gas-Arbeitspreis oder Ölpreis, Heizen oder Warmwasser vollständig, keine Betriebsart mit Strom- ohne Wärmezähler |
 
 - **Saison** heißt Heizperiode ab dem eingestellten Monat (Vorgabe: 1. Juli bis 30. Juni). Den Beginn nennt das Attribut `period_start`.
 - **Fester Preis:** gilt für jede Stunde, so wie er in den Einstellungen steht.

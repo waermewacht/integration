@@ -1332,6 +1332,16 @@ def _build(lang: int) -> dict:
             "sensor": sensors,
         },
         "exceptions": {
+            "heat_missing": {
+                "message": t(
+                    (
+                        "Heating plus hot water needs the heat of both: a mode "
+                        "has an electricity meter but no heat meter.",
+                        "Heizen+WW braucht die Wärme von beiden: Eine Betriebsart "
+                        "hat einen Strom-, aber keinen Wärmezähler.",
+                    )
+                )
+            },
             "start_after_end": {
                 "message": t(
                     (

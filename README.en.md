@@ -224,7 +224,7 @@ Several heat pumps: add one entry each.
 
 ### Settings
 
-*Wärmewacht → entry → cogwheel (Configure)*. Every change reloads the entry. On top only the electricity price and the design outdoor temperature, everything else in sections that start collapsed (open when an error or a suggestion from Tarifwacht/Einspeisewacht concerns them). Saving without opening a section keeps its values. At the very top the form sums up the entry (template or own mapping, meters per mode, activity and compressor, measurements, electricity price, PV split, limits) and says under “Missing” what a missing meter costs, e.g. “No hot water heat meter: no hot water performance factor”; likewise for gas and oil boilers. The fields in the order of the form:
+*Wärmewacht → entry → cogwheel (Configure)*. Every change reloads the entry. On top only the electricity price and the design outdoor temperature, everything else in sections that start collapsed (open when an error or a suggestion from Tarifwacht/Einspeisewacht concerns them). Saving without opening a section keeps its values. At the very top the form sums up the entry (template or own mapping, meters per mode, activity and compressor, measurements, electricity price, PV split, limits) and says under “Missing” what a missing meter costs, e.g. “No hot water heat meter: no performance factor for hot water and heating+DHW”; likewise for gas and oil boilers. The fields in the order of the form:
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -393,7 +393,7 @@ All entities belong to a separate device per heat pump. Which ones are created d
 | --- | --- |
 | COP heating *period* | heat and electricity heating |
 | COP hot water *period* | heat and electricity hot water |
-| COP heating+DHW *period* | heating or hot water complete |
+| COP heating+DHW *period* | heating or hot water complete, and no mode with an electricity but no heat meter |
 | EER cooling *period* | heat and electricity cooling |
 
 *Period* is **today**, **yesterday**, **month**, **season** or **total**: up to 20 sensors without a unit. Today and yesterday swing a lot and are therefore disabled by default. **To enable one:** *Settings → Devices & services → Wärmewacht*, open your device, under "Sensors" at the bottom tap "+… disabled entities", tap the sensor, then the gear in the dialog and "Enable" next to "This entity is disabled.". After about 30 seconds it is there. The season of cooling is the calendar year: cooling runs from spring to autumn, and a heating season starting in July would split it. "Total" goes as far back as the long-term statistics of your meters at the time of setup.
@@ -546,8 +546,8 @@ With an electricity price or an electricity price sensor in the [settings](#sett
 | --- | --- | --- | --- |
 | Electricity cost month, season | € | all electricity of the heat pump (all modes, standby, backup heater) × electricity price, plus the prorated electricity base price; in steps of 10 cents | electricity price and an electricity meter |
 | Electricity cost today, yesterday | € | as above, for the running or the previous day; disabled by default (enable as for the [performance factors](#performance-factors)). "Today" in steps of 10 cents, "yesterday" to the cent, once a day. The own share (PV, battery) counts only once the hour is in the statistics | electricity price and an electricity meter |
-| Heat cost per kWh season | €/kWh | cost of heating and hot water (electricity with standby, prorated electricity base price) per kWh of heat; unknown below 0.5 kWh of heat | electricity price, heating or hot water complete |
-| Savings vs. old boiler season | € | cost of the old boiler for the same heat (gas with the prorated gas base price, or oil) minus the heat pump's cost of heating and hot water (electricity with standby, prorated electricity base price); in whole euros. Up to version 0.23 the sensor was called "Savings vs. gas boiler season", the entity ID stays | electricity price, gas working price or oil price, heating or hot water complete |
+| Heat cost per kWh season | €/kWh | cost of heating and hot water (electricity with standby, prorated electricity base price) per kWh of heat; unknown below 0.5 kWh of heat | electricity price, heating or hot water complete, no mode with an electricity but no heat meter |
+| Savings vs. old boiler season | € | cost of the old boiler for the same heat (gas with the prorated gas base price, or oil) minus the heat pump's cost of heating and hot water (electricity with standby, prorated electricity base price); in whole euros. Up to version 0.23 the sensor was called "Savings vs. gas boiler season", the entity ID stays | electricity price, gas working price or oil price, heating or hot water complete, no mode with an electricity but no heat meter |
 
 - **Season** means the heating period from the set month (default: 1 July to 30 June). The attribute `period_start` gives its start.
 - **Fixed price:** applies to every hour, as entered in the settings.

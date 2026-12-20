@@ -208,6 +208,23 @@ def has_elec(entities: Collection[Signal], mode: Mode) -> bool:
     )
 
 
+def heat_missing_modes(entities: Collection[Signal]) -> tuple[Mode, ...]:
+    """Heating or hot water with an electricity meter of its own (compressor
+    or backup heater) but no heat anywhere: its electricity would enter the
+    ratio of heating plus hot water without its heat (issue #25). The common
+    heat meter holds the heat of both, even without an activity to split it.
+    One electricity meter for all modes does not count: a heat pump without
+    hot water looks the same."""
+    if Signal.HEAT_TOTAL in entities:
+        return ()
+    return tuple(
+        m
+        for m in TOTAL_HEAT_MODES
+        if HEAT_SIGNALS[m] not in entities
+        and (ELEC_SIGNALS[m] in entities or AUX_SIGNALS[m] in entities)
+    )
+
+
 # Signals that make up the activity, besides the activity entity itself.
 ACTIVITY_PARTS: tuple[Signal, ...] = (
     Signal.DEFROST_FLAG,

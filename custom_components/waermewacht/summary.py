@@ -63,6 +63,7 @@ from .model import (
     has_boiler,
     has_elec,
     has_heat,
+    heat_missing_modes,
     total_heat_modes,
 )
 from .oil import efficiency as boiler_type_efficiency
@@ -215,8 +216,8 @@ HINTS = {
         "Kein Wärme- oder Stromzähler fürs Heizen: keine Arbeitszahl Heizen.",
     ),
     "dhw_heat": (
-        "No hot water heat meter: no hot water performance factor.",
-        "Kein Warmwasser-Wärmezähler: keine Arbeitszahl Warmwasser.",
+        "No hot water heat meter: no performance factor for hot water and heating+DHW.",
+        "Kein Warmwasser-Wärmezähler: keine Arbeitszahl Warmwasser und Heizen+WW.",
     ),
     "heat_total_activity": (
         "Heat produced total without an activity: all heat counts as heating.",
@@ -640,7 +641,8 @@ def heat_pump_summary(
         hints.append(h("heating"))
     if Signal.HEAT_TOTAL in mapped and not has_activity(mapped):
         hints.append(h("heat_total_activity"))
-    elif has_elec(mapped, Mode.DHW) and not has_heat(mapped, Mode.DHW):
+    elif Mode.DHW in heat_missing_modes(mapped):
+        # Its electricity without heat would lower heating+DHW (issue #25).
         hints.append(h("dhw_heat"))
     if Signal.COMPRESSOR not in mapped:
         hints.append(h("compressor"))

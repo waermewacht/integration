@@ -43,6 +43,18 @@ def test_figures_per_scope() -> None:
     assert result["heating_dhw"]["ratio"] == pytest.approx(round(40 / 17, 2))
 
 
+def test_heating_dhw_without_dhw_heat_has_no_ratio() -> None:
+    """Issue #25: hot water electricity without its heat would lower the
+    ratio of heating plus hot water; heat and electricity stay."""
+    totals = Totals({"heat_heating": 30.0, "elec_heating": 10.0, "elec_dhw": 4.0})
+    result = figures(totals, 0.5, [Mode.HEATING], [Mode.HEATING, Mode.DHW], [Mode.DHW])
+    assert result["heating"]["ratio"] == 3.0
+    assert result["heating_dhw"]["ratio"] is None
+    assert result["heating_dhw"]["heat_missing"] == ["dhw"]
+    assert result["heating_dhw"]["electricity_kwh"] == 14.0
+    assert result["dhw"] == {"heat_kwh": None, "electricity_kwh": 4.0, "ratio": None}
+
+
 def test_unknown_ratio_is_none() -> None:
     result = figures(Totals({"standby_heating": 3.0}), 0.5, [Mode.HEATING])
     assert result["heating"]["ratio"] is None

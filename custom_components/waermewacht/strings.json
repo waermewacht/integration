@@ -1660,6 +1660,9 @@
     }
   },
   "exceptions": {
+    "heat_missing": {
+      "message": "Heating plus hot water needs the heat of both: a mode has an electricity meter but no heat meter."
+    },
     "start_after_end": {
       "message": "The start must be before the end."
     },

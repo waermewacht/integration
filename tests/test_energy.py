@@ -12,7 +12,7 @@ from custom_components.waermewacht.energy import (
     mode_ratio,
     ratio,
 )
-from custom_components.waermewacht.model import Mode
+from custom_components.waermewacht.model import Mode, Signal, heat_missing_modes
 
 MIN = 0.5
 
@@ -80,3 +80,25 @@ def test_arithmetic_and_round_trip() -> None:
     assert (-t).get(Kind.HEAT, Mode.HEATING) == -3.0
     assert (t - t).get(Kind.HEAT, Mode.HEATING) == 0.0
     assert Totals.from_dict(t.as_dict()) == t
+
+
+def test_heat_missing_modes() -> None:
+    """Issue #25: electricity of heating or hot water without any heat."""
+    complete = {Signal.HEAT_HEATING, Signal.ELEC_HEATING}
+    assert heat_missing_modes(complete) == ()
+    # Hot water electricity or backup heater without hot water heat.
+    assert heat_missing_modes(complete | {Signal.ELEC_DHW}) == (Mode.DHW,)
+    assert heat_missing_modes(complete | {Signal.AUX_DHW}) == (Mode.DHW,)
+    assert heat_missing_modes(complete | {Signal.ELEC_DHW, Signal.HEAT_DHW}) == ()
+    # The common heat meter holds the heat of both, with or without activity.
+    assert (
+        heat_missing_modes({Signal.HEAT_TOTAL, Signal.ELEC_HEATING, Signal.ELEC_DHW})
+        == ()
+    )
+    # One electricity meter for all: a heat pump without hot water looks the same.
+    assert heat_missing_modes({Signal.HEAT_HEATING, Signal.ELEC_TOTAL}) == ()
+    # Heating electricity without heating heat next to complete hot water.
+    dhw = {Signal.HEAT_DHW, Signal.ELEC_DHW, Signal.ELEC_HEATING}
+    assert heat_missing_modes(dhw) == (Mode.HEATING,)
+    # Cooling never enters heating plus hot water.
+    assert heat_missing_modes(complete | {Signal.ELEC_COOLING}) == ()

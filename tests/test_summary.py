@@ -131,7 +131,8 @@ def test_missing_meters_and_activity_in_english() -> None:
     )
     hints = text.split("**Missing**\n")[1].split("\n")
     assert hints == [
-        "- No hot water heat meter: no hot water performance factor.",
+        "- No hot water heat meter: no performance factor for hot water and "
+        "heating+DHW.",
         "- No compressor state: no runs and starts, standby only from the heat.",
         "- No activity: no defrosts, no spread, no mean flow temperature.",
         "- No outdoor temperature: no performance curve, heat load or degree days.",

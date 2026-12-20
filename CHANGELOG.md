@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### Behoben
+
+- **„AZ Heizen+WW“ nicht mehr zu niedrig, wenn die Warmwasser-Wärme fehlt.** Wer einen Strom- oder Heizstab-Zähler fürs Warmwasser zugeordnet hatte, aber keinen Wärmezähler, bekam den Warmwasser-Strom ohne die passende Wärme mitgerechnet. Jetzt gibt es „AZ Heizen+WW“ in diesem Fall nicht, ebenso wenig „Wärmekosten je kWh Saison“ und „Ersparnis ggü. altem Kessel Saison“ (sie teilen denselben Strom durch dieselbe Wärme), die Zeile im Bericht und die Kennlinie „Heizen und Warmwasser“. Die Stromkosten bleiben. Das Zahnrad sagt unter „Was fehlt“, warum. Wer die Sensoren schon hatte, sieht sie als „nicht mehr bereitgestellt“ und kann sie löschen, oder ordnet unter *Neu konfigurieren* die Warmwasser-Wärme zu. Gleiches gilt fürs Heizen ohne Wärmezähler. Wärme- und Strom-Sensoren bleiben, wie sie sind. (danke an @Ralf18225)
+
 ## 0.27.0 – 2026-12-18
 
 ### Bitte prüfen
