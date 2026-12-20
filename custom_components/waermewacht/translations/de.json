@@ -645,7 +645,8 @@
               "efficiency_drop_percent": "Effizienz gesunken ab",
               "disinfection_temp": "Thermische Desinfektion ab",
               "season_start_month": "Saison beginnt im",
-              "starts_now": "Starts gesamt (Stand jetzt, z. B. vom Display der Wärmepumpe)"
+              "starts_now": "Starts gesamt (Stand jetzt, z. B. vom Display der Wärmepumpe)",
+              "add_aux_heat": "Wärme des Heizstabs dazuzählen"
             },
             "data_description": {
               "min_electricity": "Darunter ist die Arbeitszahl unbekannt statt zufällig.",
@@ -654,7 +655,8 @@
               "efficiency_drop_percent": "Rückgang der AZ Heizen gegenüber der Vorsaison bei gleicher Außentemperatur; aus erst 5 Punkte darunter.",
               "disinfection_temp": "Warmwasser-Temperatur, ab der eine Ladung als thermische Desinfektion zählt (DVGW W 551: 60 °C am Austritt; der Speicherfühler zeigt oft weniger).",
               "season_start_month": "Die laufende Saison wird aus der Statistik neu berechnet.",
-              "starts_now": "Nur ohne Startzähler der Wärmepumpe. Die Starts eintragen, die die Wärmepumpe anzeigt; Wärmewacht zählt ab diesem Wert weiter. Jederzeit wieder korrigierbar."
+              "starts_now": "Nur ohne Startzähler der Wärmepumpe. Die Starts eintragen, die die Wärmepumpe anzeigt; Wärmewacht zählt ab diesem Wert weiter. Jederzeit wieder korrigierbar.",
+              "add_aux_heat": "Nur wenn dein Wärmemengenzähler den Heizstab nicht mitmisst, etwa ein Heizstab im Warmwasserspeicher hinter dem Zähler. Sein Strom zählt dann auch als Wärme (1 kWh Strom = 1 kWh Wärme). Misst der Zähler den Heizstab mit, ausgeschaltet lassen, sonst zählt seine Wärme doppelt. Beim Ein- oder Ausschalten rechnet Wärmewacht die Zeit vor der Einrichtung neu."
             },
             "description": "Ab wann eine Prüfung auffällig ist und wie Arbeitszahlen und Saisons gezählt werden. Die Vorgaben passen für die meisten Wärmepumpen; nur ändern, wenn eine Prüfung bei deiner zu streng oder zu locker ist."
           },
@@ -814,7 +816,8 @@
               "efficiency_drop_percent": "Effizienz gesunken ab",
               "disinfection_temp": "Thermische Desinfektion ab",
               "season_start_month": "Saison beginnt im",
-              "starts_now": "Starts gesamt (Stand jetzt, z. B. vom Display der Wärmepumpe)"
+              "starts_now": "Starts gesamt (Stand jetzt, z. B. vom Display der Wärmepumpe)",
+              "add_aux_heat": "Wärme des Heizstabs dazuzählen"
             },
             "data_description": {
               "min_electricity": "Darunter ist die Arbeitszahl unbekannt statt zufällig.",
@@ -823,7 +826,8 @@
               "efficiency_drop_percent": "Rückgang der AZ Heizen gegenüber der Vorsaison bei gleicher Außentemperatur; aus erst 5 Punkte darunter.",
               "disinfection_temp": "Warmwasser-Temperatur, ab der eine Ladung als thermische Desinfektion zählt (DVGW W 551: 60 °C am Austritt; der Speicherfühler zeigt oft weniger).",
               "season_start_month": "Die laufende Saison wird aus der Statistik neu berechnet.",
-              "starts_now": "Nur ohne Startzähler der Wärmepumpe. Die Starts eintragen, die die Wärmepumpe anzeigt; Wärmewacht zählt ab diesem Wert weiter. Jederzeit wieder korrigierbar."
+              "starts_now": "Nur ohne Startzähler der Wärmepumpe. Die Starts eintragen, die die Wärmepumpe anzeigt; Wärmewacht zählt ab diesem Wert weiter. Jederzeit wieder korrigierbar.",
+              "add_aux_heat": "Nur wenn dein Wärmemengenzähler den Heizstab nicht mitmisst, etwa ein Heizstab im Warmwasserspeicher hinter dem Zähler. Sein Strom zählt dann auch als Wärme (1 kWh Strom = 1 kWh Wärme). Misst der Zähler den Heizstab mit, ausgeschaltet lassen, sonst zählt seine Wärme doppelt. Beim Ein- oder Ausschalten rechnet Wärmewacht die Zeit vor der Einrichtung neu."
             },
             "description": "Ab wann eine Prüfung auffällig ist und wie Arbeitszahlen und Saisons gezählt werden. Die Vorgaben passen für die meisten Wärmepumpen; nur ändern, wenn eine Prüfung bei deiner zu streng oder zu locker ist."
           },
@@ -955,7 +959,8 @@
               "efficiency_drop_percent": "Effizienz gesunken ab",
               "disinfection_temp": "Thermische Desinfektion ab",
               "season_start_month": "Saison beginnt im",
-              "starts_now": "Starts gesamt (Stand jetzt, z. B. vom Display der Wärmepumpe)"
+              "starts_now": "Starts gesamt (Stand jetzt, z. B. vom Display der Wärmepumpe)",
+              "add_aux_heat": "Wärme des Heizstabs dazuzählen"
             },
             "data_description": {
               "min_electricity": "Darunter ist die Arbeitszahl unbekannt statt zufällig.",
@@ -964,7 +969,8 @@
               "efficiency_drop_percent": "Rückgang der AZ Heizen gegenüber der Vorsaison bei gleicher Außentemperatur; aus erst 5 Punkte darunter.",
               "disinfection_temp": "Warmwasser-Temperatur, ab der eine Ladung als thermische Desinfektion zählt (DVGW W 551: 60 °C am Austritt; der Speicherfühler zeigt oft weniger).",
               "season_start_month": "Die laufende Saison wird aus der Statistik neu berechnet.",
-              "starts_now": "Nur ohne Startzähler der Wärmepumpe. Die Starts eintragen, die die Wärmepumpe anzeigt; Wärmewacht zählt ab diesem Wert weiter. Jederzeit wieder korrigierbar."
+              "starts_now": "Nur ohne Startzähler der Wärmepumpe. Die Starts eintragen, die die Wärmepumpe anzeigt; Wärmewacht zählt ab diesem Wert weiter. Jederzeit wieder korrigierbar.",
+              "add_aux_heat": "Nur wenn dein Wärmemengenzähler den Heizstab nicht mitmisst, etwa ein Heizstab im Warmwasserspeicher hinter dem Zähler. Sein Strom zählt dann auch als Wärme (1 kWh Strom = 1 kWh Wärme). Misst der Zähler den Heizstab mit, ausgeschaltet lassen, sonst zählt seine Wärme doppelt. Beim Ein- oder Ausschalten rechnet Wärmewacht die Zeit vor der Einrichtung neu."
             },
             "description": "Ab wann eine Prüfung auffällig ist und wie Arbeitszahlen und Saisons gezählt werden. Die Vorgaben passen für die meisten Wärmepumpen; nur ändern, wenn eine Prüfung bei deiner zu streng oder zu locker ist."
           },
@@ -1096,7 +1102,8 @@
               "efficiency_drop_percent": "Effizienz gesunken ab",
               "disinfection_temp": "Thermische Desinfektion ab",
               "season_start_month": "Saison beginnt im",
-              "starts_now": "Starts gesamt (Stand jetzt, z. B. vom Display der Wärmepumpe)"
+              "starts_now": "Starts gesamt (Stand jetzt, z. B. vom Display der Wärmepumpe)",
+              "add_aux_heat": "Wärme des Heizstabs dazuzählen"
             },
             "data_description": {
               "min_electricity": "Darunter ist die Arbeitszahl unbekannt statt zufällig.",
@@ -1105,7 +1112,8 @@
               "efficiency_drop_percent": "Rückgang der AZ Heizen gegenüber der Vorsaison bei gleicher Außentemperatur; aus erst 5 Punkte darunter.",
               "disinfection_temp": "Warmwasser-Temperatur, ab der eine Ladung als thermische Desinfektion zählt (DVGW W 551: 60 °C am Austritt; der Speicherfühler zeigt oft weniger).",
               "season_start_month": "Die laufende Saison wird aus der Statistik neu berechnet.",
-              "starts_now": "Nur ohne Startzähler der Wärmepumpe. Die Starts eintragen, die die Wärmepumpe anzeigt; Wärmewacht zählt ab diesem Wert weiter. Jederzeit wieder korrigierbar."
+              "starts_now": "Nur ohne Startzähler der Wärmepumpe. Die Starts eintragen, die die Wärmepumpe anzeigt; Wärmewacht zählt ab diesem Wert weiter. Jederzeit wieder korrigierbar.",
+              "add_aux_heat": "Nur wenn dein Wärmemengenzähler den Heizstab nicht mitmisst, etwa ein Heizstab im Warmwasserspeicher hinter dem Zähler. Sein Strom zählt dann auch als Wärme (1 kWh Strom = 1 kWh Wärme). Misst der Zähler den Heizstab mit, ausgeschaltet lassen, sonst zählt seine Wärme doppelt. Beim Ein- oder Ausschalten rechnet Wärmewacht die Zeit vor der Einrichtung neu."
             },
             "description": "Ab wann eine Prüfung auffällig ist und wie Arbeitszahlen und Saisons gezählt werden. Die Vorgaben passen für die meisten Wärmepumpen; nur ändern, wenn eine Prüfung bei deiner zu streng oder zu locker ist."
           },

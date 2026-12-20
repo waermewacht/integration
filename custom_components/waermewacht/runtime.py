@@ -88,6 +88,7 @@ from .charges import (
 )
 from .charges import prune as prune_charges
 from .const import (
+    CONF_ADD_AUX_HEAT,
     CONF_ANALYSIS_FROM,
     CONF_AUX_MILD_FROM,
     CONF_BATTERY_CHARGED_ENTITY,
@@ -328,6 +329,8 @@ REJECTED_KEPT = 3
 # Live shares per mode of common meters (hourly sources) kept this long, for
 # reports and the analysis of those hours.
 SHARES_DAYS = 400
+# Marker among the look-back's meters: computed with the backup heater's heat.
+AUX_HEAT_KEY = "add_aux_heat"
 # A step back of a counter in the statistics up to this much in all is a dip
 # (defrost), as in the live counter without its 10 % part: the sum of the
 # statistics may restart by any amount (plausible_hours, dip_kwh).
@@ -510,6 +513,11 @@ class HeatPumpRuntime:
         )
         self.design_temp: float | None = options.get(CONF_DESIGN_TEMP)
         self.aux_mild_from: float = options.get(CONF_AUX_MILD_FROM, MILD_FROM)
+        # The heat meter does not see the backup heater: its electricity
+        # is heat too (option, issue #25). Only with a heater meter.
+        self.aux_heat: bool = bool(options.get(CONF_ADD_AUX_HEAT)) and any(
+            s in self.entities for s in (*AUX_SIGNALS.values(), Signal.AUX_TOTAL)
+        )
         self.drop_threshold: float = options.get(CONF_EFFICIENCY_DROP, DROP_PERCENT)
         # A boiler mapped after the setup is booked from this time on (None:
         # from the setup, with the look-back before it).
@@ -947,6 +955,7 @@ class HeatPumpRuntime:
                 self.heat_modes,
                 self.template.heat_includes_electricity,
                 self.mode_shares,
+                aux_heat=self.aux_heat,
             ),
         )
 
@@ -1054,6 +1063,7 @@ class HeatPumpRuntime:
                 self.heat_modes,
                 self.template.heat_includes_electricity,
                 self.mode_shares,
+                aux_heat=self.aux_heat,
             )
         except Exception:  # never block the setup
             _LOGGER.exception("Reading the statistics for the history import failed")
@@ -1132,6 +1142,7 @@ class HeatPumpRuntime:
                     self.heat_modes,
                     self.template.heat_includes_electricity,
                     self.mode_shares,
+                    aux_heat=self.aux_heat,
                 )
             except Exception:  # never block the setup
                 _LOGGER.exception("Reading the statistics of %s failed", key)
@@ -1201,6 +1212,7 @@ class HeatPumpRuntime:
                 self.heat_modes,
                 self.template.heat_includes_electricity,
                 self.mode_shares,
+                aux_heat=self.aux_heat,
             )
         except Exception:  # the first bar then stays negative
             _LOGGER.exception("Reading the statistics for the shift failed")
@@ -1870,6 +1882,7 @@ class HeatPumpRuntime:
             self.heat_modes,
             self.template.heat_includes_electricity,
             self.mode_shares,
+            aux_heat=self.aux_heat,
         )
         return source or hours
 
@@ -2123,7 +2136,12 @@ class HeatPumpRuntime:
         )
 
     def _energy_entities(self) -> dict[str, str]:
-        return {s.value: self.entities[s] for s in self._energy}
+        """The meters the look-back was computed with; switching the
+        backup heater's heat on or off computes it again as well."""
+        meters = {s.value: self.entities[s] for s in self._energy}
+        if self.aux_heat:
+            meters[AUX_HEAT_KEY] = AUX_HEAT_KEY
+        return meters
 
     async def _async_look_back_new_meters(self) -> None:
         """Energy meters added or changed since the look-back (Reconfigure, a
@@ -2180,6 +2198,7 @@ class HeatPumpRuntime:
                 self.heat_modes,
                 self.template.heat_includes_electricity,
                 self.mode_shares,
+                aux_heat=self.aux_heat,
             ),
         )
         self._look_back_entities = self._energy_entities()
@@ -2609,6 +2628,7 @@ class HeatPumpRuntime:
                 self.heat_modes,
                 self.template.heat_includes_electricity,
                 self.mode_shares,
+                aux_heat=self.aux_heat,
             )
             for hour in hours:
                 self.totals = self.totals + booked[hour]
@@ -2790,6 +2810,7 @@ class HeatPumpRuntime:
                     self.heat_modes,
                     self.template.heat_includes_electricity,
                     self.mode_shares,
+                    aux_heat=self.aux_heat,
                 )
             )
         if end > switch:
@@ -3230,9 +3251,16 @@ class HeatPumpRuntime:
             if defrost.end is not None:  # already in the history file
                 self._history_dirty = True
         self._add(kind, mode, kwh, at)
+        aux_heat = kind is Kind.AUX and self.aux_heat
+        if aux_heat:
+            # Not in _heat_at: the heater's heat says nothing about the
+            # compressor running.
+            self._add(Kind.HEAT, mode, kwh, at)
         if mode is Mode.DHW:
             self._set_charge_late()
             self.charge_tracker.add(kind, kwh, at, defrost=defrost is not None)
+            if aux_heat:
+                self.charge_tracker.add(Kind.HEAT, kwh, at)
 
     def _defrost_of(self, signal: Signal, kind: Kind, at: datetime) -> Defrost | None:
         """The defrost that backup heater energy belongs to (runs.DEFROST_LATE).

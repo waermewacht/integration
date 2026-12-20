@@ -47,6 +47,7 @@ from .charges import DISINFECTION_TEMP_C
 from .const import (
     BURNER_HOURS,
     BURNER_STARTS,
+    CONF_ADD_AUX_HEAT,
     CONF_ANALYSIS_FROM,
     CONF_ANALYSIS_FROM_CLEAR,
     CONF_AUX_MILD_FROM,
@@ -1348,6 +1349,8 @@ OPTIONAL_SECTIONS: dict[str, tuple[str, ...]] = {
         CONF_EFFICIENCY_DROP,
         CONF_DISINFECTION_TEMP,
         CONF_SEASON_START,
+        # Shown only with a backup heater meter (options form).
+        CONF_ADD_AUX_HEAT,
     ),
     # Analyses afresh from a day (issue #10), e.g. a new heat pump.
     "restart": (CONF_ANALYSIS_FROM,),
@@ -1566,6 +1569,8 @@ class WaermewachtOptionsFlow(OptionsFlow):
                 )
             data[SISTERS_OFFERED] = True
             self._apply_starts_now(data, options)
+            if not data.get(CONF_ADD_AUX_HEAT):
+                data.pop(CONF_ADD_AUX_HEAT, None)  # stored only when on
             if data.pop(CONF_ANALYSIS_FROM_CLEAR, False):
                 data.pop(CONF_ANALYSIS_FROM, None)
             changes, change_error = apply_price_change(
@@ -1781,6 +1786,7 @@ class WaermewachtOptionsFlow(OptionsFlow):
             # Optional (empty: off), for on/off heat pumps.
             CONF_STARTS_PER_DAY: number(1, 200, 1, "/d"),
             CONF_AUX_MILD_FROM: number(-5, 15, 0.5, "°C"),
+            CONF_ADD_AUX_HEAT: selector.BooleanSelector(),
             CONF_EFFICIENCY_DROP: number(5, 50, 1, "%"),
             CONF_DISINFECTION_TEMP: number(45, 80, 1, "°C"),
             CONF_SEASON_START: selector.SelectSelector(
@@ -1827,8 +1833,13 @@ class WaermewachtOptionsFlow(OptionsFlow):
                 }
             )
         starts_now = self._starts_now(mapped)
+        has_aux = any(s in mapped for s in (*AUX_SIGNALS.values(), Signal.AUX_TOTAL))
         for name, keys in OPTIONAL_SECTIONS.items():
-            part = {marker(key): fields[key] for key in keys}
+            part = {
+                marker(key): fields[key]
+                for key in keys
+                if key != CONF_ADD_AUX_HEAT or has_aux
+            }
             if name == "restart" and options.get(CONF_ANALYSIS_FROM):
                 # A stored date: the date picker cannot be emptied.
                 part[vol.Optional(CONF_ANALYSIS_FROM_CLEAR, default=False)] = (

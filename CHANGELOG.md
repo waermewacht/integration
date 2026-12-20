@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### Neu
+
+- **Heizstab hinter dem Wärmezähler: neues Häkchen „Wärme des Heizstabs dazuzählen“.** Wärmewacht ging bisher immer davon aus, dass der Wärmezähler die Wärme des Heizstabs mitmisst. Sitzt ein eigener Heizstab im Warmwasserspeicher hinter dem Wärmemengenzähler, fehlte seine Wärme, und die Arbeitszahl fiel zu niedrig aus. Mit dem Häkchen in den Einstellungen unter „Grenzen und Auswertung“ zählt sein Strom auch als Wärme. Es erscheint nur mit einem Heizstab-Zähler; die Zeit vor der Einrichtung rechnet Wärmewacht dabei neu. (danke an @Ralf18225)
+
 ## 0.27.2 – 2026-12-20
 
 ### Behoben

@@ -352,3 +352,18 @@ def test_analysis_from_is_shown(language: str, shown: str) -> None:
         EMS_ESP, {"electricity_price": 27.75}, "EMS-ESP", language
     )
     assert "2026" not in without
+
+
+@pytest.mark.parametrize(
+    ("language", "shown"),
+    [
+        ("de", "Heizstab je Betriebsart (Wärme dazugezählt)"),
+        ("en", "backup heater per mode (its heat added)"),
+    ],
+)
+def test_heater_heat_added(language: str, shown: str) -> None:
+    """Heat meter without the heater (issue #25): the summary says so."""
+    text = heat_pump_summary(EMS_ESP, {"add_aux_heat": True}, "EMS-ESP", language)
+    assert shown in text
+    plain = heat_pump_summary(EMS_ESP, {}, "EMS-ESP", language)
+    assert shown not in plain

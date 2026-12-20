@@ -18,6 +18,7 @@ from .allocation import PROPORTIONAL, rule_for
 from .const import (
     BURNER_HOURS,
     BURNER_STARTS,
+    CONF_ADD_AUX_HEAT,
     CONF_ANALYSIS_FROM,
     CONF_BATTERY_CHARGED_ENTITY,
     CONF_BOILER_EFFICIENCY,
@@ -142,6 +143,7 @@ T = {
     "no_elec": ("no electricity", "kein Strom"),
     "aux": ("backup heater", "Heizstab"),
     "per_mode": ("per mode", "je Betriebsart"),
+    "aux_heat_added": ("its heat added", "Wärme dazugezählt"),
     "operation": ("Operation", "Betrieb"),
     "compressor": ("compressor", "Kompressor"),
     "activity": ("activity", "Betriebsart"),
@@ -555,10 +557,16 @@ def heat_pump_summary(
     source = f"{t('template')} {template_label}" if template_label else t("own")
     lines = [f"**{t('source')}:** {source}"]
     modes = [m for mode in Mode if (m := _mode(mapped, mode, lang))]
+    aux = None
     if any(s in mapped for s in AUX_SIGNALS.values()):
-        modes.append(f"{t('aux')} {t('per_mode')}")
+        aux = f"{t('aux')} {t('per_mode')}"
     elif Signal.AUX_TOTAL in mapped:
-        modes.append(f"{t('aux')} {t('total')}")
+        aux = f"{t('aux')} {t('total')}"
+    if aux:
+        # Heat meter without the heater (issue #25): its heat is added.
+        modes.append(
+            f"{aux} ({t('aux_heat_added')})" if options.get(CONF_ADD_AUX_HEAT) else aux
+        )
     if modes:
         lines.append(f"**{t('meters')}:** " + " · ".join(modes))
     lines.append(

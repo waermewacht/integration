@@ -709,6 +709,10 @@ OPTION_LABELS = {
         "Starts total (as of now, e.g. from the heat pump's display)",
         "Starts gesamt (Stand jetzt, z. B. vom Display der Wärmepumpe)",
     ),
+    "add_aux_heat": (
+        "Add the backup heater's heat",
+        "Wärme des Heizstabs dazuzählen",
+    ),
     "season_start_month": ("Season starts in", "Saison beginnt im"),
     "analysis_from": ("Evaluation from", "Auswertung ab"),
     "analysis_from_clear": (
@@ -777,6 +781,10 @@ OPTION_HELP = {
     "starts_now": (
         "Only shown without a start counter of the heat pump. Enter the starts the heat pump shows; Wärmewacht counts on from this value. Correct it again any time.",
         "Nur ohne Startzähler der Wärmepumpe. Die Starts eintragen, die die Wärmepumpe anzeigt; Wärmewacht zählt ab diesem Wert weiter. Jederzeit wieder korrigierbar.",
+    ),
+    "add_aux_heat": (
+        "Only if your heat meter does not measure the backup heater, e.g. a heating element in the hot water tank behind the heat meter. Its electricity then counts as heat as well (1 kWh electricity = 1 kWh heat). Leave it off if the heat meter sees the heater, otherwise its heat counts twice. Switching it on or off computes the time before the setup again.",
+        "Nur wenn dein Wärmemengenzähler den Heizstab nicht mitmisst, etwa ein Heizstab im Warmwasserspeicher hinter dem Zähler. Sein Strom zählt dann auch als Wärme (1 kWh Strom = 1 kWh Wärme). Misst der Zähler den Heizstab mit, ausgeschaltet lassen, sonst zählt seine Wärme doppelt. Beim Ein- oder Ausschalten rechnet Wärmewacht die Zeit vor der Einrichtung neu.",
     ),
     "starts_per_day": (
         "Optional, e.g. for a heat pump that only switches on and off: more starts within the last 24 hours make cycling conspicuous. Empty: off.",
@@ -1024,6 +1032,7 @@ OPTION_SECTIONS = {
             "disinfection_temp",
             "season_start_month",
             "starts_now",
+            "add_aux_heat",
         ),
     ),
     "restart": (

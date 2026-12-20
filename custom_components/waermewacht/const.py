@@ -75,6 +75,9 @@ CONF_ANALYSIS_FROM: Final = "analysis_from"
 CONF_ANALYSIS_FROM_CLEAR: Final = "analysis_from_clear"
 # Health check (docs/GESUNDHEITSCHECK.md), own assumptions.
 CONF_AUX_MILD_FROM: Final = "aux_mild_from"  # °C day mean
+# The heat meter does not see the backup heater (a heater in the tank
+# behind it, issue #25): its electricity counts as heat as well.
+CONF_ADD_AUX_HEAT: Final = "add_aux_heat"
 CONF_EFFICIENCY_DROP: Final = "efficiency_drop_percent"
 CONF_DISINFECTION_TEMP: Final = "disinfection_temp"  # °C storage, DVGW W 551
 # Data sheet values for "power per heat load" (health check 4.7), optional.

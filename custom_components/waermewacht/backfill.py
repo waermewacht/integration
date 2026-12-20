@@ -183,6 +183,7 @@ def hour_totals(
     heat_includes_electricity: bool = False,
     near_heat: Collection[Mode] = (),
     shares: ModeShares | None = None,
+    aux_heat: bool = False,
 ) -> Totals:
     """Book one hour of changes; `heat_modes`: modes with a heat counter.
 
@@ -192,6 +193,9 @@ def hour_totals(
     `near_heat`: modes with heat in a neighbouring hour (counters in whole
     kWh, electricity reported late), their electricity is running.
     `shares`: how the common meters rose live per mode in this hour.
+    `aux_heat`: the heat meter does not see the backup heater, its
+    electricity is heat too (a resistance heater). Added last: it never
+    decides standby, defrosts or the split of common meters.
     """
     shares = shares or {}
     totals = Totals()
@@ -263,6 +267,10 @@ def hour_totals(
         if heat_by_mode[mode] <= 0:
             mode = Mode.HEATING
         totals.add(Kind.AUX, mode, aux_total)
+    if aux_heat:
+        for mode in Mode:
+            if aux := totals.get(Kind.AUX, mode):
+                totals.add(Kind.HEAT, mode, aux)
     return totals
 
 
@@ -322,6 +330,7 @@ def by_hour(
     heat_modes: Collection[Mode] = tuple(Mode),
     heat_includes_electricity: bool = False,
     shares: Mapping[datetime, ModeShares] | None = None,
+    aux_heat: bool = False,
 ) -> dict[datetime, Totals]:
     """Booked energy of every hour; `shares`: the common meters' live rises
     per mode by hour, where watched."""
@@ -335,6 +344,7 @@ def by_hour(
             heat_includes_electricity,
             [mode for mode, around in near.items() if hour in around],
             shares.get(hour),
+            aux_heat,
         )
         for hour in hours
     }
@@ -450,10 +460,11 @@ def energy_between(
     heat_modes: Collection[Mode] = tuple(Mode),
     heat_includes_electricity: bool = False,
     shares: Mapping[datetime, ModeShares] | None = None,
+    aux_heat: bool = False,
 ) -> Totals:
     """Energy of the hours in [start, end) (start None: from the first hour)."""
     total = Totals()
-    booked = by_hour(hourly, heat_modes, heat_includes_electricity, shares)
+    booked = by_hour(hourly, heat_modes, heat_includes_electricity, shares, aux_heat)
     for hour, totals in booked.items():
         if (start is None or hour >= start) and hour < end:
             total = total + totals
