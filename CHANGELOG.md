@@ -2,13 +2,15 @@
 
 ## Unveröffentlicht
 
+## 0.29.0 – 2026-12-20
+
 ### Neu
 
 - **Vaillant: Starts.** Die Vorlage „Vaillant (myVAILLANT)“ nimmt jetzt „On/Off Cycles“ der Wärmepumpe als Startzähler, wenn die Regelung ihn meldet. Damit gibt es die Sensoren „Starts gesamt“, „Starts Saison“ und „Starts pro Jahr“. Bestehende Einträge übernehmen ihn beim nächsten Start von selbst. (danke an @Ralf18225)
 
 ### Behoben
 
-- **Vaillant: Heizstab zählt jetzt auch als Wärme.** Bei myVAILLANT enthält die Wärme der Wärmepumpe den Heizstab (Hydraulikstation) nicht, sein Strom drückte deshalb die Arbeitszahlen. Wärmewacht zählt ihn jetzt von selbst auch als Wärme und rechnet die Zeit vor der Einrichtung einmal neu; die Zeit danach bleibt, wie sie gebucht ist. Das Häkchen „Wärme des Heizstabs dazuzählen“ gibt es bei Vaillant deshalb nicht. (danke an @Ralf18225)
+- **Vaillant: Heizstab zählt jetzt auch als Wärme.** Bei myVAILLANT enthält die Wärme der Wärmepumpe den Heizstab (Hydraulikstation) nicht, sein Strom drückte deshalb die Arbeitszahlen. Wärmewacht zählt ihn jetzt von selbst auch als Wärme, solange die Wärme aus mypyllant kommt, und rechnet die Zeit vor der Einrichtung einmal neu; die Zeit danach bleibt, wie sie gebucht ist. Mit einem eigenen Wärmemengenzähler entscheidet weiter das Häkchen „Wärme des Heizstabs dazuzählen“. (danke an @Ralf18225)
 - **Stillstand ohne Kompressorstatus bei Wärmezählern mit Nachkommastellen.** Strom zählte nur als Lauf, wenn die Wärme seit dem letzten Stromwert gestiegen war. Ein Wärmemengenzähler in 0,1-kWh-Schritten steigt bei kleiner Leistung aber nur alle paar Minuten, viel Laufstrom landete so im Stillstand. Jetzt gilt Strom bis 15 Minuten nach dem letzten Wärmeschritt als Lauf. (danke an @Ralf18225)
 - **„Vorlauf bei 0 °C“ ohne Warmwasser-Wärmezähler.** Eine Warmwasserladung ließ die Heizkurve bisher nur weg, wenn es Warmwasser-Wärme gab. Jetzt bleiben auch Stunden mit Warmwasser- oder Kühlstrom draußen; ohne eigenen Wärmezähler fürs Warmwasser zeigt sich eine Ladung nur dort. Das gilt ebenso für den Gütegrad. (danke an @Ralf18225)
 
