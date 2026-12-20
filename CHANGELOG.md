@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### Behoben
+
+- **Vaillant mit eigenem Wärme- und Stromzähler: Warmwasser wird jetzt erkannt.** Wer bei der Vorlage „Vaillant (myVAILLANT)“ einen eigenen Wärmemengenzähler und einen eigenen Stromzähler für Heizen und Warmwasser zusammen zugeordnet hatte, bekam alles beim Heizen gebucht: Die Stundenstatistik kennt den Energy Manager State nicht. Jetzt merkt sich Wärmewacht, wie viel jeder Zähler in welcher Betriebsart gestiegen ist, und teilt jede Stunde danach auf. Das gilt ab dem Update; die Zeit davor bleibt beim Heizen. (danke an @Ralf18225)
+
 ## 0.27.1 – 2026-12-20
 
 ### Behoben

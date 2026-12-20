@@ -54,6 +54,7 @@ from .activity import combine, local_activity
 from .averages import Mean
 from .backfill import (
     COARSE_WINDOW,
+    SHARED_SIGNALS,
     HourlyChanges,
     boiler_hours,
     bookable_hours,
@@ -324,6 +325,9 @@ HOURLY_STALE = timedelta(hours=30)
 HOURLY_MARGIN = 1.5
 # Hours left out of the statistics kept per counter for the report.
 REJECTED_KEPT = 3
+# Live shares per mode of common meters (hourly sources) kept this long, for
+# reports and the analysis of those hours.
+SHARES_DAYS = 400
 # A step back of a counter in the statistics up to this much in all is a dip
 # (defrost), as in the live counter without its 10 % part: the sum of the
 # statistics may restart by any amount (plausible_hours, dip_kwh).
@@ -666,6 +670,14 @@ class HeatPumpRuntime:
             }
         )
         self._statistic_ids = self._source_statistic_ids()
+        # Hourly sources with a common heat or electricity meter of their own
+        # (Vaillant with a heat meter, issue #25): the statistics hold no
+        # activity, so the meters are watched live per mode (backfill,
+        # ModeShares). Set at the start, when the activity is known.
+        self._shared: list[Signal] = []
+        self._shared_last: dict[Signal, float] = {}
+        self._shares_from: datetime | None = None
+        self.mode_shares: dict[datetime, dict[Signal, dict[Mode, float]]] = {}
         self.booked_until: datetime | None = None  # hourly: next hour to book
         # Hourly: end of the backfill, the boundary of the history import.
         self.backfill_until: datetime | None = None
@@ -752,6 +764,15 @@ class HeatPumpRuntime:
     async def async_start(self) -> None:
         """Restore or backfill, read current states, start listening."""
         now = dt_util.utcnow()
+        if self.hourly and self.has_activity:
+            self._shared = [
+                s
+                for s in SHARED_SIGNALS
+                if s in self.entities and self._statistic_ids.get(s) == self.entities[s]
+            ]
+            # Watched from the first full hour on: a share of part of an hour
+            # would split all of it.
+            self._shares_from = _hour(now) + timedelta(hours=1)
         history = None
         if data := await self._store.async_load():
             self._restore(data)
@@ -925,6 +946,7 @@ class HeatPumpRuntime:
                 until,
                 self.heat_modes,
                 self.template.heat_includes_electricity,
+                self.mode_shares,
             ),
         )
 
@@ -1031,6 +1053,7 @@ class HeatPumpRuntime:
                 await self._async_source_hours(EARLIEST, before),
                 self.heat_modes,
                 self.template.heat_includes_electricity,
+                self.mode_shares,
             )
         except Exception:  # never block the setup
             _LOGGER.exception("Reading the statistics for the history import failed")
@@ -1108,6 +1131,7 @@ class HeatPumpRuntime:
                     await self._async_source_hours(EARLIEST, end, signals),
                     self.heat_modes,
                     self.template.heat_includes_electricity,
+                    self.mode_shares,
                 )
             except Exception:  # never block the setup
                 _LOGGER.exception("Reading the statistics of %s failed", key)
@@ -1176,6 +1200,7 @@ class HeatPumpRuntime:
                 await self._async_source_hours(EARLIEST, self._history_end()),
                 self.heat_modes,
                 self.template.heat_includes_electricity,
+                self.mode_shares,
             )
         except Exception:  # the first bar then stays negative
             _LOGGER.exception("Reading the statistics for the shift failed")
@@ -1844,6 +1869,7 @@ class HeatPumpRuntime:
             await self._async_source_hours(start, end),
             self.heat_modes,
             self.template.heat_includes_electricity,
+            self.mode_shares,
         )
         return source or hours
 
@@ -2153,6 +2179,7 @@ class HeatPumpRuntime:
                 until,
                 self.heat_modes,
                 self.template.heat_includes_electricity,
+                self.mode_shares,
             ),
         )
         self._look_back_entities = self._energy_entities()
@@ -2578,13 +2605,17 @@ class HeatPumpRuntime:
             )
             hours, next_start = bookable_hours(plausible, start, end)
             booked = by_hour(
-                plausible, self.heat_modes, self.template.heat_includes_electricity
+                plausible,
+                self.heat_modes,
+                self.template.heat_includes_electricity,
+                self.mode_shares,
             )
             for hour in hours:
                 self.totals = self.totals + booked[hour]
                 self.marks.book_late(hour, booked[hour])
             if next_start != start or self.booked_until is None:
                 self.booked_until = next_start
+                self._prune_shares()
                 self._dirty = True
                 self._notify()
         except Exception:  # keep running; the next tick tries again
@@ -2755,7 +2786,10 @@ class HeatPumpRuntime:
             source = await self._async_source_hours(start, min(end, switch))
             hours.update(
                 by_hour(
-                    source, self.heat_modes, self.template.heat_includes_electricity
+                    source,
+                    self.heat_modes,
+                    self.template.heat_includes_electricity,
+                    self.mode_shares,
                 )
             )
         if end > switch:
@@ -2957,6 +2991,8 @@ class HeatPumpRuntime:
         self._sample(at)
         if signal in self.counters:
             self._handle_counter(signal, state, at)
+        elif signal in self._shared:
+            self._observe_share(signal, state, at)
         elif signal is Signal.COMPRESSOR:
             on = parse_compressor(state.state)
             self._compressor_text = (
@@ -3082,6 +3118,44 @@ class HeatPumpRuntime:
             return
         self._book(signal, update.delta, previous, at)
         self._dirty = True
+
+    def _observe_share(self, signal: Signal, state: State, at: datetime) -> None:
+        """A common meter of an hourly source moved: note how much it rose
+        in the mode running (as the live booking would book it). The hourly
+        booking splits the hour's change of the statistics by that."""
+        if (value := _float(state)) is None:
+            return
+        try:
+            kwh = to_kwh(value, state.attributes.get(ATTR_UNIT_OF_MEASUREMENT))
+        except KeyError:
+            return
+        last = self._shared_last.get(signal)
+        self._shared_last[signal] = kwh
+        if last is None or kwh <= last or kwh - last > MAX_POWER_KW:
+            return  # first value, reset, or a jump (the booking drops it)
+        hour = _hour(at)
+        if self._shares_from is None or hour < self._shares_from:
+            return
+        mode = self.tracker.mode or Mode.HEATING
+        by_mode = self.mode_shares.setdefault(hour, {}).setdefault(signal, {})
+        by_mode[mode] = by_mode.get(mode, 0.0) + kwh - last
+        if mode is not Mode.HEATING:
+            # Kept beyond the booking (_prune_shares): save it.
+            self._history_dirty = True
+
+    def _prune_shares(self) -> None:
+        """Drop the shares of booked hours that split nothing (heating only
+        books the same without) and all older than SHARES_DAYS."""
+        if not self.mode_shares or self.booked_until is None:
+            return
+        oldest = self.booked_until - timedelta(days=SHARES_DAYS)
+        for hour in list(self.mode_shares):
+            heating_only = all(
+                set(by_mode) <= {Mode.HEATING}
+                for by_mode in self.mode_shares[hour].values()
+            )
+            if hour < oldest or (hour < self.booked_until and heating_only):
+                del self.mode_shares[hour]
 
     def _note_jump(
         self,
@@ -3938,6 +4012,13 @@ class HeatPumpRuntime:
             "gaps": [[lo.isoformat(), hi.isoformat()] for lo, hi in self.gaps],
             "diary": self.diary,
             "charges": [c.as_dict() for c in self.charges],
+            "mode_shares": {
+                hour.isoformat(): {
+                    signal.value: {m.value: round(v, 4) for m, v in by_mode.items()}
+                    for signal, by_mode in signals.items()
+                }
+                for hour, signals in sorted(self.mode_shares.items())
+            },
         }
 
     def _restore_history(self, data: dict[str, Any]) -> None:
@@ -3949,6 +4030,17 @@ class HeatPumpRuntime:
         ]
         self.diary = list(data.get("diary", []))
         self.charges = [Charge.from_dict(c) for c in data.get("charges", [])]
+        restored: dict[datetime, dict[Signal, dict[Mode, float]]] = {}
+        for hour, signals in data.get("mode_shares", {}).items():
+            try:
+                restored[datetime.fromisoformat(hour)] = {
+                    Signal(signal): {Mode(m): float(v) for m, v in by_mode.items()}
+                    for signal, by_mode in signals.items()
+                }
+            except TypeError, ValueError:
+                continue  # never block the start for one bad entry
+        # Hours watched since this start are newer than the stored ones.
+        self.mode_shares = {**restored, **self.mode_shares}
 
     async def async_save(self) -> None:
         self._saved_at = dt_util.utcnow()

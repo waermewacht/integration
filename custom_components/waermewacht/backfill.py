@@ -27,6 +27,11 @@ setup an hour's heat of that meter is split by the electricity per mode of
 the same hour; without electricity per mode (one meter for both) it is
 heating. A pure hour (only heating or only hot water) is exact, an hour with
 both gets the same ratio for both.
+
+Sources booked hour by hour (Vaillant) with own common meters and an
+activity (issue #25): Wärmewacht watches live how much each common meter
+rose in each mode (ModeShares) and splits the hour's change by that; hours
+without such shares (before the update, a restart) as above.
 """
 
 from __future__ import annotations
@@ -48,6 +53,11 @@ from .model import (
 
 # Hourly change per signal: {signal: {hour start (UTC): kWh}}.
 type HourlyChanges = Mapping[Signal, Mapping[datetime, float]]
+
+# How much a common meter rose live in each mode within one hour:
+# {Signal.HEAT_TOTAL or Signal.ELEC_TOTAL: {mode: kWh}}.
+type ModeShares = Mapping[Signal, Mapping[Mode, float]]
+SHARED_SIGNALS = (Signal.HEAT_TOTAL, Signal.ELEC_TOTAL)
 
 # Heat above electricity up to this counts as no yield (float noise of a
 # calculated heat value, kWh).
@@ -172,6 +182,7 @@ def hour_totals(
     heat_modes: Collection[Mode] = tuple(Mode),
     heat_includes_electricity: bool = False,
     near_heat: Collection[Mode] = (),
+    shares: ModeShares | None = None,
 ) -> Totals:
     """Book one hour of changes; `heat_modes`: modes with a heat counter.
 
@@ -180,10 +191,12 @@ def hour_totals(
     (Vaillant), when the heat does not exceed the electricity (no yield).
     `near_heat`: modes with heat in a neighbouring hour (counters in whole
     kWh, electricity reported late), their electricity is running.
+    `shares`: how the common meters rose live per mode in this hour.
     """
+    shares = shares or {}
     totals = Totals()
     heat_by_mode: dict[Mode, float] = {}
-    common = split_heat_total(changes, heat_modes)
+    common = split_heat_total(changes, heat_modes, shares.get(Signal.HEAT_TOTAL))
     for mode in Mode:
         heat = changes.get(HEAT_SIGNALS[mode], 0.0) + common.get(mode, 0.0)
         elec = changes.get(ELEC_SIGNALS[mode], 0.0)
@@ -229,9 +242,20 @@ def hour_totals(
             mode = Mode.HEATING if not near or Mode.HEATING in near else near[0]
             totals.add(Kind.ELEC if near else Kind.STANDBY, mode, elec_total)
         else:
-            for mode, part in heat_by_mode.items():
-                if part > 0:
-                    totals.add(Kind.ELEC, mode, elec_total * part / heat)
+            # Watched live: each mode with heat this hour its own share; the
+            # share of a mode without heat (a charge that ended at the hour's
+            # start) by the heat, as without shares.
+            rest = elec_total
+            observed = _weights(shares.get(Signal.ELEC_TOTAL), Mode)
+            for mode, weight in observed.items():
+                if heat_by_mode.get(mode, 0.0) > 0:
+                    part = elec_total * weight
+                    totals.add(Kind.ELEC, mode, part)
+                    rest -= part
+            if rest > 1e-12:
+                for mode, part in heat_by_mode.items():
+                    if part > 0:
+                        totals.add(Kind.ELEC, mode, rest * part / heat)
     aux_total = changes.get(Signal.AUX_TOTAL, 0.0)
     if aux_total:
         # One backup heater for all modes: the mode with the most heat that hour.
@@ -242,11 +266,26 @@ def hour_totals(
     return totals
 
 
-def split_heat_total(
-    changes: Mapping[Signal, float], heat_modes: Collection[Mode] = tuple(Mode)
+def _weights(
+    observed: Mapping[Mode, float] | None, modes: Collection[Mode]
 ) -> dict[Mode, float]:
-    """The hour's heat of the common heat meter per mode: by the electricity
-    per mode of the hour among the modes it covers, else heating."""
+    """Shares of the `modes` in what a meter rose live, adding up to 1;
+    empty without anything watched."""
+    rises = {m: max(v, 0.0) for m, v in (observed or {}).items() if m in modes}
+    total = sum(rises.values())
+    if total <= 0:
+        return {}
+    return {m: v / total for m, v in rises.items() if v > 0}
+
+
+def split_heat_total(
+    changes: Mapping[Signal, float],
+    heat_modes: Collection[Mode] = tuple(Mode),
+    observed: Mapping[Mode, float] | None = None,
+) -> dict[Mode, float]:
+    """The hour's heat of the common heat meter per mode: as it rose live
+    per mode (`observed`), else by the electricity per mode of the hour
+    among the modes it covers, else heating."""
     heat = changes.get(Signal.HEAT_TOTAL, 0.0)
     if not heat:
         return {}
@@ -255,6 +294,8 @@ def split_heat_total(
         for m in TOTAL_HEAT_MODES
         if m in heat_modes and HEAT_SIGNALS[m] not in changes
     ]
+    if shares := _weights(observed, modes):
+        return {m: heat * w for m, w in shares.items()}
     weights = {m: max(changes.get(ELEC_SIGNALS[m], 0.0), 0.0) for m in modes}
     total = sum(weights.values())
     if total <= 0:
@@ -280,16 +321,20 @@ def by_hour(
     hourly: HourlyChanges,
     heat_modes: Collection[Mode] = tuple(Mode),
     heat_includes_electricity: bool = False,
+    shares: Mapping[datetime, ModeShares] | None = None,
 ) -> dict[datetime, Totals]:
-    """Booked energy of every hour."""
+    """Booked energy of every hour; `shares`: the common meters' live rises
+    per mode by hour, where watched."""
     hours = sorted({h for values in hourly.values() for h in values})
     near = {} if heat_includes_electricity else near_heat_hours(hourly, heat_modes)
+    shares = shares or {}
     return {
         hour: hour_totals(
             {signal: values.get(hour, 0.0) for signal, values in hourly.items()},
             heat_modes,
             heat_includes_electricity,
             [mode for mode, around in near.items() if hour in around],
+            shares.get(hour),
         )
         for hour in hours
     }
@@ -404,10 +449,12 @@ def energy_between(
     end: datetime,
     heat_modes: Collection[Mode] = tuple(Mode),
     heat_includes_electricity: bool = False,
+    shares: Mapping[datetime, ModeShares] | None = None,
 ) -> Totals:
     """Energy of the hours in [start, end) (start None: from the first hour)."""
     total = Totals()
-    for hour, totals in by_hour(hourly, heat_modes, heat_includes_electricity).items():
+    booked = by_hour(hourly, heat_modes, heat_includes_electricity, shares)
+    for hour, totals in booked.items():
         if (start is None or hour >= start) and hour < end:
             total = total + totals
     return total

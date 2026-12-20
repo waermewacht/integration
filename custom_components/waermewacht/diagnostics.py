@@ -195,6 +195,10 @@ async def async_get_config_entry_diagnostics(
                 s.value: mask(i) for s, i in runtime._statistic_ids.items()
             },
             "heat_modes": sorted(m.value for m in runtime.heat_modes),
+            # Common meters of an hourly source watched live per mode, and
+            # the hours whose shares are kept (issue #25).
+            "watched_per_mode": [s.value for s in runtime._shared],
+            "mode_share_hours": len(runtime.mode_shares),
             # When each counter last changed: shows when day values jump.
             "counters": {s.value: c.as_dict() for s, c in runtime.counters.items()},
         },

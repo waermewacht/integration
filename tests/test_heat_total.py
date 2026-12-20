@@ -221,3 +221,71 @@ def test_one_electricity_meter_near_heat_of_another_mode() -> None:
     assert totals.standby() == 0
     totals = hour_totals({Signal.ELEC_TOTAL: 1.0}, near_heat=[Mode.DHW, Mode.HEATING])
     assert totals.get(Kind.ELEC, Mode.HEATING) == 1.0
+
+
+def test_split_by_the_shares_watched_live() -> None:
+    """Hourly source with own common meters (Vaillant with a heat meter,
+    issue #25): the hour splits as the meters rose live per mode."""
+    changes = {Signal.HEAT_TOTAL: 4.0, Signal.ELEC_TOTAL: 1.2}
+    shares = {
+        Signal.HEAT_TOTAL: {Mode.HEATING: 1.0, Mode.DHW: 3.0},
+        Signal.ELEC_TOTAL: {Mode.HEATING: 0.2, Mode.DHW: 1.0},
+    }
+    assert split_heat_total(changes, HEAT_DHW_MODES, shares[Signal.HEAT_TOTAL]) == {
+        Mode.HEATING: pytest.approx(1.0),
+        Mode.DHW: pytest.approx(3.0),
+    }
+    totals = hour_totals(changes, HEAT_DHW_MODES, shares=shares)
+    assert totals.get(Kind.HEAT, Mode.HEATING) == pytest.approx(1.0)
+    assert totals.get(Kind.HEAT, Mode.DHW) == pytest.approx(3.0)
+    # Electricity by its own shares, not by the heat (COP 5 against 3).
+    assert totals.get(Kind.ELEC, Mode.HEATING) == pytest.approx(0.2)
+    assert totals.get(Kind.ELEC, Mode.DHW) == pytest.approx(1.0)
+    assert totals.standby() == 0
+    # Without shares as before: all heating.
+    before = hour_totals(changes, HEAT_DHW_MODES)
+    assert before.get(Kind.HEAT, Mode.HEATING) == pytest.approx(4.0)
+    assert before.get(Kind.ELEC, Mode.HEATING) == pytest.approx(1.2)
+
+
+def test_shares_of_a_mode_without_heat_follow_the_heat() -> None:
+    """Electricity watched in hot water while the heat meter rose only in
+    heating (a charge that started at the end of the hour): by the heat, as
+    without shares; an hour without heat stays standby."""
+    changes = {Signal.HEAT_TOTAL: 2.0, Signal.ELEC_TOTAL: 0.6}
+    shares = {
+        Signal.HEAT_TOTAL: {Mode.HEATING: 2.0},
+        Signal.ELEC_TOTAL: {Mode.HEATING: 0.4, Mode.DHW: 0.2},
+    }
+    totals = hour_totals(changes, HEAT_DHW_MODES, shares=shares)
+    assert totals.get(Kind.HEAT, Mode.HEATING) == pytest.approx(2.0)
+    assert totals.get(Kind.ELEC, Mode.HEATING) == pytest.approx(0.6)
+    assert totals.get(Kind.ELEC, Mode.DHW) == 0
+    idle = hour_totals({Signal.ELEC_TOTAL: 0.02}, HEAT_DHW_MODES, shares=shares)
+    assert idle.standby() == pytest.approx(0.02)
+    # Heat watched only while cooling: not the common meter's, as without.
+    cooling = {Signal.HEAT_TOTAL: {Mode.COOLING: 1.0}}
+    assert split_heat_total(changes, HEAT_DHW_MODES, cooling[Signal.HEAT_TOTAL]) == {
+        Mode.HEATING: 2.0
+    }
+
+
+def test_by_hour_takes_the_shares_of_each_hour() -> None:
+    hourly = {
+        Signal.HEAT_TOTAL: {H0: 3.0, H0 + timedelta(hours=1): 3.0},
+        Signal.ELEC_TOTAL: {H0: 1.0, H0 + timedelta(hours=1): 1.0},
+    }
+    shares = {
+        H0 + timedelta(hours=1): {
+            Signal.HEAT_TOTAL: {Mode.DHW: 0.5},
+            Signal.ELEC_TOTAL: {Mode.DHW: 0.2},
+        }
+    }
+    hours = by_hour(hourly, HEAT_DHW_MODES, shares=shares)
+    assert hours[H0].get(Kind.HEAT, Mode.HEATING) == pytest.approx(3.0)
+    assert hours[H0 + timedelta(hours=1)].get(Kind.HEAT, Mode.DHW) == pytest.approx(3.0)
+    total = energy_between(
+        hourly, None, H0 + timedelta(hours=2), HEAT_DHW_MODES, False, shares
+    )
+    assert total.get(Kind.HEAT, Mode.HEATING) == pytest.approx(3.0)
+    assert total.get(Kind.ELEC, Mode.DHW) == pytest.approx(1.0)
