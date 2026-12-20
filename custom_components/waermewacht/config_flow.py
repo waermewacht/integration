@@ -127,7 +127,7 @@ from .dated import CHANGE_FROM as DATED_FROM
 from .dated import analysis_day
 from .day_counters import async_wrong_counters, wrong_kind
 from .duty import MINUTE_FACTORS
-from .entity import not_a_count, own_entities, unusable_energy_unit
+from .entity import heat_platforms, not_a_count, own_entities, unusable_energy_unit
 from .health import DROP_PERCENT, MILD_FROM
 from .health_extra import LPH_FACTORS
 from .model import (
@@ -149,6 +149,7 @@ from .prices import ACCEPTED_UNITS, price_factor
 from .profiles import (
     Match,
     RegistryEntry,
+    adds_aux_heat,
     drop_foreign_activity,
     find,
     parse_compressor,
@@ -1836,9 +1837,12 @@ class WaermewachtOptionsFlow(OptionsFlow):
         template = TEMPLATES.get(self.config_entry.data.get(CONF_TEMPLATE) or "")
         # The check box only with a heater meter, and not when the template
         # adds the heater's heat anyway (heat_excludes_aux).
-        has_aux = any(
-            s in mapped for s in (*AUX_SIGNALS.values(), Signal.AUX_TOTAL)
-        ) and not (template and template.heat_excludes_aux)
+        entities = self.config_entry.data.get(CONF_ENTITIES, {})
+        by_template = adds_aux_heat(template, heat_platforms(self.hass, entities))
+        has_aux = (
+            any(s in mapped for s in (*AUX_SIGNALS.values(), Signal.AUX_TOTAL))
+            and not by_template
+        )
         for name, keys in OPTIONAL_SECTIONS.items():
             part = {
                 marker(key): fields[key]
@@ -1903,7 +1907,7 @@ class WaermewachtOptionsFlow(OptionsFlow):
             template.label if template else None,
             self.hass.config.language,
             coarse_heat=bool(coarse_heat_modes and coarse_heat_modes()),
-            aux_heat_added=bool(template and template.heat_excludes_aux),
+            aux_heat_added=by_template,
             no_statistics=self._no_statistics(),
             rooms=self._room_summary(options),
         )

@@ -15,6 +15,7 @@ from custom_components.waermewacht.profiles import (
     BOSCH_HOMECOM,
     EMS_ESP,
     RegistryEntry,
+    adds_aux_heat,
     find,
 )
 from custom_components.waermewacht.profiles_vaillant import (
@@ -110,6 +111,25 @@ def test_backup_heater_heat_is_not_taken() -> None:
     (match,) = find(VAILLANT, entries())
     assert AUX + "heat_generated_heating" not in match.entities.values()
     assert VAILLANT.heat_excludes_aux
+
+
+@pytest.mark.parametrize(
+    ("platforms", "added"),
+    [
+        (["mypyllant", "mypyllant"], True),
+        (["mypyllant", "shelly"], False),  # a heat meter of one's own
+        (["mqtt"], False),
+        ([None], False),  # not in the registry
+        ([], False),
+    ],
+)
+def test_heater_heat_added_only_with_the_templates_heat(
+    platforms: list[str | None], added: bool
+) -> None:
+    """A heat meter of one's own may see the heater: the check box decides."""
+    assert adds_aux_heat(VAILLANT, platforms) is added
+    assert adds_aux_heat(EMS_ESP, ["mqtt"]) is False
+    assert adds_aux_heat(None, ["mypyllant"]) is False
 
 
 def test_two_heat_pumps_share_the_system_but_not_the_backup_heater() -> None:

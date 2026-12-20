@@ -171,7 +171,7 @@ from .duty import (
     statistics_classes,
 )
 from .energy import Kind, Totals, building_hours, replace_boiler
-from .entity import own_entities, unusable_energy_unit
+from .entity import heat_platforms, own_entities, unusable_energy_unit
 from .health import (
     AUX_KWH,
     BASIS_LIFT,
@@ -257,6 +257,7 @@ from .profiles import (
     NO_VALUE_UNAVAILABLE,
     RegistryEntry,
     Template,
+    adds_aux_heat,
     find,
     parse_compressor,
 )
@@ -524,7 +525,8 @@ class HeatPumpRuntime:
         # is heat too (option, issue #25; always for a template whose heat
         # leaves the heater out). Only with a heater meter.
         self.aux_heat: bool = (
-            bool(options.get(CONF_ADD_AUX_HEAT)) or self.template.heat_excludes_aux
+            bool(options.get(CONF_ADD_AUX_HEAT))
+            or adds_aux_heat(self.template, heat_platforms(hass, self.entities))
         ) and any(s in self.entities for s in (*AUX_SIGNALS.values(), Signal.AUX_TOTAL))
         self.drop_threshold: float = options.get(CONF_EFFICIENCY_DROP, DROP_PERCENT)
         # A boiler mapped after the setup is booked from this time on (None:

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING
 
 from homeassistant.const import (
@@ -30,6 +30,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, VERSION
 from .counter import UNIT_FACTORS
+from .model import HEAT_SIGNALS, Signal
 from .write_gate import WriteGate, shown
 
 if TYPE_CHECKING:
@@ -99,6 +100,19 @@ def own_entities(hass: HomeAssistant, entity_ids: Iterable[str]) -> list[str]:
         if (entry := registry.async_get(entity_id)) is not None
         and entry.platform == DOMAIN
     )
+
+
+def heat_platforms(
+    hass: HomeAssistant, entities: Mapping[str, str]
+) -> list[str | None]:
+    """The platform of each mapped heat meter of the heat pump (per mode and
+    the common one), None when not in the registry (profiles.adds_aux_heat)."""
+    registry = er.async_get(hass)
+    return [
+        entry.platform if (entry := registry.async_get(entity_id)) else None
+        for signal in (*HEAT_SIGNALS.values(), Signal.HEAT_TOTAL)
+        if (entity_id := entities.get(signal))
+    ]
 
 
 class HeatPumpEntity(Entity):

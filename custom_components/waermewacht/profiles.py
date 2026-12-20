@@ -94,7 +94,9 @@ class Template:
     # The heat of the heat pump leaves out its backup heater, which reports
     # electricity only (myVAILLANT: the heater is a device of its own whose
     # "heat generated" equals its electricity): the heater's electricity is
-    # added as heat, as with the option "add_aux_heat" (issue #25).
+    # added as heat, as with the option "add_aux_heat" (issue #25). Only
+    # while every heat meter is the template's own (adds_aux_heat): a heat
+    # meter of one's own may see the heater, the check box decides then.
     heat_excludes_aux: bool = False
     # Lowest system pressure in bar before the check "system pressure
     # dropped" turns on regardless of the trend: the pre-pressure of the
@@ -621,6 +623,22 @@ BOSCH_HOMECOM = Template(
     activity_values=POINTT_ACTIVITY,
     day_values=True,
 )
+
+
+def adds_aux_heat(
+    template: Template | None, heat_platforms: Iterable[str | None]
+) -> bool:
+    """Whether the template adds the backup heater's heat by itself: it
+    leaves the heater out of its heat (Template.heat_excludes_aux) and every
+    mapped heat meter comes from its platform (`heat_platforms`: the
+    platform of each, None when not in the registry)."""
+    platforms = list(heat_platforms)
+    return bool(
+        template
+        and template.heat_excludes_aux
+        and platforms
+        and all(p == template.platform for p in platforms)
+    )
 
 
 def find(template: Template, entries: Iterable[RegistryEntry]) -> list[Match]:

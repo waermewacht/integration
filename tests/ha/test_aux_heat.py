@@ -9,6 +9,7 @@ import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, section
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.waermewacht.const import DOMAIN
@@ -23,6 +24,7 @@ from .conftest import (
     ENTITIES,
     FLOW,
     HEAT_DHW,
+    HEAT_HEATING,
     RETURN,
     TEMPERATURE,
     entry_data,
@@ -83,10 +85,27 @@ async def test_no_check_box_when_the_template_adds_the_heat(
     hass: HomeAssistant,
 ) -> None:
     """myVAILLANT: the heat pump's heat leaves the heater out, the template
-    adds it (heat_excludes_aux); the summary says so without the option."""
-    entry = MockConfigEntry(
+    adds it (heat_excludes_aux) while every heat meter is mypyllant's; with a
+    heat meter of one's own the check box decides again."""
+    own = MockConfigEntry(
         domain=DOMAIN,
         title="WP",
+        data=entry_data(template="mypyllant", entities=WITH_AUX),
+    )
+    own.add_to_hass(hass)
+    result = await hass.config_entries.options.async_init(own.entry_id)
+    assert "add_aux_heat" in limits_fields(result)
+    assert "its heat added" not in result["description_placeholders"]["summary"]
+
+    registry = er.async_get(hass)
+    for entity_id in (HEAT_HEATING, HEAT_DHW):
+        object_id = entity_id.split(".", 1)[1]
+        registry.async_get_or_create(
+            "sensor", "mypyllant", f"x_{object_id}", suggested_object_id=object_id
+        )
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="WP 2",
         data=entry_data(template="mypyllant", entities=WITH_AUX),
     )
     entry.add_to_hass(hass)
