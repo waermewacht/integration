@@ -139,5 +139,10 @@
     "source": "Entity registry and states of the maintainer's own installation (Bosch Compress 5800i AW 12 E, gateway K40RF_v1 firmware 15.00.01, SoftwareSchmied/ha-bosch-buderus-heating 0.9.2-beta.2 with local access, Home Assistant 2026.11.2, language German), read on 2026-11-17 through the frontend (config/entity_registry/list). Contains the entities enabled there plus the disabled-by-default candidates of the template; the wallbox device and entities the user disabled are left out.",
     "real": "entity ids (German slugs), unique id format and keys, original names (German), domains, units, device and state classes, enum options, entities disabled by default, the text states.",
     "made_up": "the gateway id (101987654), every number (scaled within ±15 %, 0 kept), timestamp and date states."
+  },
+  "wolflink_cha07.json": {
+    "source": "Derived on 2026-12-21 from the parameter list of a real Wolf CHA-07 that janrothkegel/wolf-comm ships (parameters-examples/heatpumpparameter.json, commit 0c0100e, 2026-12-20), turned into sensors the way wolf-comm 0.0.55 (non-expert view: tab views, last tab first, duplicates by value id dropped) and HA core's wolflink (dev 2026-12-21, sensor.py SENSOR_DESCRIPTIONS, const.STATES) do; not read from an installation.",
+    "real": "the parameters of the normal portal view and their names (German), parameter ids (PTID plus five digits), units mapped to device and state classes (energy kWh total_increasing, frequency Hz, flow L/min, list texts without unit), the list texts of 'Betriebsart Heizgerät', unique id format '<system id>:<parameter id>', attributes parameter_id, value_id, parent.",
+    "made_up": "the system id 123456, the device name 'Wärmepumpe' and the entity ids (slugs of device and parameter name), every state value."
   }
 }

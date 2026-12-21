@@ -168,11 +168,14 @@ class Template:
 
 
 def parse_compressor(state: str | None) -> bool | None:
-    """Compressor running: on/off, or a speed or modulation above 0."""
-    match state:
-        case "on":
+    """Compressor running: on/off, or a speed or modulation above 0.
+
+    Also the German "ein"/"aus" of a list sensor (Wolf SmartSet "Verdichter",
+    issue #20: the setup refused it as a status text)."""
+    match (state or "").strip().casefold():
+        case "on" | "ein":
             return True
-        case "off":
+        case "off" | "aus":
             return False
     try:
         return float(state or "") > 0

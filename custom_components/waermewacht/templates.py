@@ -22,6 +22,7 @@ from .profiles_stiebel import STIEBEL_ISG
 from .profiles_vaillant import VAILLANT
 from .profiles_viessmann import VICARE
 from .profiles_waterkotte import WATERKOTTE
+from .profiles_wolf import WOLF
 
 TEMPLATES: dict[str, Template] = {
     t.key: t
@@ -43,5 +44,6 @@ TEMPLATES: dict[str, Template] = {
         BUDERUS,
         BOSCH_BUDERUS,
         P1P2MQTT,
+        WOLF,
     )
 }

@@ -39,6 +39,7 @@ NAMES: dict[str, tuple[str, str]] = {
     "buderus": ("BassXT/buderus", "MX300"),
     "bosch_buderus": ("ha-bosch-buderus-heating", "Home Comfort"),
     "p1p2mqtt": ("P1P2Serial", "P1P2MQTT"),
+    "wolf": ("integrations/wolflink", "Wolf"),
 }
 
 # Per README: start of the note, start of the feature, word that opens the
