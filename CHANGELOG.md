@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+## 0.30.0 – 2026-12-21
+
 ### Neu
 
 - **Vorlage für Wolf-Wärmepumpen (CHA) über Wolf SmartSet (beta).** Wärmewacht findet eine Wolf CHA, die über die Integration „Wolf SmartSet Service“ (`wolflink`) eingebunden ist, und füllt Wärme je Betriebsart, Kompressor (Verdichterfrequenz), Betriebsart samt Abtauen, Temperaturen, Durchfluss und Anlagendruck aus. Einen Stromzähler liefert Wolf nicht: Trag unter „Weitere Felder“ einen eigenen Zähler als „Strom Kompressor gesamt“ ein, etwa einen Shelly oder einen Helfer „Integral“ aus „Leistungsaufnahme (WP + EHZ)“. Abgeleitet aus dem Quellcode, noch an keiner echten Anlage bestätigt. (danke an @AlexJacu)
