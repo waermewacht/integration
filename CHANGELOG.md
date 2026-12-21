@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+## 0.30.1 – 2026-12-21
+
 ### Behoben
 
 - **Zweiter Eintrag für dieselbe Wärmepumpe.** Eine per Vorlage gefundene Wärmepumpe ließ sich nur einmal einrichten, auch wenn der erste Eintrag längst eigene Zähler nutzt. Jetzt geht ein zweiter Eintrag, etwa um die Werte des Herstellers mit deinem Wärmemengenzähler zu vergleichen. Liest schon ein Eintrag denselben Zähler, kommt nur ein Hinweis: Unverändert noch einmal absenden legt den zweiten trotzdem an. (danke an @Ralf18225)
