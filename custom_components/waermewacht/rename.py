@@ -12,6 +12,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from .const import CONF_ENTITIES, CONF_HISTORY, KIND_GAS
+from .twins import base_unique_id
 
 
 def sources(data: Mapping[str, Any]) -> set[str]:
@@ -47,8 +48,12 @@ def renamed_data(data: Mapping[str, Any], old: str, new: str) -> dict[str, Any]:
 def renamed_unique_id(unique_id: str | None, old: str, new: str) -> str | None:
     """The unique id after the rename; None if it does not name `old`
     (a template entry is identified by template and prefix)."""
-    if unique_id == old:
-        return new
-    if unique_id == f"{KIND_GAS}:{old}":
-        return f"{KIND_GAS}:{new}"
+    base = base_unique_id(unique_id)
+    if not unique_id or not base:
+        return None
+    number = unique_id[len(base) :]
+    if base == old:
+        return f"{new}{number}"
+    if base == f"{KIND_GAS}:{old}":
+        return f"{KIND_GAS}:{new}{number}"
     return None

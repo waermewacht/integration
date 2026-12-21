@@ -485,6 +485,7 @@
       "counter_twice": "The same counter is in two fields (e.g. as heat and as electricity). Each counter belongs in exactly one field.",
       "lifetime_counter": "An energy meter rose on several days without starting anew: it looks like a total counter. This source delivers day values (energy today); choose those here. If it is a day counter after all, submit again unchanged.",
       "day_counter": "An energy meter fell back at the same time of day on several days: it looks like a day counter (energy today). Choose lifetime counters (total energy) here. If it is a total counter after all, submit again unchanged.",
+      "same_meters": "Note: the entry \"{title}\" already evaluates the same meter. To change its entities, use ⋮ → Reconfigure there. If you want a second entry all the same, submit again unchanged.",
       "gas_none": "Choose a gas counter (total, or heating) or readings by hand.",
       "gas_manual_and_counter": "Readings by hand need no counter and no flow temperature: leave those empty.",
       "gas_twice": "Either \"Gas total\" or \"Gas heating only\", not both.",
@@ -507,7 +508,6 @@
       "tank_unit_change": "Tank levels count down, meters count up: the readings entered so far do not fit the other kind. Keep the kind, or delete the entry and set it up again."
     },
     "abort": {
-      "already_configured": "This heat pump is already set up. To change its entities, open it and use ⋮ → Reconfigure.",
       "reconfigure_successful": "Entities saved.",
       "gas_already_configured": "This gas meter already has the entry \"{title}\". A second entry is not needed: add entities (flow temperature, hot water counter) there under ⋮ → Reconfigure, the design outdoor temperature and prices under the gear (Configure).",
       "oil_already_configured": "This counter already has the entry \"{title}\". A second entry is not needed: add entities (flow temperature, hot water counter) there under ⋮ → Reconfigure, the design outdoor temperature and the price under the gear (Configure). Was it set up as a gas boiler? The fuel cannot be changed: delete that entry, then set up the oil boiler."

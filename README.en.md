@@ -279,6 +279,8 @@ Every optional field may stay empty. Sources of the defaults in [docs/ENTWICKLUN
 
 **Recalculate look-back** (button, configuration) computes the energy before the setup anew from the long-term statistics, with today's entities and rules: when an update improved the rules of the look-back or you imported a meter's statistics later. After a meter was added or changed, Wärmewacht does it by itself at the next start. What Wärmewacht booked since the setup stays. The time between the setup and adding a meter is still missing in month, season and total. The button does not change the statistics of the own energy sensors. Not for sources with previous-day values (MELCloud, F1p bridge): their statistics do not suit a look-back.
 
+**Second entry for the same heat pump:** This is possible, for example to compare the maker's figures with your own meters. Give it a name of its own. If an entry already reads the same meter, the form points it out; submitted again unchanged, it creates the second one all the same.
+
 If a template learns a new signal in an update (e.g. the hot water temperature), Wärmewacht adds it at start when it belongs to the same heat pump and the entry has none. What you deliberately remove under *Reconfigure* stays removed.
 
 If you rename a source (entity ID in the entity settings, *Recreate entity IDs* on the device), Wärmewacht follows the new ID itself and reloads the entry shortly after. No need to *Reconfigure*; history and statistics stay, because Home Assistant renames them as well.

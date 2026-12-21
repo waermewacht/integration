@@ -485,6 +485,7 @@
       "counter_twice": "Derselbe Zähler steht in zwei Feldern (z. B. als Wärme und als Strom). Jeder Zähler gehört in genau ein Feld.",
       "lifetime_counter": "Ein Energiezähler ist an mehreren Tagen gestiegen, ohne neu zu beginnen: Er sieht nach einem Gesamtzähler aus. Diese Quelle liefert Tageswerte (Energie heute); hier diese wählen. Ist es doch ein Tageszähler, unverändert noch einmal absenden.",
       "day_counter": "Ein Energiezähler ist an mehreren Tagen zur selben Uhrzeit zurückgefallen: Er sieht nach einem Tageszähler aus (Energie heute). Hier Lebenszeit-Zähler (Gesamtenergie) wählen. Ist es doch ein Gesamtzähler, unverändert noch einmal absenden.",
+      "same_meters": "Hinweis: Der Eintrag „{title}“ wertet denselben Zähler schon aus. Seine Entitäten änderst du dort unter ⋮ → Neu konfigurieren. Willst du trotzdem einen zweiten Eintrag, unverändert noch einmal absenden.",
       "gas_none": "Wähle einen Gaszähler (gesamt oder nur Heizen) oder die Ablesung von Hand.",
       "gas_manual_and_counter": "Die Ablesung von Hand braucht keinen Zähler und keine Vorlauftemperatur: Lass diese Felder leer.",
       "gas_twice": "Entweder „Gas gesamt“ oder „Gas nur Heizen“, nicht beides.",
@@ -507,7 +508,6 @@
       "tank_unit_change": "Tankstände zählen abwärts, Zähler aufwärts: Die bisher eingetragenen Stände passen nicht zur anderen Art. Behalte die Art oder lösche den Eintrag und richte ihn neu ein."
     },
     "abort": {
-      "already_configured": "Diese Wärmepumpe ist bereits eingerichtet. Ihre Entitäten änderst du dort unter ⋮ → Neu konfigurieren.",
       "reconfigure_successful": "Entitäten gespeichert.",
       "gas_already_configured": "Für diesen Gaszähler gibt es schon den Eintrag „{title}“. Ein zweiter ist nicht nötig: Entitäten (Vorlauftemperatur, Warmwasser-Zähler) dort unter ⋮ → Neu konfigurieren nachtragen, Normaußentemperatur und Preise unter dem Zahnrad (Konfigurieren).",
       "oil_already_configured": "Für diesen Zähler gibt es schon den Eintrag „{title}“. Ein zweiter ist nicht nötig: Entitäten (Vorlauftemperatur, Warmwasser-Zähler) dort unter ⋮ → Neu konfigurieren nachtragen, Normaußentemperatur und Preis unter dem Zahnrad (Konfigurieren). Ist er als Gasheizung eingerichtet? Den Brennstoff kann man nicht ändern: den Eintrag löschen, dann die Ölheizung einrichten."

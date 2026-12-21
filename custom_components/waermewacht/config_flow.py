@@ -182,6 +182,7 @@ from .summary import (
     rooms_check_text,
 )
 from .templates import TEMPLATES
+from .twins import base_unique_id, free_unique_id, main_meter
 
 # Form sections and the signals in them.
 SECTIONS: dict[str, tuple[Signal, ...]] = {
@@ -873,6 +874,9 @@ class WaermewachtConfigFlow(ConfigFlow, domain=DOMAIN):
         # unchanged, it is kept (the check can be wrong, e.g. a lifetime
         # counter that restarted at 0 twice at the same hour).
         self._counter_warned: dict[str, str] | None = None
+        # Mapping that drew the hint on an entry with the same meters: sent
+        # again unchanged, the second entry is wanted.
+        self._twin_warned: dict[str, str] | None = None
         # Reconfigure: entities the template found again under a new id
         # ({old: new}), and the source key of the heat pump found then.
         self._moved: dict[str, str] = {}
@@ -955,6 +959,7 @@ class WaermewachtConfigFlow(ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         errors: dict[str, str] = {}
+        twin: ConfigEntry | None = None
         values = self._prefill
         if user_input is not None:
             values = flatten(user_input)
@@ -963,10 +968,22 @@ class WaermewachtConfigFlow(ConfigFlow, domain=DOMAIN):
                 error = await self._async_counter_kind(values)
                 if error is not None:
                     self._counter_warned = values
+            if (
+                error is None
+                and values != self._twin_warned
+                and (twin := self._twin(values)) is not None
+            ):
+                error = "same_meters"
+                self._twin_warned = values
             if error is None:
                 return await self._async_finish(values)
             errors["base"] = error
-        placeholders = {"issues_url": ISSUES_URL, "entity": "", "unit": ""}
+        placeholders = {
+            "issues_url": ISSUES_URL,
+            "entity": "",
+            "unit": "",
+            "title": twin.title if twin is not None else "",
+        }
         if errors.get("base") == "energy_unit" and (
             wrong := wrong_energy_unit(self.hass, values)
         ):
@@ -985,6 +1002,20 @@ class WaermewachtConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
             description_placeholders=placeholders,
         )
+
+    def _twin(self, entities: dict[str, str]) -> ConfigEntry | None:
+        """A heat pump entry that already reads the same main meter (new
+        entries only)."""
+        if self.source == SOURCE_RECONFIGURE:
+            return None
+        meter = main_meter(entities)
+        for entry in self.hass.config_entries.async_entries(DOMAIN):
+            if (
+                entry.data.get(CONF_KIND) != KIND_GAS
+                and main_meter(entry.data.get(CONF_ENTITIES) or {}) == meter
+            ):
+                return entry
+        return None
 
     async def _async_counter_kind(self, entities: dict[str, str]) -> str | None:
         """Warning key if a chosen energy counter is of the wrong kind for
@@ -1050,7 +1081,7 @@ class WaermewachtConfigFlow(ConfigFlow, domain=DOMAIN):
         if not stale:
             return
         taken = {
-            other.unique_id
+            base_unique_id(other.unique_id)
             for other in self.hass.config_entries.async_entries(DOMAIN)
             if other.entry_id != entry.entry_id and other.unique_id
         }
@@ -1058,7 +1089,7 @@ class WaermewachtConfigFlow(ConfigFlow, domain=DOMAIN):
             [m for m in detect(self.hass) if m.template.key == template],
             configured,
             stale,
-            entry.unique_id,
+            base_unique_id(entry.unique_id),
             taken,
         )
         if match is None:
@@ -1254,8 +1285,10 @@ class WaermewachtConfigFlow(ConfigFlow, domain=DOMAIN):
             )
         entities = {**self._hidden, **entities}
         unique_id = self._unique_id or _manual_unique_id(entities)
-        await self.async_set_unique_id(unique_id)
-        self._abort_if_unique_id_configured()
+        # The same heat pump again (other meters, or wanted after the hint):
+        # an id of its own, or Home Assistant would replace the first entry.
+        taken = {e.unique_id for e in self.hass.config_entries.async_entries(DOMAIN)}
+        await self.async_set_unique_id(free_unique_id(unique_id, taken))
         return self.async_create_entry(
             title=self._name,
             data={
@@ -1276,17 +1309,9 @@ class WaermewachtConfigFlow(ConfigFlow, domain=DOMAIN):
 
 def _manual_unique_id(entities: dict[str, str]) -> str:
     """An own mapping is identified by its first counter (or the compressor)."""
-    return next(
-        entities[s.value]
-        for s in (
-            *HEAT_SIGNALS.values(),
-            Signal.HEAT_TOTAL,
-            *ELEC_SIGNALS.values(),
-            Signal.ELEC_TOTAL,
-            Signal.COMPRESSOR,
-        )
-        if s.value in entities
-    )
+    meter = main_meter(entities)
+    assert meter is not None  # validate() asks for one
+    return meter
 
 
 def _main_counter(values: Mapping[str, Any]) -> str | None:

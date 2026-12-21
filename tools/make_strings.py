@@ -1215,14 +1215,14 @@ def _build(lang: int) -> dict:
                         "Ein Energiezähler ist an mehreren Tagen zur selben Uhrzeit zurückgefallen: Er sieht nach einem Tageszähler aus (Energie heute). Hier Lebenszeit-Zähler (Gesamtenergie) wählen. Ist es doch ein Gesamtzähler, unverändert noch einmal absenden.",
                     )
                 ),
-            },
-            "abort": {
-                "already_configured": t(
+                "same_meters": t(
                     (
-                        "This heat pump is already set up. To change its entities, open it and use ⋮ → Reconfigure.",
-                        "Diese Wärmepumpe ist bereits eingerichtet. Ihre Entitäten änderst du dort unter ⋮ → Neu konfigurieren.",
+                        'Note: the entry "{title}" already evaluates the same meter. To change its entities, use ⋮ → Reconfigure there. If you want a second entry all the same, submit again unchanged.',
+                        "Hinweis: Der Eintrag „{title}“ wertet denselben Zähler schon aus. Seine Entitäten änderst du dort unter ⋮ → Neu konfigurieren. Willst du trotzdem einen zweiten Eintrag, unverändert noch einmal absenden.",
                     )
                 ),
+            },
+            "abort": {
                 "reconfigure_successful": t(
                     (
                         "Entities saved.",

@@ -1187,6 +1187,82 @@ async def test_new_template_signals_are_taken_over(hass: HomeAssistant) -> None:
     assert "dhw_temp" in entry.data["template_signals"]
 
 
+async def start_ems_esp(hass: HomeAssistant) -> Any:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    return await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"name": "WP 2", "source": "ems_esp:"}
+    )
+
+
+BOILER_INPUT: dict[str, dict[str, str]] = {
+    "heating": {
+        "heat_heating": "sensor.boiler_nrgheat",
+        "elec_heating": "sensor.boiler_meterheat",
+    },
+    "operation": {"compressor": "binary_sensor.boiler_hpcompon"},
+}
+
+
+async def test_second_entry_beside_own_meters(hass: HomeAssistant) -> None:
+    """The first entry of the template reads meters of one's own by now: the
+    found heat pump can be set up beside it, without a hint (issue #25)."""
+    add_ems_esp(hass)
+    own = {"heat_total": "sensor.heat_meter", "elec_total": "sensor.elec_meter"}
+    first = MockConfigEntry(
+        domain=DOMAIN,
+        title="WP",
+        unique_id="ems_esp:",
+        data=entry_data(**{CONF_ENTITIES: own}),
+    )
+    first.add_to_hass(hass)
+    result = await start_ems_esp(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], form_input(result, **BOILER_INPUT)
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id == "ems_esp:#2"
+    assert first.unique_id == "ems_esp:"
+    assert len(hass.config_entries.async_entries(DOMAIN)) == 2
+
+
+async def test_second_entry_with_the_same_meters_is_a_hint(
+    hass: HomeAssistant,
+) -> None:
+    """The same meters again: a hint naming the entry; sent again unchanged,
+    the second entry is created and the first one stays."""
+    add_ems_esp(hass)
+    first = MockConfigEntry(
+        domain=DOMAIN,
+        title="Keller",
+        unique_id="ems_esp:",
+        data=entry_data(
+            **{
+                CONF_ENTITIES: {
+                    **BOILER_INPUT["heating"],
+                    **BOILER_INPUT["operation"],
+                }
+            }
+        ),
+    )
+    first.add_to_hass(hass)
+    result = await start_ems_esp(hass)
+    user_input = form_input(result, **BOILER_INPUT)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], user_input
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "same_meters"}
+    assert result["description_placeholders"]["title"] == "Keller"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], user_input
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id == "ems_esp:#2"
+    assert first in hass.config_entries.async_entries(DOMAIN)
+
+
 async def test_reconfigure_own_mapping_moves_the_unique_id(hass: HomeAssistant) -> None:
     """An own mapping is identified by its first counter, also after a change;
     not when another entry already carries the new one."""

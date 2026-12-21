@@ -74,3 +74,5 @@ def test_unique_id() -> None:
     assert renamed_unique_id("ems_esp:boiler", "sensor.a", "sensor.b") is None
     assert renamed_unique_id("sensor.c", "sensor.a", "sensor.b") is None
     assert renamed_unique_id(None, "sensor.a", "sensor.b") is None
+    # A second entry with the same meter keeps its number.
+    assert renamed_unique_id("sensor.a#2", "sensor.a", "sensor.b") == "sensor.b#2"
