@@ -127,3 +127,18 @@ def test_boiler_card_knows_the_burner_figures() -> None:
     for field in fields:
         heads = re.findall(rf"[{{ ]{field}: \"", CARD)
         assert len(heads) == 2, f"table head for {field}"
+
+
+def test_measured_curve_knows_every_verdict() -> None:
+    """The measured heating curve colours the days by the verdict of their
+    band (rooms.py), with a legend text each and one for "no verdict yet"."""
+    from custom_components.waermewacht import rooms
+
+    texts = re.findall(r"curveBands: \{([^}]*)\}", CARD)
+    assert len(texts) == 2, "one per language"
+    for found in texts:
+        for verdict in (rooms.LOWER_POSSIBLE, rooms.FITS, rooms.TOO_LOW):
+            assert f"{verdict}:" in found, verdict
+    assert CARD.count("curveNoVerdict:") == 2
+    for _low, _high, label in rooms.BANDS:
+        assert re.search(rf'["{{ ]{label}"?: \[', CARD), label

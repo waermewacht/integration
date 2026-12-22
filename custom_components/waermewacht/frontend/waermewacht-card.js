@@ -266,6 +266,7 @@ const TEXT = {
     signature: "Energiesignatur",
     heatingCurve: "Heizkurve (gemessen)",
     curveDays: "Heiztage",
+    curveNoVerdict: "Heiztage: noch kein Urteil",
     curveOutliers: "Ausreißer (nicht in der Geraden)",
     lineUncertain: (r2) => `Gerade (unsicher, R² ${r2})`,
     curveBands: {
@@ -583,6 +584,7 @@ const TEXT = {
     signature: "Energy signature",
     heatingCurve: "Heating curve (measured)",
     curveDays: "Heating days",
+    curveNoVerdict: "Heating days: no verdict yet",
     curveOutliers: "Outliers (not in the line)",
     lineUncertain: (r2) => `Line (uncertain, R² ${r2})`,
     curveBands: {
@@ -1570,8 +1572,9 @@ class WaermewachtCard extends HTMLElement {
   /** The measured heating curve (attributes of "flow at 0 °C",
    * heating_curve.py): flow of each heating day over its outdoor mean and
    * the line through them. With the heating curve check (rooms.py), the
-   * days take the colour of their band's verdict. Outliers left out of the
-   * line (outlier_points) are drawn pale. */
+   * days take the colour of their band's verdict; the legend says that the
+   * grey ones have none yet. Outliers left out of the line (outlier_points)
+   * are drawn pale. */
   _heatingCurve(t) {
     const state = this._state("flow_at_zero");
     if (!state) return "";
@@ -1579,8 +1582,11 @@ class WaermewachtCard extends HTMLElement {
     const points = (a.points || []).filter((p) => Array.isArray(p) && p.length === 2)
       .sort((p, q) => p[0] - q[0]);
     if (points.length < 2) return "";
+    // Only there with rooms named in the settings (binary_sensor.py).
+    const check = this._state("heating_curve_high");
+    const checked = Boolean(check) && check.state !== "unavailable";
     const verdicts = {};
-    for (const b of this._state("heating_curve_high")?.attributes?.bands || []) {
+    for (const b of check?.attributes?.bands || []) {
       if (CURVE_BANDS[b.band] && t.curveBands[b.verdict]) verdicts[b.band] = b.verdict;
     }
     const bandOf = (x) => Object.keys(CURVE_BANDS)
@@ -1592,7 +1598,7 @@ class WaermewachtCard extends HTMLElement {
     }
     const series = Object.entries(groups).map(([key, pts]) => ({
       color: key === "days" ? COLORS.standby : COLORS[key],
-      label: key === "days" ? t.curveDays : t.curveBands[key],
+      label: key !== "days" ? t.curveBands[key] : checked ? t.curveNoVerdict : t.curveDays,
       line: false,
       points: pts,
     }));

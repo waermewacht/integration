@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### Geändert
+
+- **Heizkurve (gemessen): graue Punkte erklärt.** Mit dem Abschnitt „Heizkurve prüfen“ heißen graue Punkte in der Legende jetzt „Heiztage: noch kein Urteil“ statt nur „Heiztage“. Grau heißt nicht, dass die Kurve dort nicht passt: In diesem Temperaturbereich fehlen nur noch Heiztage mit Raumdaten. Ohne den Abschnitt bleibt es bei „Heiztage“. (danke an suedschwede und petdenni, simon42-Forum)
+
 ## 0.30.1 – 2026-12-21
 
 ### Behoben
