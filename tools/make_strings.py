@@ -502,8 +502,12 @@ FIELD_HELP = {
         "Strom des Kompressors fürs Heizen, ohne Heizstab.",
     ),
     "aux_heating": (
-        "Electricity of the backup heater for heating, if it is metered apart.",
-        "Strom des Heizstabs fürs Heizen, falls er getrennt gezählt wird.",
+        "Electricity of the backup heater for heating, if it is metered apart. If your heat meter does not measure the backup heater, then tick “Add the backup heater's heat” behind the cogwheel under “Limits and evaluation”.",
+        "Strom des Heizstabs fürs Heizen, falls er getrennt gezählt wird. Misst dein Wärmezähler den Heizstab nicht mit, setz danach im Zahnrad unter „Grenzen und Auswertung“ das Häkchen „Wärme des Heizstabs dazuzählen“.",
+    ),
+    "aux_dhw": (
+        "Electricity of the backup heater for hot water, if it is metered apart, e.g. a heating element in the hot water tank. If your heat meter does not measure the backup heater, then tick “Add the backup heater's heat” behind the cogwheel under “Limits and evaluation”.",
+        "Strom des Heizstabs fürs Warmwasser, falls er getrennt gezählt wird, etwa ein Heizstab im Warmwasserspeicher. Misst dein Wärmezähler den Heizstab nicht mit, setz danach im Zahnrad unter „Grenzen und Auswertung“ das Häkchen „Wärme des Heizstabs dazuzählen“.",
     ),
     "dhw_temp": (
         "Actual temperature in the hot water tank, not the setpoint. Gives charges and disinfections.",
@@ -530,8 +534,8 @@ FIELD_HELP = {
         "Nur, wenn es den Kompressorstrom nur als einen Zähler für alle Betriebsarten gibt; dann die Felder je Betriebsart leer lassen. Zählt dieser Zähler auch den Heizstab mit (etwa ein Zähler vor der ganzen Wärmepumpe), die Heizstab-Felder leer lassen.",
     ),
     "aux_total": (
-        "Only if the backup heater exists as one meter for all modes; then leave the fields per mode empty.",
-        "Nur, wenn es den Heizstab nur als einen Zähler für alle Betriebsarten gibt; dann die Felder je Betriebsart leer lassen.",
+        "Only if the backup heater exists as one meter for all modes; then leave the fields per mode empty. If your heat meter does not measure the backup heater, then tick “Add the backup heater's heat” behind the cogwheel under “Limits and evaluation”.",
+        "Nur, wenn es den Heizstab nur als einen Zähler für alle Betriebsarten gibt; dann die Felder je Betriebsart leer lassen. Misst dein Wärmezähler den Heizstab nicht mit, setz danach im Zahnrad unter „Grenzen und Auswertung“ das Häkchen „Wärme des Heizstabs dazuzählen“.",
     ),
     "elec_defrost": (
         "Only if the heat pump meters this electricity apart (Lambda, iDM).",

@@ -144,6 +144,19 @@ T = {
     "aux": ("backup heater", "Heizstab"),
     "per_mode": ("per mode", "je Betriebsart"),
     "aux_heat_added": ("its heat added", "Wärme dazugezählt"),
+    "aux_own": ("Backup heater", "Heizstab"),
+    "aux_own_added": (
+        "electricity and heat count.",
+        "Strom und Wärme zählen mit.",
+    ),
+    "aux_own_not_added": (
+        "its electricity counts, its heat does not. If your heat meter does not "
+        "measure the backup heater, tick “Add the backup heater's heat” below "
+        "under “Limits and evaluation”.",
+        "Strom zählt mit, Wärme nicht. Misst dein Wärmezähler den Heizstab nicht "
+        "mit, setz unten unter „Grenzen und Auswertung“ das Häkchen „Wärme des "
+        "Heizstabs dazuzählen“.",
+    ),
     "operation": ("Operation", "Betrieb"),
     "compressor": ("compressor", "Kompressor"),
     "activity": ("activity", "Betriebsart"),
@@ -544,6 +557,7 @@ def heat_pump_summary(
     no_statistics: Collection[Signal] = (),
     rooms: RoomSummary | None = None,
     aux_heat_added: bool = False,
+    own_heat_meter: bool = False,
 ) -> str:
     """The summary of a heat pump entry (entities: signal -> entity id).
 
@@ -553,6 +567,9 @@ def heat_pump_summary(
     long-term statistics (known from the states).
     `aux_heat_added`: the template adds the heater's heat itself
     (Template.heat_excludes_aux), as the option "add_aux_heat" does.
+    `own_heat_meter`: a heat meter is not the template's (profiles.
+    own_heat_meter); the heater then gets a line of its own that names the
+    option. Not under "Missing": without the tick may be just right.
     """
     lang = _lang(language)
     t = lambda key: T[key][lang]  # noqa: E731
@@ -565,15 +582,15 @@ def heat_pump_summary(
         aux = f"{t('aux')} {t('per_mode')}"
     elif Signal.AUX_TOTAL in mapped:
         aux = f"{t('aux')} {t('total')}"
-    if aux:
+    added = aux_heat_added or bool(options.get(CONF_ADD_AUX_HEAT))
+    if aux and not own_heat_meter:
         # Heat meter without the heater (issue #25): its heat is added.
-        modes.append(
-            f"{aux} ({t('aux_heat_added')})"
-            if aux_heat_added or options.get(CONF_ADD_AUX_HEAT)
-            else aux
-        )
+        modes.append(f"{aux} ({t('aux_heat_added')})" if added else aux)
     if modes:
         lines.append(f"**{t('meters')}:** " + " · ".join(modes))
+    if aux and own_heat_meter:
+        text = t("aux_own_added" if added else "aux_own_not_added")
+        lines.append(f"**{t('aux_own')}:** {text}")
     lines.append(
         f"**{t('operation')}:** {t('compressor')} {_flag(Signal.COMPRESSOR in mapped)}, "
         f"{t('activity')} {_flag(has_activity(mapped))}, "

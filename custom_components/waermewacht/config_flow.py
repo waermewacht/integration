@@ -152,6 +152,7 @@ from .profiles import (
     adds_aux_heat,
     drop_foreign_activity,
     find,
+    own_heat_meter,
     parse_compressor,
 )
 from .room_sources import (
@@ -1863,7 +1864,8 @@ class WaermewachtOptionsFlow(OptionsFlow):
         # The check box only with a heater meter, and not when the template
         # adds the heater's heat anyway (heat_excludes_aux).
         entities = self.config_entry.data.get(CONF_ENTITIES, {})
-        by_template = adds_aux_heat(template, heat_platforms(self.hass, entities))
+        platforms = heat_platforms(self.hass, entities)
+        by_template = adds_aux_heat(template, platforms)
         has_aux = (
             any(s in mapped for s in (*AUX_SIGNALS.values(), Signal.AUX_TOTAL))
             and not by_template
@@ -1933,6 +1935,7 @@ class WaermewachtOptionsFlow(OptionsFlow):
             self.hass.config.language,
             coarse_heat=bool(coarse_heat_modes and coarse_heat_modes()),
             aux_heat_added=by_template,
+            own_heat_meter=own_heat_meter(template, platforms),
             no_statistics=self._no_statistics(),
             rooms=self._room_summary(options),
         )

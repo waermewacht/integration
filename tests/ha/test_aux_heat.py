@@ -95,7 +95,9 @@ async def test_no_check_box_when_the_template_adds_the_heat(
     own.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(own.entry_id)
     assert "add_aux_heat" in limits_fields(result)
-    assert "its heat added" not in result["description_placeholders"]["summary"]
+    summary = result["description_placeholders"]["summary"]
+    assert "its heat added" not in summary
+    assert "**Backup heater:** its electricity counts, its heat does not." in summary
 
     registry = er.async_get(hass)
     for entity_id in (HEAT_HEATING, HEAT_DHW):
@@ -111,7 +113,9 @@ async def test_no_check_box_when_the_template_adds_the_heat(
     entry.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert "add_aux_heat" not in limits_fields(result)
-    assert "its heat added" in result["description_placeholders"]["summary"]
+    summary = result["description_placeholders"]["summary"]
+    assert "its heat added" in summary
+    assert "**Backup heater:**" not in summary
 
 
 async def setup(hass: HomeAssistant, add_aux_heat: bool) -> MockConfigEntry:

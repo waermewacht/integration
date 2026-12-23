@@ -27,7 +27,7 @@
             "description": "The heat the heat pump produced and the electricity its compressor needed for it: cumulative meters in Wh/kWh/MWh, not power.",
             "data_description": {
               "elec_heating": "Electricity of the compressor for heating, without the backup heater.",
-              "aux_heating": "Electricity of the backup heater for heating, if it is metered apart."
+              "aux_heating": "Electricity of the backup heater for heating, if it is metered apart. If your heat meter does not measure the backup heater, then tick “Add the backup heater's heat” behind the cogwheel under “Limits and evaluation”."
             }
           },
           "dhw": {
@@ -39,6 +39,7 @@
               "dhw_temp": "Hot water temperature (actual, tank)"
             },
             "data_description": {
+              "aux_dhw": "Electricity of the backup heater for hot water, if it is metered apart, e.g. a heating element in the hot water tank. If your heat meter does not measure the backup heater, then tick “Add the backup heater's heat” behind the cogwheel under “Limits and evaluation”.",
               "dhw_temp": "Actual temperature in the hot water tank, not the setpoint. Gives charges and disinfections."
             }
           },
@@ -94,7 +95,7 @@
             "data_description": {
               "heat_total": "One heat meter for heating and hot water (e.g. between heat pump and buffer tank). Wärmewacht books it to the mode running; needs the activity for hot water. Then leave the heat per mode empty; cooling keeps a meter of its own.",
               "elec_total": "Only if the compressor electricity exists as one meter for all modes; then leave the fields per mode empty. If this meter also counts the backup heater (e.g. a meter in front of the whole heat pump), leave the backup heater fields empty.",
-              "aux_total": "Only if the backup heater exists as one meter for all modes; then leave the fields per mode empty.",
+              "aux_total": "Only if the backup heater exists as one meter for all modes; then leave the fields per mode empty. If your heat meter does not measure the backup heater, then tick “Add the backup heater's heat” behind the cogwheel under “Limits and evaluation”.",
               "elec_defrost": "Only if the heat pump meters this electricity apart (Lambda, iDM).",
               "elec_standby": "Only if the heat pump meters this electricity apart (Lambda). Otherwise Wärmewacht separates standby itself.",
               "runtime_heating": "The heat pump's own counter of compressor hours (or minutes) in heating, e.g. EMS-ESP \"uptimecompheating\", P1P2MQTT \"Hours_Compressor_Heating\". Only for the look-back of run time per outdoor temperature; without it the table starts with the setup.",
@@ -171,7 +172,8 @@
             },
             "data_description": {
               "elec_heating": "Electricity of the compressor for heating, without the backup heater.",
-              "aux_heating": "Electricity of the backup heater for heating, if it is metered apart.",
+              "aux_heating": "Electricity of the backup heater for heating, if it is metered apart. If your heat meter does not measure the backup heater, then tick “Add the backup heater's heat” behind the cogwheel under “Limits and evaluation”.",
+              "aux_dhw": "Electricity of the backup heater for hot water, if it is metered apart, e.g. a heating element in the hot water tank. If your heat meter does not measure the backup heater, then tick “Add the backup heater's heat” behind the cogwheel under “Limits and evaluation”.",
               "dhw_temp": "Actual temperature in the hot water tank, not the setpoint. Gives charges and disinfections.",
               "boiler_heat_heating": "Heat the boiler reports, with EMS-ESP usually …boiler_energy_heating_2 (Buderus “energy supplied”). Not …boiler_energy_heating without “_2”: EMS-ESP computes that one only from modulation × nominal power.",
               "boiler_heat_dhw": "With EMS-ESP usually …boiler_dhw_energy_2.",
@@ -182,7 +184,7 @@
               "starts_total": "The heat pump's own counter of compressor starts. Without it Wärmewacht counts starts from the setup on.",
               "heat_total": "One heat meter for heating and hot water (e.g. between heat pump and buffer tank). Wärmewacht books it to the mode running; needs the activity for hot water. Then leave the heat per mode empty; cooling keeps a meter of its own.",
               "elec_total": "Only if the compressor electricity exists as one meter for all modes; then leave the fields per mode empty. If this meter also counts the backup heater (e.g. a meter in front of the whole heat pump), leave the backup heater fields empty.",
-              "aux_total": "Only if the backup heater exists as one meter for all modes; then leave the fields per mode empty.",
+              "aux_total": "Only if the backup heater exists as one meter for all modes; then leave the fields per mode empty. If your heat meter does not measure the backup heater, then tick “Add the backup heater's heat” behind the cogwheel under “Limits and evaluation”.",
               "elec_defrost": "Only if the heat pump meters this electricity apart (Lambda, iDM).",
               "elec_standby": "Only if the heat pump meters this electricity apart (Lambda). Otherwise Wärmewacht separates standby itself.",
               "runtime_heating": "The heat pump's own counter of compressor hours (or minutes) in heating, e.g. EMS-ESP \"uptimecompheating\", P1P2MQTT \"Hours_Compressor_Heating\". Only for the look-back of run time per outdoor temperature; without it the table starts with the setup.",
@@ -222,7 +224,7 @@
             "description": "The heat the heat pump produced and the electricity its compressor needed for it: cumulative meters in Wh/kWh/MWh, not power.",
             "data_description": {
               "elec_heating": "Electricity of the compressor for heating, without the backup heater.",
-              "aux_heating": "Electricity of the backup heater for heating, if it is metered apart."
+              "aux_heating": "Electricity of the backup heater for heating, if it is metered apart. If your heat meter does not measure the backup heater, then tick “Add the backup heater's heat” behind the cogwheel under “Limits and evaluation”."
             }
           },
           "dhw": {
@@ -234,6 +236,7 @@
               "dhw_temp": "Hot water temperature (actual, tank)"
             },
             "data_description": {
+              "aux_dhw": "Electricity of the backup heater for hot water, if it is metered apart, e.g. a heating element in the hot water tank. If your heat meter does not measure the backup heater, then tick “Add the backup heater's heat” behind the cogwheel under “Limits and evaluation”.",
               "dhw_temp": "Actual temperature in the hot water tank, not the setpoint. Gives charges and disinfections."
             }
           },
@@ -289,7 +292,7 @@
             "data_description": {
               "heat_total": "One heat meter for heating and hot water (e.g. between heat pump and buffer tank). Wärmewacht books it to the mode running; needs the activity for hot water. Then leave the heat per mode empty; cooling keeps a meter of its own.",
               "elec_total": "Only if the compressor electricity exists as one meter for all modes; then leave the fields per mode empty. If this meter also counts the backup heater (e.g. a meter in front of the whole heat pump), leave the backup heater fields empty.",
-              "aux_total": "Only if the backup heater exists as one meter for all modes; then leave the fields per mode empty.",
+              "aux_total": "Only if the backup heater exists as one meter for all modes; then leave the fields per mode empty. If your heat meter does not measure the backup heater, then tick “Add the backup heater's heat” behind the cogwheel under “Limits and evaluation”.",
               "elec_defrost": "Only if the heat pump meters this electricity apart (Lambda, iDM).",
               "elec_standby": "Only if the heat pump meters this electricity apart (Lambda). Otherwise Wärmewacht separates standby itself.",
               "runtime_heating": "The heat pump's own counter of compressor hours (or minutes) in heating, e.g. EMS-ESP \"uptimecompheating\", P1P2MQTT \"Hours_Compressor_Heating\". Only for the look-back of run time per outdoor temperature; without it the table starts with the setup.",
@@ -366,7 +369,8 @@
             },
             "data_description": {
               "elec_heating": "Electricity of the compressor for heating, without the backup heater.",
-              "aux_heating": "Electricity of the backup heater for heating, if it is metered apart.",
+              "aux_heating": "Electricity of the backup heater for heating, if it is metered apart. If your heat meter does not measure the backup heater, then tick “Add the backup heater's heat” behind the cogwheel under “Limits and evaluation”.",
+              "aux_dhw": "Electricity of the backup heater for hot water, if it is metered apart, e.g. a heating element in the hot water tank. If your heat meter does not measure the backup heater, then tick “Add the backup heater's heat” behind the cogwheel under “Limits and evaluation”.",
               "dhw_temp": "Actual temperature in the hot water tank, not the setpoint. Gives charges and disinfections.",
               "boiler_heat_heating": "Heat the boiler reports, with EMS-ESP usually …boiler_energy_heating_2 (Buderus “energy supplied”). Not …boiler_energy_heating without “_2”: EMS-ESP computes that one only from modulation × nominal power.",
               "boiler_heat_dhw": "With EMS-ESP usually …boiler_dhw_energy_2.",
@@ -377,7 +381,7 @@
               "starts_total": "The heat pump's own counter of compressor starts. Without it Wärmewacht counts starts from the setup on.",
               "heat_total": "One heat meter for heating and hot water (e.g. between heat pump and buffer tank). Wärmewacht books it to the mode running; needs the activity for hot water. Then leave the heat per mode empty; cooling keeps a meter of its own.",
               "elec_total": "Only if the compressor electricity exists as one meter for all modes; then leave the fields per mode empty. If this meter also counts the backup heater (e.g. a meter in front of the whole heat pump), leave the backup heater fields empty.",
-              "aux_total": "Only if the backup heater exists as one meter for all modes; then leave the fields per mode empty.",
+              "aux_total": "Only if the backup heater exists as one meter for all modes; then leave the fields per mode empty. If your heat meter does not measure the backup heater, then tick “Add the backup heater's heat” behind the cogwheel under “Limits and evaluation”.",
               "elec_defrost": "Only if the heat pump meters this electricity apart (Lambda, iDM).",
               "elec_standby": "Only if the heat pump meters this electricity apart (Lambda). Otherwise Wärmewacht separates standby itself.",
               "runtime_heating": "The heat pump's own counter of compressor hours (or minutes) in heating, e.g. EMS-ESP \"uptimecompheating\", P1P2MQTT \"Hours_Compressor_Heating\". Only for the look-back of run time per outdoor temperature; without it the table starts with the setup.",

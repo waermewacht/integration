@@ -17,6 +17,7 @@ from custom_components.waermewacht.profiles import (
     RegistryEntry,
     adds_aux_heat,
     find,
+    own_heat_meter,
 )
 from custom_components.waermewacht.profiles_vaillant import (
     VAILLANT,
@@ -130,6 +131,21 @@ def test_heater_heat_added_only_with_the_templates_heat(
     assert adds_aux_heat(VAILLANT, platforms) is added
     assert adds_aux_heat(EMS_ESP, ["mqtt"]) is False
     assert adds_aux_heat(None, ["mypyllant"]) is False
+
+
+@pytest.mark.parametrize(
+    ("template", "platforms", "own"),
+    [
+        (VAILLANT, ["mypyllant", "mypyllant"], False),
+        (VAILLANT, ["mypyllant", "mqtt"], True),
+        (VAILLANT, [None], True),  # not in the registry
+        (EMS_ESP, ["mqtt"], False),
+        (None, ["mypyllant"], True),  # own mapping
+        (None, [], False),  # no heat meter at all
+    ],
+)
+def test_own_heat_meter(template, platforms, own) -> None:
+    assert own_heat_meter(template, platforms) is own
 
 
 def test_two_heat_pumps_share_the_system_but_not_the_backup_heater() -> None:

@@ -27,7 +27,7 @@
             "description": "Die Wärme, die die Wärmepumpe erzeugt hat, und der Strom, den ihr Kompressor dafür gebraucht hat: fortlaufende Zähler in Wh/kWh/MWh, keine Leistung.",
             "data_description": {
               "elec_heating": "Strom des Kompressors fürs Heizen, ohne Heizstab.",
-              "aux_heating": "Strom des Heizstabs fürs Heizen, falls er getrennt gezählt wird."
+              "aux_heating": "Strom des Heizstabs fürs Heizen, falls er getrennt gezählt wird. Misst dein Wärmezähler den Heizstab nicht mit, setz danach im Zahnrad unter „Grenzen und Auswertung“ das Häkchen „Wärme des Heizstabs dazuzählen“."
             }
           },
           "dhw": {
@@ -39,6 +39,7 @@
               "dhw_temp": "Warmwasser-Temperatur (Ist, Speicher)"
             },
             "data_description": {
+              "aux_dhw": "Strom des Heizstabs fürs Warmwasser, falls er getrennt gezählt wird, etwa ein Heizstab im Warmwasserspeicher. Misst dein Wärmezähler den Heizstab nicht mit, setz danach im Zahnrad unter „Grenzen und Auswertung“ das Häkchen „Wärme des Heizstabs dazuzählen“.",
               "dhw_temp": "Ist-Temperatur im Warmwasserspeicher, nicht der Sollwert. Ergibt Ladungen und Desinfektionen."
             }
           },
@@ -94,7 +95,7 @@
             "data_description": {
               "heat_total": "Ein Wärmemengenzähler für Heizen und Warmwasser (z. B. zwischen Wärmepumpe und Pufferspeicher). Wärmewacht bucht ihn auf die laufende Betriebsart; für Warmwasser braucht es die Betriebsart. Dann die Wärme je Betriebsart leer lassen; Kühlen behält einen eigenen Zähler.",
               "elec_total": "Nur, wenn es den Kompressorstrom nur als einen Zähler für alle Betriebsarten gibt; dann die Felder je Betriebsart leer lassen. Zählt dieser Zähler auch den Heizstab mit (etwa ein Zähler vor der ganzen Wärmepumpe), die Heizstab-Felder leer lassen.",
-              "aux_total": "Nur, wenn es den Heizstab nur als einen Zähler für alle Betriebsarten gibt; dann die Felder je Betriebsart leer lassen.",
+              "aux_total": "Nur, wenn es den Heizstab nur als einen Zähler für alle Betriebsarten gibt; dann die Felder je Betriebsart leer lassen. Misst dein Wärmezähler den Heizstab nicht mit, setz danach im Zahnrad unter „Grenzen und Auswertung“ das Häkchen „Wärme des Heizstabs dazuzählen“.",
               "elec_defrost": "Nur, wenn die Wärmepumpe diesen Strom getrennt zählt (Lambda, iDM).",
               "elec_standby": "Nur, wenn die Wärmepumpe diesen Strom getrennt zählt (Lambda). Sonst trennt Wärmewacht den Stillstand selbst ab.",
               "runtime_heating": "Zähler der Wärmepumpe für die Kompressor-Laufzeit im Heizbetrieb (Stunden oder Minuten), z. B. EMS-ESP „uptimecompheating“, P1P2MQTT „Hours_Compressor_Heating“. Nur für den Rückblick der Laufzeit je Außentemperatur; ohne ihn beginnt die Tabelle mit der Einrichtung.",
@@ -171,7 +172,8 @@
             },
             "data_description": {
               "elec_heating": "Strom des Kompressors fürs Heizen, ohne Heizstab.",
-              "aux_heating": "Strom des Heizstabs fürs Heizen, falls er getrennt gezählt wird.",
+              "aux_heating": "Strom des Heizstabs fürs Heizen, falls er getrennt gezählt wird. Misst dein Wärmezähler den Heizstab nicht mit, setz danach im Zahnrad unter „Grenzen und Auswertung“ das Häkchen „Wärme des Heizstabs dazuzählen“.",
+              "aux_dhw": "Strom des Heizstabs fürs Warmwasser, falls er getrennt gezählt wird, etwa ein Heizstab im Warmwasserspeicher. Misst dein Wärmezähler den Heizstab nicht mit, setz danach im Zahnrad unter „Grenzen und Auswertung“ das Häkchen „Wärme des Heizstabs dazuzählen“.",
               "dhw_temp": "Ist-Temperatur im Warmwasserspeicher, nicht der Sollwert. Ergibt Ladungen und Desinfektionen.",
               "boiler_heat_heating": "Wärme, die der Kessel meldet, bei EMS-ESP meist …boiler_energy_heating_2 (Buderus „Abgegebene Energie“). Nicht …boiler_energy_heating ohne „_2“: Das rechnet EMS-ESP nur aus Modulation × Nennleistung.",
               "boiler_heat_dhw": "Bei EMS-ESP meist …boiler_dhw_energy_2.",
@@ -182,7 +184,7 @@
               "starts_total": "Zähler der Kompressorstarts der Wärmepumpe selbst. Ohne ihn zählt Wärmewacht die Starts ab der Einrichtung.",
               "heat_total": "Ein Wärmemengenzähler für Heizen und Warmwasser (z. B. zwischen Wärmepumpe und Pufferspeicher). Wärmewacht bucht ihn auf die laufende Betriebsart; für Warmwasser braucht es die Betriebsart. Dann die Wärme je Betriebsart leer lassen; Kühlen behält einen eigenen Zähler.",
               "elec_total": "Nur, wenn es den Kompressorstrom nur als einen Zähler für alle Betriebsarten gibt; dann die Felder je Betriebsart leer lassen. Zählt dieser Zähler auch den Heizstab mit (etwa ein Zähler vor der ganzen Wärmepumpe), die Heizstab-Felder leer lassen.",
-              "aux_total": "Nur, wenn es den Heizstab nur als einen Zähler für alle Betriebsarten gibt; dann die Felder je Betriebsart leer lassen.",
+              "aux_total": "Nur, wenn es den Heizstab nur als einen Zähler für alle Betriebsarten gibt; dann die Felder je Betriebsart leer lassen. Misst dein Wärmezähler den Heizstab nicht mit, setz danach im Zahnrad unter „Grenzen und Auswertung“ das Häkchen „Wärme des Heizstabs dazuzählen“.",
               "elec_defrost": "Nur, wenn die Wärmepumpe diesen Strom getrennt zählt (Lambda, iDM).",
               "elec_standby": "Nur, wenn die Wärmepumpe diesen Strom getrennt zählt (Lambda). Sonst trennt Wärmewacht den Stillstand selbst ab.",
               "runtime_heating": "Zähler der Wärmepumpe für die Kompressor-Laufzeit im Heizbetrieb (Stunden oder Minuten), z. B. EMS-ESP „uptimecompheating“, P1P2MQTT „Hours_Compressor_Heating“. Nur für den Rückblick der Laufzeit je Außentemperatur; ohne ihn beginnt die Tabelle mit der Einrichtung.",
@@ -222,7 +224,7 @@
             "description": "Die Wärme, die die Wärmepumpe erzeugt hat, und der Strom, den ihr Kompressor dafür gebraucht hat: fortlaufende Zähler in Wh/kWh/MWh, keine Leistung.",
             "data_description": {
               "elec_heating": "Strom des Kompressors fürs Heizen, ohne Heizstab.",
-              "aux_heating": "Strom des Heizstabs fürs Heizen, falls er getrennt gezählt wird."
+              "aux_heating": "Strom des Heizstabs fürs Heizen, falls er getrennt gezählt wird. Misst dein Wärmezähler den Heizstab nicht mit, setz danach im Zahnrad unter „Grenzen und Auswertung“ das Häkchen „Wärme des Heizstabs dazuzählen“."
             }
           },
           "dhw": {
@@ -234,6 +236,7 @@
               "dhw_temp": "Warmwasser-Temperatur (Ist, Speicher)"
             },
             "data_description": {
+              "aux_dhw": "Strom des Heizstabs fürs Warmwasser, falls er getrennt gezählt wird, etwa ein Heizstab im Warmwasserspeicher. Misst dein Wärmezähler den Heizstab nicht mit, setz danach im Zahnrad unter „Grenzen und Auswertung“ das Häkchen „Wärme des Heizstabs dazuzählen“.",
               "dhw_temp": "Ist-Temperatur im Warmwasserspeicher, nicht der Sollwert. Ergibt Ladungen und Desinfektionen."
             }
           },
@@ -289,7 +292,7 @@
             "data_description": {
               "heat_total": "Ein Wärmemengenzähler für Heizen und Warmwasser (z. B. zwischen Wärmepumpe und Pufferspeicher). Wärmewacht bucht ihn auf die laufende Betriebsart; für Warmwasser braucht es die Betriebsart. Dann die Wärme je Betriebsart leer lassen; Kühlen behält einen eigenen Zähler.",
               "elec_total": "Nur, wenn es den Kompressorstrom nur als einen Zähler für alle Betriebsarten gibt; dann die Felder je Betriebsart leer lassen. Zählt dieser Zähler auch den Heizstab mit (etwa ein Zähler vor der ganzen Wärmepumpe), die Heizstab-Felder leer lassen.",
-              "aux_total": "Nur, wenn es den Heizstab nur als einen Zähler für alle Betriebsarten gibt; dann die Felder je Betriebsart leer lassen.",
+              "aux_total": "Nur, wenn es den Heizstab nur als einen Zähler für alle Betriebsarten gibt; dann die Felder je Betriebsart leer lassen. Misst dein Wärmezähler den Heizstab nicht mit, setz danach im Zahnrad unter „Grenzen und Auswertung“ das Häkchen „Wärme des Heizstabs dazuzählen“.",
               "elec_defrost": "Nur, wenn die Wärmepumpe diesen Strom getrennt zählt (Lambda, iDM).",
               "elec_standby": "Nur, wenn die Wärmepumpe diesen Strom getrennt zählt (Lambda). Sonst trennt Wärmewacht den Stillstand selbst ab.",
               "runtime_heating": "Zähler der Wärmepumpe für die Kompressor-Laufzeit im Heizbetrieb (Stunden oder Minuten), z. B. EMS-ESP „uptimecompheating“, P1P2MQTT „Hours_Compressor_Heating“. Nur für den Rückblick der Laufzeit je Außentemperatur; ohne ihn beginnt die Tabelle mit der Einrichtung.",
@@ -366,7 +369,8 @@
             },
             "data_description": {
               "elec_heating": "Strom des Kompressors fürs Heizen, ohne Heizstab.",
-              "aux_heating": "Strom des Heizstabs fürs Heizen, falls er getrennt gezählt wird.",
+              "aux_heating": "Strom des Heizstabs fürs Heizen, falls er getrennt gezählt wird. Misst dein Wärmezähler den Heizstab nicht mit, setz danach im Zahnrad unter „Grenzen und Auswertung“ das Häkchen „Wärme des Heizstabs dazuzählen“.",
+              "aux_dhw": "Strom des Heizstabs fürs Warmwasser, falls er getrennt gezählt wird, etwa ein Heizstab im Warmwasserspeicher. Misst dein Wärmezähler den Heizstab nicht mit, setz danach im Zahnrad unter „Grenzen und Auswertung“ das Häkchen „Wärme des Heizstabs dazuzählen“.",
               "dhw_temp": "Ist-Temperatur im Warmwasserspeicher, nicht der Sollwert. Ergibt Ladungen und Desinfektionen.",
               "boiler_heat_heating": "Wärme, die der Kessel meldet, bei EMS-ESP meist …boiler_energy_heating_2 (Buderus „Abgegebene Energie“). Nicht …boiler_energy_heating ohne „_2“: Das rechnet EMS-ESP nur aus Modulation × Nennleistung.",
               "boiler_heat_dhw": "Bei EMS-ESP meist …boiler_dhw_energy_2.",
@@ -377,7 +381,7 @@
               "starts_total": "Zähler der Kompressorstarts der Wärmepumpe selbst. Ohne ihn zählt Wärmewacht die Starts ab der Einrichtung.",
               "heat_total": "Ein Wärmemengenzähler für Heizen und Warmwasser (z. B. zwischen Wärmepumpe und Pufferspeicher). Wärmewacht bucht ihn auf die laufende Betriebsart; für Warmwasser braucht es die Betriebsart. Dann die Wärme je Betriebsart leer lassen; Kühlen behält einen eigenen Zähler.",
               "elec_total": "Nur, wenn es den Kompressorstrom nur als einen Zähler für alle Betriebsarten gibt; dann die Felder je Betriebsart leer lassen. Zählt dieser Zähler auch den Heizstab mit (etwa ein Zähler vor der ganzen Wärmepumpe), die Heizstab-Felder leer lassen.",
-              "aux_total": "Nur, wenn es den Heizstab nur als einen Zähler für alle Betriebsarten gibt; dann die Felder je Betriebsart leer lassen.",
+              "aux_total": "Nur, wenn es den Heizstab nur als einen Zähler für alle Betriebsarten gibt; dann die Felder je Betriebsart leer lassen. Misst dein Wärmezähler den Heizstab nicht mit, setz danach im Zahnrad unter „Grenzen und Auswertung“ das Häkchen „Wärme des Heizstabs dazuzählen“.",
               "elec_defrost": "Nur, wenn die Wärmepumpe diesen Strom getrennt zählt (Lambda, iDM).",
               "elec_standby": "Nur, wenn die Wärmepumpe diesen Strom getrennt zählt (Lambda). Sonst trennt Wärmewacht den Stillstand selbst ab.",
               "runtime_heating": "Zähler der Wärmepumpe für die Kompressor-Laufzeit im Heizbetrieb (Stunden oder Minuten), z. B. EMS-ESP „uptimecompheating“, P1P2MQTT „Hours_Compressor_Heating“. Nur für den Rückblick der Laufzeit je Außentemperatur; ohne ihn beginnt die Tabelle mit der Einrichtung.",

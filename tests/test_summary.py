@@ -3,13 +3,19 @@ missing with its consequence."""
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 
 from custom_components.waermewacht.summary import (
+    T,
     _num,
     boiler_summary,
     heat_pump_summary,
 )
+
+COMPONENT = Path(__file__).parent.parent / "custom_components" / "waermewacht"
 
 EMS_ESP = {
     "heat_heating": "sensor.boiler_nrgheat",
@@ -371,3 +377,56 @@ def test_heater_heat_added(language: str, shown: str) -> None:
         EMS_ESP, {}, "Vaillant myVAILLANT", language, aux_heat_added=True
     )
     assert shown in by_template
+
+
+@pytest.mark.parametrize(
+    ("language", "off", "on"),
+    [
+        (
+            "de",
+            "- **Heizstab:** Strom zählt mit, Wärme nicht. Misst dein Wärmezähler "
+            "den Heizstab nicht mit, setz unten unter „Grenzen und Auswertung“ das "
+            "Häkchen „Wärme des Heizstabs dazuzählen“.\n",
+            "- **Heizstab:** Strom und Wärme zählen mit.\n",
+        ),
+        (
+            "en",
+            "- **Backup heater:** its electricity counts, its heat does not. If your "
+            "heat meter does not measure the backup heater, tick “Add the backup "
+            "heater's heat” below under “Limits and evaluation”.\n",
+            "- **Backup heater:** electricity and heat count.\n",
+        ),
+    ],
+)
+def test_heater_line_with_a_heat_meter_of_ones_own(
+    language: str, off: str, on: str
+) -> None:
+    """Issue #25: the check box is easy to miss, so the summary names it. Not
+    under "Missing": a meter that sees the heater needs no tick."""
+    text = heat_pump_summary(EMS_ESP, {}, None, language, own_heat_meter=True)
+    assert off in text
+    assert on not in text
+    configured = text.split("\n\n", maxsplit=1)[0] + "\n"
+    assert off in configured
+    ticked = heat_pump_summary(
+        EMS_ESP, {"add_aux_heat": True}, None, language, own_heat_meter=True
+    )
+    assert on in ticked
+    assert off not in ticked
+    # Without a heater meter there is nothing to say.
+    plain = {k: v for k, v in EMS_ESP.items() if k != "aux_heating"}
+    without = heat_pump_summary(plain, {}, None, language, own_heat_meter=True)
+    assert on not in without
+    assert off not in without
+
+
+@pytest.mark.parametrize(("index", "path"), [(1, "de"), (0, "en")])
+def test_heater_line_names_the_real_labels(index: int, path: str) -> None:
+    """The names of the section and the check box as the form shows them."""
+    texts = json.loads(
+        (COMPONENT / "translations" / f"{path}.json").read_text(encoding="utf-8")
+    )
+    limits = texts["options"]["step"]["init"]["sections"]["limits"]
+    line = T["aux_own_not_added"][index]
+    assert limits["name"] in line
+    assert limits["data"]["add_aux_heat"] in line

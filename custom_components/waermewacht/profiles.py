@@ -647,6 +647,18 @@ def adds_aux_heat(
     )
 
 
+def own_heat_meter(
+    template: Template | None, heat_platforms: Iterable[str | None]
+) -> bool:
+    """Whether a mapped heat meter is not the template's (own mapping, or a
+    meter swapped in): only the user knows whether it sees the backup heater,
+    so the summary of the settings points to the option "add_aux_heat"."""
+    platforms = list(heat_platforms)
+    return bool(platforms) and (
+        template is None or any(p != template.platform for p in platforms)
+    )
+
+
 def find(template: Template, entries: Iterable[RegistryEntry]) -> list[Match]:
     """Heat pumps of `template` among the registry entries, one per prefix."""
     entries = list(entries)
